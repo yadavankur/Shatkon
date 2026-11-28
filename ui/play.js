@@ -8,7 +8,7 @@ import { setLabDocs, labApplyPlayRules, labRoute, labAPI } from './lab.js';
 import { battleSettings, settingsForm, injectSettingsCss, rapidOptions, econOptions, threeOptions, expOptions, labWho, labLine, seedExpFromBoard } from './settings.js';
 import { BUILD, buildLabel } from './version.js';
 import { postGameCards } from './postgame.js';
-import { pretty, at, nice, plural, whyText, describeEvent, shipNamer, logLines } from './words.js';
+import { pretty, at, nice, plural, whyText, describeEvent, shipNamer, tally, logLines } from './words.js';
 export { plural };   // the Lab screen reads it from here
 import { initStory, openCampaign, openTest, resumeStory, storyEvents, storyBusy, storyObjective, storyOverText, retryChapter } from './campaign.js';
 const { hex } = E;
@@ -448,7 +448,7 @@ function impactFx(r, delay, mine) {
   if (heavy) {
     boomFx(r.at, delay, true, col);
     ringFx(r.at, col, 2.4, 900, (delay || 0) + 120, 6);
-    setTimeout(() => toast((mine ? 'Missile hit you' : 'Missile hit!') + ' \u2212' + r.hits, mine ? 'p1' : 'p0', (r.lost || []).slice(0, 2).join(', ') || 'no damage'), delay || 0);
+    setTimeout(() => toast((mine ? 'Missile hit you' : 'Missile hit!') + ' \u2212' + r.hits, mine ? 'p1' : 'p0', tally(r.lost || []).slice(0, 2).join(', ') || 'no damage'), delay || 0);
     mine = true;   // shake for every missile hit, yours or theirs
   }
   ringFx(r.at, col, 1.3, 700, delay, 5);
@@ -457,7 +457,7 @@ function impactFx(r, delay, mine) {
     r.at,
     [
       '-' + r.hits + ' hit' + (r.hits > 1 ? 's' : '') + ' \u00B7 section ' + (r.seg + 1),
-      (r.lost || []).slice(0, 2).join(', ') || 'no effect',
+      tally(r.lost || []).slice(0, 2).join(', ') || 'no effect',
       r.hull != null ? 'hull ' + r.hull + '%' : ''
     ].filter(Boolean),
     col,
