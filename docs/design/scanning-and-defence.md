@@ -74,3 +74,11 @@ Stealth fleets depend on stealth: take it away, or give everyone longer eyes, an
 **What this says.** Most missiles never leave the ship, because the game ends first. Of those that do, lasers shoot down as many as land. Point defence is nearly irrelevant because few missiles reach a hull that has it. Hit location matters only once magazines explode, and then only against ships that carry missiles.
 
 **Untested:** point defence that covers neighbouring ships; missiles that cannot be shot down by lasers; magazine explosions in the story chapters; any of this against a human.
+
+## Mines: the detection tables live elsewhere now
+
+The mine numbers behind the scanning cells above — signatures, passive
+detection ranges, scan tiers, and what a scan costs the scanner — are written
+up in full in [../rules/mines.md](../rules/mines.md) (interactive companion:
+[../rules/mines.html](../rules/mines.html)). That page is the canonical home
+for mine detection; this page keeps only the variant results.
