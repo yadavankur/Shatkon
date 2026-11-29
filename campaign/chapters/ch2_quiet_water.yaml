@@ -171,14 +171,15 @@ chapter:
     # After the first sitting duck is finished, point Kestrel back between the lanes until the other Seed hits a charge.
     # Must not start at first_mine (that would replace the "Finish it" guide).
     - id: wait_for_other
+      flavor: true
       when: { all: [ first_mine, { any: [ { destroyed: seed_a }, { destroyed: seed_b } ] }, { not: { all: [ a_dead, b_dead ] } } ] }
       guide:
         ship: kestrel
-        clear: { any: [a_dead, b_dead] }
+        clear: { all: [a_dead, b_dead] }
         steps:
           - label: "Hold between the lanes"
             move_to: [0, 3]
-            done: { any: [a_dead, b_dead] }
+            done: { all: [a_dead, b_dead] }
     # This guide only starts if the player finishes one sitting duck before the other mine.
     # Round 9 is when the remaining Seed is guaranteed dead in the water.
     - id: wait_for_other_fallback
