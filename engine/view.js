@@ -45,10 +45,11 @@ export function view(state, who) {
       stunned: s.stunned && s.stunned === state.round ? s.stunned : null,
       hib: mine && s.hib ? true : null,   // experiment: hibernating (only you know)   // rapid mode: can't act this tick (everyone sees the flash)
       segs: s.segs.map((sg, i) => ({
-        off: sg.off.slice(), wrecked: sg.wrecked,
+        off: sg.off.slice(), wrecked: sg.wrecked, wreckAge: sg.wreckAge,
         parts: open ? sg.parts.map((x) => ({ t: x.t, hp: x.hp, max: rules.parts[x.t].hp })) : intel[i] ? intel[i].parts.map((x) => ({ t: x.t, hp: x.hp, max: rules.parts[x.t].hp })) : null,
         scanned: !open && intel[i] ? intel[i].round : null,
       })),
+      lost: s.lostSegs && s.lostSegs.length ? s.lostSegs.map((g) => g.off.slice()) : null,   // vanished wrecks: the "devastated hull" outline (engine/vanish.js)
       load: open ? { ...s.load } : null,
       sensor: open ? sensorOf(state, s) : null,
       signature: open ? signatureOf(state, s) : null,

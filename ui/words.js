@@ -52,6 +52,7 @@ function lineFor(game, seat, e) {
   e = { ...e, ship: e.t === 'ram' || e.t === 'removed' ? e.ship : nm(e.ship), into: Array.isArray(e.into) ? e.into.map(nm) : nm(e.into), id: e.t === 'sighted' || e.t === 'lost' ? nm(e.id) : e.id,
     target: e.t === 'launch' ? nm(e.target) : e.target, ships: Array.isArray(e.ships) ? e.ships.map(nm) : e.ships };
   switch (e.t) {
+    case 'vanish': return e.ship + '\u2019s wrecked segment broke away; the space is clear again.';
     case 'castle': return 'Castled: your flagship now starts at ' + at(e.to) + (e.swap ? ', and ' + e.swap + ' took its old spot' : '') + '. The enemy was not told.';
     case 'move': return e.ship + ' moved ' + plural(e.steps, 'hex') + '.';
     case 'sighted': return sightedLine(game, nm, e);

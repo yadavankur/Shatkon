@@ -27,6 +27,7 @@ import { hashState, actionText } from './codec.js';
 import { reach, beamTargets, launchOptions, aimLaunch, shipStatus } from './query.js';
 import { begin } from './turn.js';
 import { doCastle, castleRefusal } from './castle.js';
+import { vanishAfterTick } from './vanish.js';
 import { aiCastle } from './ai.js';
 import { newGame } from './state.js';
 import { dist, step, HOME_POINT } from './hex.js';
@@ -385,6 +386,7 @@ export function rapidTick(state, acts) {
       emit(s, { t: 'game_over', winner: s.winner, by: 'turn_limit' }, SIDES);
     }
   }
+  vanishAfterTick(s);   // wrecked segments grey for 3 ticks are gone (engine/vanish.js)
   rest(s);
   refreshSight(s);
   s.pre = hashState(s);

@@ -8,6 +8,10 @@
 - **Move-marker polish** — the mint `#6dffc0` is off the palette, and the chips may need to be larger on a phone now the board is bigger.
 - **Handoff ownership table** — still no row for the controls work, and it still names old branches. Ankur to say how it should read (BACKLOG.md).
 
+## Latest (29 Nov afternoon, gamedev chat): wrecked segments vanish (build #94)
+- Engine rule from Ankur's side-panel answers: a wrecked segment stays grey for one move (rapid: 3 ticks), then vanishes and frees its hexes. A segment that is the only link between two others stays, so ships never split. Switch `wreck_vanish`; `engine/vanish.js`. Grok has the look (grey then gone, the "devastated hull" outline from `view.ships[].lost`).
+- Board sims, player 1's fleet wins of 40: First Light 19, Minefield 17, Cat and Mouse 15, Dogleg 20, King's Guard 21, Pawn Storm 18 with #93's rebalance (it was 6 with this rule alone), Beacon Hill 16, Missile Alley 12, Fog Bank 21, Gambit 18. Story chapters are unchanged. — Claude (gamedev chat)
+
 ## Latest (29 Nov morning, gamedev chat): #90 merged (build #89); Ankur answered the side-panel questions
 - #90 (Grok, chapter 1 report clean-up, playtest items 20–26) is merged after a browser playthrough.
 - #89 (side-panel slim-down note) is waiting on Grok's fixes. Ankur's five answers: a lost segment greys out for one move, then vanishes and frees its hexes (an engine rule; the ship card keeps a "devastated hull" outline); a short card with a + to expand; history on a separate screen; the same slim report in 1v1; delete the old report code after a playtest. All of it, plus the leftovers, is in `handoff/to-gamedev.md` (29 Nov 09:55). — Claude (gamedev chat)

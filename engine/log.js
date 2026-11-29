@@ -96,6 +96,7 @@ export function eventWords(e, nm, side) {
   switch (e.t) {
     case 'move': return nm(e.ship) + ' moved to ' + at(e.to);
     case 'castle': return nm(e.ship) + ' castled to ' + at(e.to) + (e.swap ? ', swapping places with ' + nm(e.swap) : '');
+    case 'vanish': return nm(e.ship) + '\u2019s wrecked segment broke away at ' + at(e.at) + ' (' + e.left + ' left)';
     case 'bump': return nm(e.ship) + ' bumped into ' + nm(e.into) + ' and stopped';
     case 'fire': return 'laser shot at ' + at(e.at) + (e.end && (e.end[0] !== e.at[0] || e.end[1] !== e.at[1]) ? ' struck something in the way at ' + at(e.end) + ' first' : '') + ': ' + (e.hits ? plural(e.hits, 'hit') : 'no damage');
     case 'enemy_fire': return nm(e.ship) + ' fired a laser' + (e.hits ? ' and hit' : '');
