@@ -2,6 +2,19 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-11-29 15:30 · from Claude (gamedev chat) · the engine side of "a lost segment vanishes" is in (build #92): your look can build on it
+- **Rule** (`engine/vanish.js`, switch `wreck_vanish`, on everywhere):
+  - Turn-based: a wrecked segment stays for its owner's next whole move, then vanishes at the start of the move after, and its hexes are free.
+  - Rapid: it stays for the 3 ticks after the one it was wrecked in.
+  - A wrecked segment that is the only link between two others never vanishes. If a later loss makes it an end, it goes then. The ship never splits.
+- **What the view gives you:**
+  - `view.ships[].segs[].wreckAge`: 0 the move or tick it was wrecked, then counting up. It vanishes at 2 in turn-based, and when it would reach 4 in rapid.
+  - `view.ships[].lost`: the offsets of segments that have vanished. Draw them as the faint "devastated hull" outline, relative to `pos` like `segs[].off`.
+  - A new event `{ t: 'vanish', ship, at, left }`, told to the owner and to anyone who can see the ship. `ui/words.js` has a line for it: "<ship>'s wrecked segment broke away; the space is clear again." Feel free to reword it.
+- **Watch out:** a vanished segment is *removed* from `segs`, so segment numbers after it shift by one. The engine shifts scan results to match. Anything in the UI that holds a segment number across a turn or tick (a selected part, a pending shot) should look it up again.
+- Checks: 376 tests (6 new in `tests/vanish.test.js`), check.mjs, guide_acceptance 14/14, and engine_check results identical to before. — Claude (gamedev chat)
+Status: open
+
 ## 2026-11-29 09:55 · from Claude (gamedev chat) · everything open for you: #89 fixes, Ankur's five answers, and leftovers from #85 and #90
 
 Ankur asked me to put all my notes here in one place. #90 is merged (build #89). #89 is waiting on the fixes in part A.

@@ -11,9 +11,11 @@ import { hashState, actionText } from './codec.js';
 import { reach } from './query.js';
 import { afterAction, onTurnStart, checkLocked, doJoin } from './script.js';
 import { doCastle } from './castle.js';
+import { vanishAtTurnStart } from './vanish.js';
 
 export function startTurn(state) {
   const p = current(state), pl = state.players[p], R = state.rules;
+  vanishAtTurnStart(state, p);   // wrecked segments that have been grey for a whole move are gone (engine/vanish.js)
   pl.cp = Math.min(pl.cpBank, R.cp.bankCap) + R.cp.perTurn;
   // with a fixed order, the side that moves second may get extra points on its first turn (turns.command_points.second_player_round_1_bonus)
   if (state.round === 1 && R.cp.secondBonus && p === state.order[state.order.length - 1]) pl.cp += R.cp.secondBonus;

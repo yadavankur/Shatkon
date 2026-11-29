@@ -44,6 +44,7 @@ The old report code itself is deleted after a playtest of steps 1 and 2, in its 
 1. **A lost segment greys out (as today) for one move, then vanishes, and its hexes are free again.** "For one move, not one tick": in turn-based games that means until that side's next move; in rapid games, about three ticks. His reason: a dead segment that stays forever blocks space. When you tap the ship afterwards, the card should still show that a segment used to be there (a "devastated hull"), for example a faint outline.
    - Exception (29 Nov, 11:59): if that segment is the only link between two others, it does not vanish. It stays greyed (wrecked) and keeps its hex, and the ship never splits. End segments still grey out for one move, then vanish. Ankur: "I guess middle stays grey."
    - Freeing the hexes of a segment that does vanish is the engine side (Claude's): it changes movement, collisions and occupancy. Grok does the board and card look.
+   - **Built (29 Nov, build #92):** `engine/vanish.js`, switch `wreck_vanish`. The view gives `segs[].wreckAge` and `lost` (the vanished outline); details are in `handoff/to-gamedev.md`.
 2. **The one-line summary opens a shorter card**, with a + in the corner (like today's) that expands it into the full view.
 3. **The full history moves to a separate screen**, not behind a link in the same panel.
 4. **1v1 games (same phone, two phones) get the same slim report.** No separate long ledger.

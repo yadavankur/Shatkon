@@ -1,6 +1,7 @@
 // Damage: whole hits, a random part from the outermost layer still standing.
 // Also explosions, ship death and the win check.
 
+import { markWreck } from './vanish.js';
 import { dist } from './hex.js';
 import { rand, num, emit, segHex, workingParts, sumAttr, cellsOf, objById, hullPct, isProtected } from './state.js';
 import { addFlare, visibleTo } from './detect.js';
@@ -48,7 +49,7 @@ export function applyHits(state, ship, si, n, cause, opts = {}) {
     // a protected ship (story rails) never loses its core: the hit lands elsewhere or is shrugged off
     if (guard) { live = live.filter((x) => !(x.c.required && x.p.hp <= 1)); if (!live.length) continue; }   // nothing said: the rails stay invisible
     if (!live.length) {
-      sg.wrecked = true;
+      sg.wrecked = true; markWreck(state, sg);
       for (const p of sg.parts) p.hp = 0;
       lost.push('segment wrecked');
       break;
@@ -64,7 +65,7 @@ export function applyHits(state, ship, si, n, cause, opts = {}) {
   // damage.magazine_explodes (off unless set): a magazine destroyed while the ship still carries
   // munitions goes up, wrecking its segment and hitting every neighbouring segment of the ship
   const mx = state.rules.magazineExplodes, boom = mx > 0 && !guard && !opts.chain && lost.includes('magazine destroyed') && Object.values(ship.load || {}).some((k) => k > 0);
-  if (boom && !sg.wrecked) { sg.wrecked = true; for (const p of sg.parts) p.hp = 0; lost.push('magazine exploded: segment wrecked'); }
+  if (boom && !sg.wrecked) { sg.wrecked = true; markWreck(state, sg); for (const p of sg.parts) p.hp = 0; lost.push('magazine exploded: segment wrecked'); }
   const hull = hullPct(state, ship), at = segHex(ship, si);
   // three players: remember which side last hurt this ship (kill pay and the flagship bounty go to it)
   if (state.lastHit && state.attacker != null && state.attacker !== ship.owner) state.lastHit[ship.id] = state.attacker;
