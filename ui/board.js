@@ -4,6 +4,7 @@
 import { hex } from '../engine/index.js';
 import { drawShip, shipDefs, TEAM, teamOf, teamIx } from './ships.js';
 import { drawFrigate, frigateDefs } from './frigate.js';
+import { wreckFading, turretMarks, hullPieces } from './wreck-look.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export const S = 10, W = Math.sqrt(3) * S;
@@ -22,7 +23,7 @@ export function s(tag, attrs, ...kids) {
   for (const k of kids.flat()) if (k != null) e.appendChild(k.nodeType ? k : document.createTextNode(String(k)));
   return e;
 }
-function hexPath(cx, cy, r) {
+export function hexPath(cx, cy, r) {
   let d = '';
   for (let i = 0; i < 6; i++) { const a = (Math.PI / 180) * (60 * i - 30); d += (i ? 'L' : 'M') + f1(cx + r * Math.cos(a)) + ',' + f1(cy + r * Math.sin(a)); }
   return d + 'Z';
@@ -305,8 +306,11 @@ export function drawBoard({ view: v, rules, looks, cam, sel, opts, plan, plans, 
     x.segs.forEach((sg, i) => {
       const c = x.cells[i], cx = X(c), cy = Y(c);
       if (sg.wrecked) {
-        art.appendChild(s('path', { d: cellPath(c), fill: '#151a28', 'fill-opacity': model ? 0.85 : 1, stroke: '#566080', 'stroke-width': 0.7, 'stroke-dasharray': '1.5 1.5' }));
-        art.appendChild(s('path', { d: `M${f1(cx - 4)},${f1(cy - 3)}L${f1(cx + 1)},${f1(cy)}L${f1(cx - 2)},${f1(cy + 4)}M${f1(cx + 4)},${f1(cy - 4)}L${f1(cx + 1)},${f1(cy)}`, stroke: '#566080', 'stroke-width': 0.6, fill: 'none' }));
+        const fade = wreckFading(x, i, !!rules.rapid);   // last beat before it vanishes: a little fainter; a linking middle stays solid
+        const wg = s('g', { opacity: fade ? 0.5 : null, class: fade ? 'wreck-fade' : null });
+        wg.appendChild(s('path', { d: cellPath(c), fill: '#151a28', 'fill-opacity': model ? 0.85 : 1, stroke: '#566080', 'stroke-width': 0.7, 'stroke-dasharray': '1.5 1.5' }));
+        wg.appendChild(s('path', { d: `M${f1(cx - 4)},${f1(cy - 3)}L${f1(cx + 1)},${f1(cy)}L${f1(cx - 2)},${f1(cy + 4)}M${f1(cx + 4)},${f1(cy - 4)}L${f1(cx + 1)},${f1(cy)}`, stroke: '#566080', 'stroke-width': 0.6, fill: 'none' }));
+        art.appendChild(wg);
         return;
       }
       if (model) return;
@@ -351,23 +355,17 @@ export function drawBoard({ view: v, rules, looks, cam, sel, opts, plan, plans, 
     if (tagged) g.appendChild(s('rect', { x: f1(lx - tw / 2), y: f1(ly - th / 2), width: f1(tw), height: f1(th), rx: f1(th / 2), fill: '#060a14', 'fill-opacity': 0.85, stroke: quiet ? '#6b7592' : c0, 'stroke-width': f1(1 / px), 'stroke-dasharray': quiet ? f1(3 / px) + ' ' + f1(2 / px) : null }));
     if (tagged) g.appendChild(s('text', { x: f1(lx), y: f1(ly), 'font-size': fs(11), 'font-weight': 700, fill: quiet ? '#9aa5c0' : c0 }, label));
     // What its parts say, where they are known (your own ships, or an enemy you have read out with a scan):
-    // a yellow ring on each segment whose shield is up; on an enemy, a red T on each segment with a working
-    // laser (the turrets to shoot at), or once it has none, a red E on each segment with a working engine.
+    // a yellow ring on each segment whose shield is up; a T on each turret (player colours on your own ships,
+    // red on a scanned enemy), or on a scanned enemy with no turret left, a red E on each working engine.
     const live = (ps, t) => !!ps && ps.some((q) => (q.t === t || q.t === t + '_up') && q.hp > 0);   // _up: an upgraded part (economy mode)
     x.cells.forEach((c, j) => {
       const sg = x.segs[j];
       if (sg && !sg.wrecked && live(sg.parts, 'shield')) g.appendChild(s('path', { d: hexPath(X(c), Y(c), S * 0.96), fill: 'none', stroke: '#ffd84a', 'stroke-width': 1.1, 'stroke-opacity': 0.85, 'pointer-events': 'none' }));
     });
-    if (!x.mine && x.segs.some((sg) => sg.parts)) {
-      const turret = x.segs.map((sg) => !sg.wrecked && live(sg.parts, 'laser'));
-      const letter = turret.some(Boolean) ? 'T' : 'E';
-      x.cells.forEach((c, j) => {
-        const sg = x.segs[j];
-        if (!sg || sg.wrecked || !(letter === 'T' ? turret[j] : live(sg.parts, 'engine'))) return;
-        const tx = X(c) - S * 0.5, ty = Y(c) - S * 0.42;
-        g.appendChild(s('circle', { cx: f1(tx), cy: f1(ty), r: f1(Math.max(S * 0.22, 6 / px)), fill: '#2a0710', stroke: '#ff4d5e', 'stroke-width': f1(1 / px), 'pointer-events': 'none' }));
-        g.appendChild(s('text', { x: f1(tx), y: f1(ty + 0.5 / px), 'font-size': fs(10), 'font-weight': 800, fill: '#ff6a78', 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'pointer-events': 'none' }, letter));
-      });
+    for (const m of turretMarks(x)) {
+      const c = x.cells[m.i], tx = X(c) - S * 0.5, ty = Y(c) - S * 0.42, own = m.style === 'own', t = teamOf(x.owner);
+      g.appendChild(s('circle', { cx: f1(tx), cy: f1(ty), r: f1(Math.max(S * 0.22, 6 / px)), fill: own ? t.lo : '#2a0710', stroke: own ? t.main : '#ff4d5e', 'stroke-width': f1(1 / px), 'pointer-events': 'none' }));
+      g.appendChild(s('text', { x: f1(tx), y: f1(ty + 0.5 / px), 'font-size': fs(10), 'font-weight': 800, fill: own ? t.neon : '#ff6a78', 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'pointer-events': 'none' }, m.letter));
     }
     svg.appendChild(g);
   }
@@ -775,5 +773,26 @@ export function drawBoard({ view: v, rules, looks, cam, sel, opts, plan, plans, 
     const c = hex.cubeRound(((Math.sqrt(3) / 3) * p.x - p.y / 3) / S, ((2 / 3) * p.y) / S);
     if (hex.inHexagon(c, R)) onTap(c, false, ev.timeStamp);
   });
+  return svg;
+}
+
+// The ship card's hexagonal hull: live segments, still-grey wrecks, and a faint "devastated hull"
+// outline for segments that have vanished (offsets are relative to pos, like segs[].off).
+export function hullDiagram(ship) {
+  const pieces = hullPieces(ship);
+  if (!pieces.length) return null;
+  const r = 7, xOf = (c) => Math.sqrt(3) * r * (c[0] + c[1] / 2), yOf = (c) => 1.5 * r * c[1];
+  const xs = pieces.map((p) => xOf(p.off)), ys = pieces.map((p) => yOf(p.off));
+  const pad = r * 1.3, minx = Math.min(...xs) - pad, maxx = Math.max(...xs) + pad, miny = Math.min(...ys) - pad, maxy = Math.max(...ys) + pad;
+  const t = teamOf(ship.owner), w = Math.max(36, maxx - minx), h = Math.max(28, maxy - miny);
+  const svg = s('svg', { class: 'hulldiagram', viewBox: f1(minx) + ' ' + f1(miny) + ' ' + f1(w) + ' ' + f1(h), width: f1(w * 2), height: f1(h * 2), role: 'img',
+    'aria-label': 'Hull: ' + pieces.filter((p) => p.kind === 'live').length + ' segments' + (pieces.some((p) => p.kind === 'lost') ? ', faint outline where a segment broke away' : '') });
+  for (const p of pieces) {
+    const d = hexPath(xOf(p.off), yOf(p.off), r * 0.92);
+    if (p.kind === 'lost') svg.appendChild(s('path', { d, fill: 'none', stroke: t.main, 'stroke-width': 0.9, 'stroke-opacity': 0.45, 'stroke-dasharray': '1.6 1.2' }));
+    else if (p.kind === 'wreck') {
+      svg.appendChild(s('path', { d, fill: '#151a28', stroke: '#566080', 'stroke-width': 0.7, 'stroke-dasharray': '1.5 1.5' }));
+    } else svg.appendChild(s('path', { d, fill: t.mid, stroke: t.main, 'stroke-width': 0.8 }));
+  }
   return svg;
 }

@@ -3,12 +3,13 @@
 
 import * as E from '../engine/index.js';
 import { computerMove } from '../engine/ai.js';
-import { drawBoard, partLooks, S, W, FL, setFlip, X, Y, f1, s as svgEl, setModels, modelFor } from './board.js';
+import { drawBoard, partLooks, S, W, FL, setFlip, X, Y, f1, s as svgEl, setModels, modelFor, hullDiagram } from './board.js';
 import { setLabDocs, labApplyPlayRules, labRoute, labAPI } from './lab.js';
 import { battleSettings, settingsForm, injectSettingsCss, rapidOptions, econOptions, threeOptions, expOptions, labWho, labLine, seedExpFromBoard } from './settings.js';
 import { BUILD, buildLabel } from './version.js';
 import { postGameCards } from './postgame.js';
 import { pretty, at, nice, plural, whyText, describeEvent, shipNamer, tally, logLines } from './words.js';
+import { retargetHeld } from './wreck-look.js';
 import { closePlayCards } from './overlays.js';
 export { plural };   // the Lab screen reads it from here
 import { initStory, openCampaign, openTest, resumeStory, storyEvents, storyBusy, storyObjective, storyOverText, retryChapter } from './campaign.js';
@@ -32,6 +33,16 @@ export let rules = null, problems = [], game = null, looks = {};
 // 'all' = both players share this screen with nothing hidden, or 0 / 1 = two devices
 let seat = 'cpu';
 let sel = null, look = null, mode = 'move', pending = null;
+// After a vanish, segment numbers shift: find a held shot or part again by the hex it was on.
+function fixHeldSeg(a) {
+  if (!a || a.seg == null || !a.ship || !game) return a;
+  const x = game.ships.find((s) => s.id === a.ship);
+  const next = retargetHeld(x, a);
+  if (!next) return null;
+  a.seg = next.seg; if (next.off) a.off = next.off;
+  return a;
+}
+
 let hint = '', hintErr = false, code = '';
 const cam = { x: 0, y: 0, w: 0 }; // what part of the board is on screen
 // A phone held sideways gets the compact layout: the board fills the whole screen and the controls sit
@@ -857,6 +868,7 @@ export function startStoryGame(chRules, title) {
 }
 
 function act(action, quiet, byAI) {
+  if (action && action.seg != null) { action = fixHeldSeg(action); if (!action) { say('That turret is gone.', true); return render(); } }
   if (isRapidGame() && action && action.type === 'castle') return rapidCastle(action.at);
   if (isRapidGame()) return rapidAct(action, quiet, false);
   const p = turnOf(), prev = game;
@@ -1104,7 +1116,7 @@ function tap(c, v, opts, viaChip, t) {
       return act(bare(pending));
     }
     pending = o.action;
-    if (o.action.type === 'fire') pending = { ...o.action, warn: ffWarn(o.action) };
+    if (o.action.type === 'fire') pending = fixHeldSeg({ ...o.action, warn: ffWarn(o.action) });
     say(pending.warn ? warnText(pending.warn) : o.action.type === 'fire' ? 'Aimed: the laser will do ' + plural(o.hits, 'hit') + ' here. Tap the target again or press Fire. A shot cannot be taken back.'
       : 'Tap the drone again or press Detonate to blow it up. It cannot be taken back.');
     return render();
@@ -1546,7 +1558,8 @@ function shipCard(x, v) {
   }
   const rows = x.segs.map((sg, i) => h('div', null, h('span', { class: 'muted' }, 'Segment ' + (i + 1) + (sg.wrecked ? ' (wrecked)' : '') + (sg.scanned ? ' (as scanned in round ' + sg.scanned + ')' : '')),
     h('div', { class: 'parts' }, sg.parts ? (sg.parts.length ? sg.parts.map((p) => h('span', { class: 'chip' + (p.hp <= 0 ? ' dead' : p.hp < p.max ? ' hurt' : '') }, h('i', { style: 'background:' + looks[p.t].color }), nice(p.t) + (p.max > 1 ? ' ' + p.hp + '/' + p.max : ''))) : h('span', { class: 'muted' }, 'empty')) : h('span', { class: 'muted' }, 'unknown: scan from close range to see inside'))));
-  return h('div', { class: 'card who' + x.owner }, h('h2', { style: 'color:var(--me)' }, x.id + (x.name ? ' "' + x.name + '"' : '') + (x.flagship ? ' (flagship)' : '') + (x.mine ? '' : ' (enemy)')), lines.map((l) => h('p', null, l)), rows);
+  const diag = hullDiagram(x);
+  return h('div', { class: 'card who' + x.owner }, diag, h('h2', { style: 'color:var(--me)' }, x.id + (x.name ? ' "' + x.name + '"' : '') + (x.flagship ? ' (flagship)' : '') + (x.mine ? '' : ' (enemy)')), lines.map((l) => h('p', null, l)), rows);
 }
 // ---------- the compact HUD: icons, pips and bars (labels underneath, on by default, toggled with "Aa") ----------
 let labelsOn = (() => { try { return localStorage.getItem('shatkon.labels') !== 'off'; } catch (e) { return true; } })();
@@ -1602,7 +1615,7 @@ function hullBlocks(x, R) {
 }
 // the few numbers worth showing at a glance; everything else is behind the corner tab
 function shipStrip(x, v) {
-  const R = game.rules, out = [hullBlocks(x, R)], row = [];
+  const R = game.rules, diag = hullDiagram(x), out = [diag, hullBlocks(x, R)].filter(Boolean), row = [];
   const badge = (icon, text, cls, label, title) => row.push(h('span', { class: 'sbadge ' + cls, title, role: 'img', 'aria-label': title }, ico(icon, 15), text != null ? h('b', null, text) : null, label ? lbl(label) : null));
   if (x.mine || seat === 'all') {
     const sb = x.sigBreak;
@@ -1756,6 +1769,7 @@ export function render() {
   const v = E.view(game, who()), turn = turnOf(), mine = myTurn(), R = game.rules, hid = curtainUp();
   if (sel && !canCommand(v.ships.find((x) => x.id === sel), v)) sel = null;
   if (pending || (look && !v.ships.some((x) => x.id === look))) look = null;
+  if (pending && pending.seg != null) { pending = fixHeldSeg(pending); if (!pending) say('That turret is gone.'); }
   syncGuideUi();
   if (!E.sw(game, 'scan_button') && (mode === 'scan' || (pending && pending.type === 'scan'))) { mode = 'move'; pending = null; }
 
@@ -2649,7 +2663,7 @@ function initExtras() {
     } catch (e) { game = null; }
   }
   // a small hook for automated tests
-  window.__shatkon = { get game() { return game; }, act: (a) => act(a, true), select: (id) => { const v = E.view(game, who()), x = v.ships.find((z) => z.id === id); if (canCommand(x, v)) { selectShip(id, v); render(); return true; } return false; }, get sel() { return sel; }, get camBusy() { return performance.now() < camUntil; }, get flip() { return FL; }, E, lab: labAPI, rapid: (a) => rapidAct(a), get rt() { return RT.phase; }, pause: () => rapidPause(),
+  window.__shatkon = { get game() { return game; }, render, act: (a) => act(a, true), select: (id) => { const v = E.view(game, who()), x = v.ships.find((z) => z.id === id); if (canCommand(x, v)) { selectShip(id, v); render(); return true; } return false; }, get sel() { return sel; }, get camBusy() { return performance.now() < camUntil; }, get flip() { return FL; }, E, lab: labAPI, rapid: (a) => rapidAct(a), get rt() { return RT.phase; }, pause: () => rapidPause(),
     skipGuides: () => { E.skipChapterGuides(game); save(); render(); },
     takeWin: () => { E.takeChapterWin(game); storyLater(game, 0); save(); render(); },
     cannotLose: () => E.cannotLose(game, 0),
