@@ -8,6 +8,12 @@
 - **Move-marker polish** — the mint `#6dffc0` is off the palette, and the chips may need to be larger on a phone now the board is bigger.
 - **Handoff ownership table** — still no row for the controls work, and it still names old branches. Ankur to say how it should read (BACKLOG.md).
 
+## Latest (29 Nov afternoon, Muse): ch2 wait_for_other guide fix — draft PR open
+
+- The "Hold between the lanes" guide in chapter 2 never displayed: its guide `clear` and step `done` were `{ any: [a_dead, b_dead] }`, but one of those beats has already fired when the guide starts (its `when` needs one Seed destroyed), and guide clear/done triggers are level-triggered — so it cleared in the same beat pass it started. One file, `campaign/chapters/ch2_quiet_water.yaml`: `flavor: true` (it may never fire, and that's fine — the second Seed's own finish guide is up then), and `clear`/`done` to `{ all: [a_dead, b_dead] }`.
+- Verified on current main (c1e34db4b6): `campaign/tools/check.mjs` all passed; headless probe (seeds 1–3) shows the guide visible rounds 5–7, clearing round 7 by "replaced"; campaign tests 49/49; guide_acceptance 14/14; full `npm test` 378/378.
+- Draft PR from branch `ch2-wait-guide-fix`. The earlier branch `muse-ch2-wait-guide-fix` (from closed PR #82's branch) still exists with nothing pushed to it — stale, can be deleted. — Muse
+
 ## Latest (29 Nov afternoon, Muse): mines docs land in the repo (PR open)
 
 - The Mines page (built 25 Nov, hosted in Muse until now) now lives in the repo,
