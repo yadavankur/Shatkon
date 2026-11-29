@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Shatkon Mines</title>
+<!-- No web fonts: this page works offline. System fonts stand in for IBM Plex. -->
+<style>
+  :root{
+    --bg:#f6f4ee; --surface:#fffdf8; --surface2:#efeadf; --ink:#182230; --muted:#5b6a7a;
+    --line:#ddd6c6; --line-strong:#c9c0aa;
+    --contact:#a35b00; --contact-bg:#fdf0d5; --contact-dot:#d98a06;
+    --prox:#0c6e66; --prox-bg:#dcf2ee; --prox-dot:#0e9488;
+    --sleeper:#b3381a; --sleeper-bg:#fbe3da; --sleeper-dot:#d94f26;
+    --safe:#2e7d46; --safe-bg:#e2f1e5;
+    --danger:#b3381a; --danger-bg:#fbe3da;
+    --warn:#8a6100; --warn-bg:#fdf0d5;
+    --blind-bg:#eceae2; --blind-ink:#9aa3ab;
+    --accent:#182230;
+    --chart-grid:#ddd6c6;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1119; --surface:#121b28; --surface2:#182434; --ink:#e9eef4; --muted:#9db0c3;
+      --line:#263448; --line-strong:#3a4f6b;
+      --contact:#f0b04a; --contact-bg:#3a2c10; --contact-dot:#f0a92e;
+      --prox:#4fd1c0; --prox-bg:#0f3532; --prox-dot:#2dd4bf;
+      --sleeper:#ff8a66; --sleeper-bg:#3d1e12; --sleeper-dot:#ff6b4a;
+      --safe:#7bc98f; --safe-bg:#17301f;
+      --danger:#ff8a66; --danger-bg:#3d1e12;
+      --warn:#f0b04a; --warn-bg:#3a2c10;
+      --blind-bg:#1a2635; --blind-ink:#5f748c;
+      --accent:#e9eef4;
+      --chart-grid:#263448;
+      color-scheme: dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none !important} }
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.55}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px 72px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+
+  /* ---------- lead ---------- */
+  .lead{padding:40px 0 8px}
+  .lead h1{font-size:clamp(30px,5.4vw,46px);line-height:1.08;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+  .lead p{max-width:64ch;color:var(--muted);margin:0;font-size:17px}
+  .lead p strong{color:var(--ink)}
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 4px}
+  .trio article{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--mc,var(--line-strong));padding:16px 18px 14px}
+  .trio h2{font-size:17px;margin:0 0 2px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .trio .cost{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);font-weight:500}
+  .trio p{margin:6px 0 10px;font-size:14.5px;color:var(--muted)}
+  .trio dl{display:flex;gap:18px;margin:0;flex-wrap:wrap}
+  .trio dt{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .trio dd{margin:0;font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mc);flex:none;align-self:center}
+
+  /* ---------- sections ---------- */
+  section{margin-top:52px}
+  .sec-head{max-width:68ch}
+  .sec-head h2{font-size:clamp(22px,3.4vw,29px);margin:0 0 8px;letter-spacing:-.015em;line-height:1.2}
+  .sec-head p{color:var(--muted);margin:0 0 18px}
+  .sec-head p strong,.note strong{color:var(--ink)}
+  .formula{display:inline-block;background:var(--surface2);border:1px solid var(--line);padding:2px 10px;font-family:"IBM Plex Mono",monospace;font-size:14.5px;margin:2px 0}
+  .note{font-size:14px;color:var(--muted);margin-top:12px;max-width:68ch}
+  .note li{margin:3px 0}
+  ul.note{padding-left:20px}
+
+  /* ---------- tables ---------- */
+  .tbl-scroll{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
+  caption{text-align:left;font-size:13px;color:var(--muted);padding:10px 14px 0}
+  th,td{padding:9px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{border-bottom:2px solid var(--line-strong);font-size:14px;white-space:nowrap}
+  tbody th[scope="row"]{font-weight:600;white-space:nowrap;color:var(--ink)}
+  tbody tr:last-child th,tbody tr:last-child td{border-bottom:none}
+  td.num,th.num{font-family:"IBM Plex Mono",monospace;text-align:right;white-space:nowrap}
+  td.c,th.c{text-align:center}
+  .mh{display:flex;align-items:center;gap:7px}
+  .sub{display:block;font-weight:400;font-size:12px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap}
+  .tag.safe{background:var(--safe-bg);color:var(--safe)}
+  .tag.danger{background:var(--danger-bg);color:var(--danger)}
+  .tag.warn{background:var(--warn-bg);color:var(--warn)}
+
+  /* detection matrix heat */
+  table.matrix td.cell{font-family:"IBM Plex Mono",monospace;text-align:center;font-size:17px;font-weight:600;width:21%}
+  td.h0{background:var(--blind-bg);color:var(--blind-ink);font-weight:400}
+  td.h1{background:var(--danger-bg);color:var(--danger)}
+  td.h2{background:var(--warn-bg);color:var(--warn)}
+  td.h3{background:var(--safe-bg);color:var(--safe)}
+  td.cell small{display:block;font-family:"IBM Plex Sans",sans-serif;font-size:11px;font-weight:400;color:var(--muted)}
+  td.h0 small{color:var(--blind-ink)}
+  tr.sel-row th,tr.sel-row td{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+  .matrix-wrap{display:grid;grid-template-columns:1fr;gap:0}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+  .controls .lbl{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:2px;font-weight:600}
+  .seg{display:inline-flex;border:1px solid var(--line-strong);background:var(--surface);padding:3px;gap:3px;flex-wrap:wrap}
+  .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:6px 13px;cursor:pointer;min-height:36px;font-family:"IBM Plex Mono",monospace}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .seg button:focus-visible,.seg a:focus-visible{outline:2px solid var(--prox-dot);outline-offset:2px}
+  .seg.minepick button[aria-pressed="true"]{background:var(--mc);color:#fff}
+  @media (prefers-color-scheme: dark){ .seg.minepick button[aria-pressed="true"]{color:#0b1119} }
+
+  /* ---------- chart ---------- */
+  .chartbox{background:var(--surface);border:1px solid var(--line);padding:18px 18px 8px;margin-top:18px}
+  .chartbox h3{margin:0 0 2px;font-size:16px}
+  .chartbox p{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin:6px 0 2px}
+  .legend span{display:inline-flex;gap:7px;align-items:center}
+  .legend i{width:18px;height:3px;background:var(--mc);display:inline-block}
+  svg text{font-family:"IBM Plex Mono",monospace}
+  .pt{cursor:pointer}
+  .pt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  /* ---------- playground ---------- */
+  .play{background:var(--surface);border:1px solid var(--line);padding:20px;margin-top:18px}
+  .playgrid{display:grid;grid-template-columns:300px 1fr;gap:26px}
+  .play fieldset{border:0;padding:0;margin:0 0 18px}
+  .play legend{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0;margin-bottom:8px}
+  input[type="range"]{width:100%;accent-color:var(--ink);min-height:36px}
+  .distval{font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:600}
+  .verdict{border-left:5px solid var(--vc,var(--line-strong));background:var(--surface2);padding:16px 18px}
+  .verdict h3{margin:0 0 6px;font-size:20px}
+  .verdict p{margin:0 0 8px;font-size:15px}
+  .verdict p:last-child{margin-bottom:0}
+  .verdict .why{color:var(--muted);font-size:14px}
+  .hexviz{display:flex;justify-content:center;padding:6px 0 2px}
+  .hexviz figcaption{text-align:center;font-size:12.5px;color:var(--muted);margin-top:4px}
+  figure{margin:0}
+
+  /* damage matrix outcomes */
+  td.out{font-size:13.5px}
+  td.out b{display:block;font-size:14px}
+  td.out-dead{background:var(--danger-bg)}
+  td.out-bad{background:var(--warn-bg)}
+  td.out-ok{background:var(--safe-bg)}
+
+  /* bars */
+  .bars{display:grid;gap:10px;margin-top:6px}
+  .bar-row{display:grid;grid-template-columns:118px 1fr 86px;gap:12px;align-items:center;font-size:14px}
+  .bar-track{background:var(--surface2);border:1px solid var(--line);height:22px}
+  .bar-fill{height:100%;background:var(--mc)}
+  .bar-val{font-family:"IBM Plex Mono",monospace;text-align:right;white-space:nowrap}
+
+  footer{margin-top:60px;border-top:1px solid var(--line);padding-top:18px;font-size:13.5px;color:var(--muted);max-width:70ch}
+  footer a{color:var(--ink)}
+  a{color:var(--prox)}
+  @media (prefers-color-scheme: dark){ a{color:var(--prox)} }
+
+  @media (max-width:760px){
+    .trio{grid-template-columns:1fr}
+    .playgrid{grid-template-columns:1fr}
+    table{min-width:520px}
+    .bar-row{grid-template-columns:96px 1fr 74px}
+    th,td{padding:8px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="lead">
+    <h1>Shatkon mines, in tables</h1>
+    <p>Interactive companion to <a href="mines.md">mines.md</a>. Three mine types, and everything about them is a distance, a strength, or a price — so here it all is as <strong>rows and columns you can read at a glance</strong>, with the numbers plotted and a calculator to test any approach before your hull finds out the hard way. All figures are the live game values from <span class="mono">rules/world_v0.4.yaml</span>.</p>
+  </header>
+
+  <div class="trio">
+    <article style="--mc:var(--contact-dot)">
+      <h2><span class="dot"></span>Contact mine <span class="cost">5 pts · max 6</span></h2>
+      <p>The cheap tripwire. Silent and still — it only goes off when a ship actually enters its hex.</p>
+      <dl>
+        <div><dt>Signature</dt><dd>−6</dd></div>
+        <div><dt>Trigger</dt><dd>0 hex</dd></div>
+        <div><dt>Damage</dt><dd>4 hits</dd></div>
+      </dl>
+    </article>
+    <article style="--mc:var(--prox-dot)">
+      <h2><span class="dot"></span>Proximity mine <span class="cost">12 pts · max 4</span></h2>
+      <p>The naval mine: no core, no engine, all charge. Goes off a hex away and wrecks the segment that trips it.</p>
+      <dl>
+        <div><dt>Signature</dt><dd>−8</dd></div>
+        <div><dt>Trigger</dt><dd>1 hex</dd></div>
+        <div><dt>Damage</dt><dd>Wrecks 1</dd></div>
+      </dl>
+    </article>
+    <article style="--mc:var(--sleeper-dot)">
+      <h2><span class="dot"></span>Sleeper mine <span class="cost">15 pts · max 3</span></h2>
+      <p>Cold-soaked and almost undetectable. It creeps toward the biggest ship nearby and breaks its back — shields don't help.</p>
+      <dl>
+        <div><dt>Signature</dt><dd>−10</dd></div>
+        <div><dt>Trigger</dt><dd>1 hex</dd></div>
+        <div><dt>Damage</dt><dd>Wrecks 2</dd></div>
+      </dl>
+    </article>
+  </div>
+
+  <!-- ============ 1. SIDE BY SIDE ============ -->
+  <section aria-labelledby="h-compare">
+    <div class="sec-head">
+      <h2 id="h-compare">1 · The three types, side by side</h2>
+      <p>One thing down the side, the types across the top. Read down a column for a mine's whole character; read across a row to see exactly what the extra points buy.</p>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Property</th>
+            <th scope="col"><span class="mh"><span class="dot" style="--mc:var(--contact-dot);background:var(--contact-dot)"></span>Contact</span><span class="sub">mine · 5 pts</span></th>
+            <th scope="col"><span class="mh"><span class="dot" style="background:var(--prox-dot)"></span>Proximity</span><span class="sub">naval_mine · 12 pts</span></th>
+            <th scope="col"><span class="mh"><span class="dot" style="background:var(--sleeper-dot)"></span>Sleeper</span><span class="sub">sleeper_mine · 15 pts</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Cost / max per player</th><td class="num">5 · up to 6</td><td class="num">12 · up to 4</td><td class="num">15 · up to 3</td></tr>
+          <tr><th scope="row">Signature <span class="sub">lower = quieter</span></th><td class="num">−6</td><td class="num">−8</td><td class="num">−10</td></tr>
+          <tr><th scope="row">Goes off when enemy is…</th><td>on its hex <span class="mono">(0)</span></td><td>within <span class="mono">1</span> hex</td><td>within <span class="mono">1</span> hex</td></tr>
+          <tr><th scope="row">Damage to the ship that trips it</th><td>4 hits to that one segment</td><td>that segment is <b>wrecked</b></td><td><b>2 segments wrecked</b> — the one that trips it plus the nearest other</td></tr>
+          <tr><th scope="row">Splash to neighbours</th><td>None <span class="sub">blast radius 0</span></td><td>4 hits to every other segment within 1 hex</td><td>5 hits per segment to <i>other ships</i> within 1 hex</td></tr>
+          <tr><th scope="row">Shields</th><td>Hits land part by part, outer layers first</td><td>A working shield takes the blow instead — shield dies, segment takes 4 hits</td><td><span class="tag danger">Ignores shields</span> entirely</td></tr>
+          <tr><th scope="row">Movement</th><td>Never moves</td><td>Never moves</td><td><b>Creeps 1 hex</b> at the end of each flight phase toward an enemy it senses within 3 hexes — it prefers the largest ship</td></tr>
+          <tr><th scope="row">Lasers passing over it</th><td><span class="tag warn">Stops the beam</span> — a shot at something behind it hits the mine first</td><td><span class="tag warn">Stops the beam</span></td><td><span class="tag safe">Beams pass over</span> — only a shot aimed at the sleeper itself can kill it</td></tr>
+          <tr><th scope="row">Found by an active scan</th><td>Anywhere in the scan's clear ring</td><td>Anywhere in the scan's clear ring</td><td><span class="tag danger">Only within 2 hexes</span> of the scanning ship — and never even as a faint contact beyond that</td></tr>
+          <tr><th scope="row">Telltale</th><td>None</td><td>None</td><td>If it creeps and doesn't go off, the ship it's hunting gets a faint contact — something small is out there</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">All three are placed secretly before the game (<span class="mono">setup_only</span>), never move except the sleeper, and friendly fire is on — <strong>your own mines can hurt your own ships</strong>, and your own beams still stop on your own contact and proximity mines.</p>
+  </section>
+
+  <!-- ============ 2. DETECTION ============ -->
+  <section aria-labelledby="h-detect">
+    <div class="sec-head">
+      <h2 id="h-detect">2 · Will you see it in time? Passive detection</h2>
+      <p>One rule runs all of this:</p>
+      <p><span class="formula">you see it if&nbsp; distance ≤ your sensor + its signature</span></p>
+      <p>Mine signatures are negative, so they <strong>subtract</strong> from your sensor. A standard ship (core 2 + one sensor part = <strong>sensor 4</strong>) gets 4 − 6, 4 − 8, 4 − 10 — all below zero, so it sees <strong>none of them, ever, passively</strong>. Pick a sensor strength and watch its row:</p>
+    </div>
+
+    <div class="controls" role="group" aria-label="Sensor strength">
+      <span class="lbl" id="lbl-sensor">Your sensor</span>
+      <div class="seg" id="sensorSeg" role="group" aria-labelledby="lbl-sensor"></div>
+      <span class="note" style="margin:0">Sensor = core 2, +2 per sensor part. Sensor 12 is the Dowser, the minesweeper on The Minefield.</span>
+    </div>
+
+    <div class="tbl-scroll matrix-wrap">
+      <table class="matrix" id="detectTable">
+        <caption>Passive detection range in hexes — how close the mine must be before it simply appears. “—” means it never shows up passively at that sensor strength.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Your sensor ↓ · Mine →</th>
+            <th scope="col" class="c"><span class="mh" style="justify-content:center"><span class="dot" style="background:var(--contact-dot)"></span>Contact</span><span class="sub">signature −6</span></th>
+            <th scope="col" class="c"><span class="mh" style="justify-content:center"><span class="dot" style="background:var(--prox-dot)"></span>Proximity</span><span class="sub">signature −8</span></th>
+            <th scope="col" class="c"><span class="mh" style="justify-content:center"><span class="dot" style="background:var(--sleeper-dot)"></span>Sleeper</span><span class="sub">signature −10</span></th>
+          </tr>
+        </thead>
+        <tbody id="detectBody"></tbody>
+      </table>
+    </div>
+    <ul class="note">
+      <li><b>Red cells (range ≤ 1)</b> are the cruel ones: by the time the mine appears, you're already inside its trigger — seeing it and setting it off happen together. Only the contact mine forgives this, since you must actually step onto it.</li>
+      <li>A nebula makes it worse: inside one you take a −3 sensor penalty and the mine gets −2 signature. Even the Dowser is blind in a nebula.</li>
+      <li>Targets just beyond detection range show as fuzzy contacts — but a mine is too quiet for that. For mines it's this table or nothing.</li>
+    </ul>
+
+    <div class="chartbox">
+      <h3>The same table, plotted</h3>
+      <p>Detection range (hexes) against sensor strength. Every line climbs 1-for-1 — each extra sensor part buys exactly 2 more hexes against every mine. Tap a point to select that sensor.</p>
+      <div class="legend">
+        <span style="--mc:var(--contact-dot)"><i></i>Contact (−6)</span>
+        <span style="--mc:var(--prox-dot)"><i></i>Proximity (−8)</span>
+        <span style="--mc:var(--sleeper-dot)"><i></i>Sleeper (−10)</span>
+      </div>
+      <div id="lineChart"></div>
+      <p class="note" style="margin-top:2px">The shaded band at the bottom is the trigger zone (≤ 1 hex). A line inside it means detection and detonation arrive at the same moment. Sensor 11+ is where a sleeper first becomes visible at all — from exactly 1 hex.</p>
+    </div>
+  </section>
+
+  <!-- ============ 3. SCAN ============ -->
+  <section aria-labelledby="h-scan">
+    <div class="sec-head">
+      <h2 id="h-scan">3 · What an active scan buys you — and what it costs</h2>
+      <p>A scan ignores signatures: everything inside its <strong>clear ring</strong> is fully revealed, and the wider <strong>faint ring</strong> gives fuzzy contacts. The catch is in the rows below — the ring grows the further forward you are, the clear ring can never exceed <strong>your sensor + 2</strong>, and the sleeper ignores almost all of it.</p>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <caption>Scan rings by where the scanning ship is. A scan costs 1 command point, once per ship per turn, and only on a turn that ship has moved.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Where you scan from</th>
+            <th scope="col" class="num">Clear ring</th>
+            <th scope="col" class="num">Faint ring</th>
+            <th scope="col" class="c">Contact mine</th>
+            <th scope="col" class="c">Proximity mine</th>
+            <th scope="col" class="c">Sleeper mine</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Near home</th><td class="num">2 hexes</td><td class="num">4 hexes</td><td class="c">Revealed ≤ 2</td><td class="c">Revealed ≤ 2</td><td class="c">Revealed ≤ 2</td></tr>
+          <tr><th scope="row">Mid-field <span class="sub">2 rows past your home zone</span></th><td class="num">4 hexes</td><td class="num">7 hexes</td><td class="c">Revealed ≤ 4</td><td class="c">Revealed ≤ 4</td><td class="c"><span class="tag danger">Still only ≤ 2</span></td></tr>
+          <tr><th scope="row">Centre line and beyond</th><td class="num">6 hexes</td><td class="num">10 hexes</td><td class="c">Revealed ≤ 6</td><td class="c">Revealed ≤ 6</td><td class="c"><span class="tag danger">Still only ≤ 2</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="note">
+      <li><strong>The sleeper exception is the whole design:</strong> its <span class="mono">scan_resist: 2</span> means no scan, from anywhere, at any strength, shows it beyond 2 hexes — not even as a faint contact. Scanning harder doesn't help; only the Dowser's passive sensor 12 (2 hexes) or getting close does.</li>
+      <li><strong>Scanning lights you up.</strong> A scan adds <span class="mono">flare: +2</span> to your signature until the end of the <i>next</i> round — every enemy sees you from 2 hexes further away. That's the space version of the old sonar truth: the ping gives you away further than it reaches. In Shatkon numbers, a centre-line scan reaches 6 hexes but the flare is only +2, so the game is kinder here than physics would be.</li>
+      <li><strong>Faint ring ≠ found.</strong> Contact and proximity mines in the faint ring show only as a fuzzy contact — roughly there, inside a circle 2 hexes across. The sleeper doesn't even give you that.</li>
+      <li>A revealed mine stays revealed until the end of the next round. The computer opponent, once it knows mines exist, scans with its lead ship every turn in mine ground and steers a hex clear of every mine it has seen — two hexes clear of proximity and sleeper mines.</li>
+    </ul>
+
+    <div class="play" aria-labelledby="h-play">
+      <h3 id="h-play" style="margin:0 0 4px;font-size:19px">Try an approach</h3>
+      <p style="margin:0 0 16px;color:var(--muted);font-size:14.5px">Set your sensor, pick a mine, choose whether you scan — then walk the distance down and see the exact moment the mine appears… or goes off.</p>
+      <div class="playgrid">
+        <div>
+          <fieldset>
+            <legend>Your sensor</legend>
+            <div class="seg" id="playSensorSeg" role="group" aria-label="Sensor for the approach tester"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Mine</legend>
+            <div class="seg minepick" id="playMineSeg" role="group" aria-label="Mine type for the approach tester"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Scan on this approach?</legend>
+            <div class="seg" id="playScanSeg" role="group" aria-label="Scan position">
+              <button type="button" data-scan="none">No scan</button>
+              <button type="button" data-scan="0">Scan · near home</button>
+              <button type="button" data-scan="1">Scan · mid-field</button>
+              <button type="button" data-scan="2">Scan · centre+</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Distance to the mine</legend>
+            <div style="display:flex;align-items:baseline;gap:10px">
+              <input type="range" id="distRange" min="0" max="12" step="1" value="7" aria-label="Distance to the mine in hexes" />
+              <span class="distval"><span id="distVal">7</span><span style="font-size:13px;color:var(--muted)"> hex</span></span>
+            </div>
+          </fieldset>
+          <figure class="hexviz">
+            <div id="hexViz"></div>
+            <figcaption id="hexCap"></figcaption>
+          </figure>
+        </div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. DAMAGE ============ -->
+  <section aria-labelledby="h-damage">
+    <div class="sec-head">
+      <h2 id="h-damage">4 · When it goes off: damage by ship size</h2>
+      <p>Rows are the ship that trips it, columns are the mine. A segment is wrecked when its parts are gone; a ship dies when its core's segment is wrecked or nothing but engines and the core still work. The sleeper takes the core's segment <i>last</i>, so big ships survive it — smaller ones don't.</p>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Ship that trips it ↓ · Mine →</th>
+            <th scope="col"><span class="mh"><span class="dot" style="background:var(--contact-dot)"></span>Contact</span><span class="sub">4 hits, 1 segment</span></th>
+            <th scope="col"><span class="mh"><span class="dot" style="background:var(--prox-dot)"></span>Proximity</span><span class="sub">wrecks 1 + splash</span></th>
+            <th scope="col"><span class="mh"><span class="dot" style="background:var(--sleeper-dot)"></span>Sleeper</span><span class="sub">wrecks 2, no shields</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">1 segment <span class="sub">skiff, courier</span></th>
+            <td class="out out-bad"><b>Usually fatal</b>4 hits strip a lone segment's parts — a typical skiff has only 3 working parts there</td>
+            <td class="out out-dead"><b>Dead</b>Its only segment is wrecked outright</td>
+            <td class="out out-dead"><b>Dead</b>Wrecks 2 segments; it only has 1</td>
+          </tr>
+          <tr>
+            <th scope="row">2 segments <span class="sub">gunboat</span></th>
+            <td class="out out-bad"><b>Crippled</b>One segment takes 4 hits; the other is untouched</td>
+            <td class="out out-dead"><b>Usually fatal</b>One segment wrecked, the other takes 4 splash hits on top</td>
+            <td class="out out-dead"><b>Dead</b>Both segments wrecked</td>
+          </tr>
+          <tr>
+            <th scope="row">3 segments <span class="sub">scout, sniper</span></th>
+            <td class="out out-ok"><b>Survives, hurt</b>One segment badly damaged</td>
+            <td class="out out-bad"><b>Survives, mauled</b>One wrecked, neighbours splashed with 4 hits each</td>
+            <td class="out out-bad"><b>Survives on 1 segment</b>Two of three wrecked — what's left decides if it still fights</td>
+          </tr>
+          <tr>
+            <th scope="row">4 segments <span class="sub">Dowser, corvette</span></th>
+            <td class="out out-ok"><b>Survives</b>One segment damaged</td>
+            <td class="out out-bad"><b>Survives, mauled</b>One wrecked plus splash</td>
+            <td class="out out-bad"><b>Survives on 2 segments</b>Half the ship gone in one blast</td>
+          </tr>
+          <tr>
+            <th scope="row">7 segments <span class="sub">flagship</span></th>
+            <td class="out out-ok"><b>A scratch, relatively</b>4 hits in one of seven segments</td>
+            <td class="out out-ok"><b>Survives</b>Loses a segment and takes splash</td>
+            <td class="out out-bad"><b>Survives, back broken</b>Loses 2 of 7 segments — and it was aiming for the flagship: the sleeper prefers the largest ship in range</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Outcomes marked “usually” depend on which parts the hits land on — hits destroy a random working part among the lowest layer. The wreck results don't depend on luck at all.</p>
+
+    <div class="chartbox">
+      <h3>The cost exchange — why mines are supposed to be a pain</h3>
+      <p>What you pay per mine, against a standard fleet budget of 200. Clearing one costs more than laying one: a scan (1 command point) to find it, a shot (1 command point) to kill it — if you have a ship that can see it at all.</p>
+      <div class="bars" role="img" aria-label="Bar chart of mine costs: contact mine 5 points, proximity mine 12 points, sleeper mine 15 points, out of a 200 point fleet budget.">
+        <div class="bar-row"><span><span class="dot" style="background:var(--contact-dot)"></span> Contact</span><div class="bar-track"><div class="bar-fill" style="--mc:var(--contact-dot);background:var(--contact-dot);width:2.5%"></div></div><span class="bar-val">5 / 200</span></div>
+        <div class="bar-row"><span><span class="dot" style="background:var(--prox-dot)"></span> Proximity</span><div class="bar-track"><div class="bar-fill" style="background:var(--prox-dot);width:6%"></div></div><span class="bar-val">12 / 200</span></div>
+        <div class="bar-row"><span><span class="dot" style="background:var(--sleeper-dot)"></span> Sleeper</span><div class="bar-track"><div class="bar-fill" style="background:var(--sleeper-dot);width:7.5%"></div></div><span class="bar-val">15 / 200</span></div>
+        <div class="bar-row"><span>Full allowance</span><div class="bar-track"><div class="bar-fill" style="background:var(--line-strong);width:61.5%"></div></div><span class="bar-val">123 / 200</span></div>
+      </div>
+      <p class="note">Full allowance = maxing every cap at once: 6×5 + 4×12 + 3×15 = <strong>123 of a 200-point budget</strong> — over half a fleet, spent before the game starts, on things the other side cannot see. On The Minefield board (section 5) the computer's 11 mines cost 113 points.</p>
+    </div>
+  </section>
+
+  <!-- ============ 5. MINEFIELD ============ -->
+  <section aria-labelledby="h-field">
+    <div class="sec-head">
+      <h2 id="h-field">5 · Putting it together: The Minefield</h2>
+      <p>Board <span class="mono">02_minefield</span> is where all of this bites at once. The computer sits behind this field on the north-west edge; you come from the south-east with the Dowser (sensor 12) in your fleet. There is exactly one clean lane, hugging the south-west edge — the Dowser finds it, a scan finds it, or your hull does.</p>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Mine</th><th scope="col" class="num">Count on the board</th><th scope="col" class="num">Points</th><th scope="col" class="num">Dowser sees it from</th><th scope="col" class="num">A sensor-4 ship sees it from</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><span class="mh"><span class="dot" style="background:var(--sleeper-dot)"></span>Sleeper</span></th><td class="num">3</td><td class="num">45</td><td class="num">2 hexes</td><td class="num">never</td></tr>
+          <tr><th scope="row"><span class="mh"><span class="dot" style="background:var(--prox-dot)"></span>Proximity</span></th><td class="num">4</td><td class="num">48</td><td class="num">4 hexes</td><td class="num">never</td></tr>
+          <tr><th scope="row"><span class="mh"><span class="dot" style="background:var(--contact-dot)"></span>Contact</span></th><td class="num">4</td><td class="num">20</td><td class="num">6 hexes</td><td class="num">never</td></tr>
+          <tr><th scope="row">Total</th><td class="num"><b>11 mines</b></td><td class="num"><b>113 pts</b></td><td class="num" colspan="2">At the start, you can see <b>0 of the 11</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The Dowser's catch: it carries 5 sensor parts and 3 engines across 4 segments, so it makes about 3 hexes every 4 turns. The one ship that can find the mines is slow — and in a nebula (there are two on this board) its sensor drops like everyone else's.</p>
+    <p><a href="../../play.html?board=02_minefield">Play The Minefield →</a></p>
+  </section>
+
+  <section aria-labelledby="h-tips">
+    <div class="chartbox">
+      <h3 id="h-tips">How to read all this — four quick tips</h3>
+      <ul style="margin:8px 0 10px;padding-left:20px;font-size:14.5px">
+        <li style="margin:5px 0"><strong>Start with your ship, not the mine.</strong> Find your sensor strength in the left-hand column of the detection table and read across that row. A dash means that mine will never show up on its own, however long you wait.</li>
+        <li style="margin:5px 0"><strong>Seeing it is not the same as being safe.</strong> If the number in the cell is no bigger than the mine's trigger distance, you spot it at the same moment it goes off. What you want is a gap between the two — room to stop and shoot.</li>
+        <li style="margin:5px 0"><strong>Scan when the table says you're blind and you have to cross the ground anyway.</strong> A scan finds contact and proximity mines anywhere in its clear ring, but it lights you up for everyone watching — so scan, look, and move. Don't drift about lit up.</li>
+        <li style="margin:5px 0"><strong>Treat the sleeper as a different animal.</strong> It doesn't sit and wait: it creeps toward the biggest ship nearby, ignores shields, and shrugs off scans beyond point-blank range. If something small gives you a faint contact near your flagship, back away first and ask questions later.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Numbers are taken directly from the game's rule files — <span class="mono">rules/world_v0.4.yaml</span> (mine stats, detection, scan tiers, flare) and <span class="mono">rules/boards/02_minefield.yaml</span> (the field above) — in the repo at github.com/yadavankur/Shatkon. If the rules are retuned, this page's tables are generated from those same values and should be rebuilt with them.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MINES = {
+    contact: { name:"Contact mine", short:"Contact", sig:-6, trigger:0, dot:"var(--contact-dot)", resist:0 },
+    prox:    { name:"Proximity mine", short:"Proximity", sig:-8, trigger:1, dot:"var(--prox-dot)", resist:0 },
+    sleeper: { name:"Sleeper mine", short:"Sleeper", sig:-10, trigger:1, dot:"var(--sleeper-dot)", resist:2 }
+  };
+  var ORDER = ["contact","prox","sleeper"];
+  var SENSORS = [2,4,6,8,10,12];
+  var TIERS = [[2,4],[4,7],[6,10]];
+  var TIER_NAMES = ["near home","mid-field","centre line and beyond"];
+  var state = { sensor:4, mine:"prox", scan:"1", distance:7 };
+
+  function passive(sensor, mine){ return sensor + MINES[mine].sig; }
+  function scanRings(sensor, tier){
+    var c = TIERS[tier][0], w = TIERS[tier][1];
+    var clear = Math.min(c, sensor + 2);
+    var faint = Math.max(clear, w - (c - clear));
+    return { clear: clear, faint: faint };
+  }
+
+  /* ---------- segmented controls ---------- */
+  function buildSeg(el, items, get, pick){
+    el.innerHTML = "";
+    items.forEach(function(it){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = it.label;
+      if (it.mc) b.style.setProperty("--mc", it.mc);
+      b.setAttribute("aria-pressed", String(get() === it.value));
+      b.addEventListener("click", function(){ pick(it.value); });
+      b.dataset.value = it.value;
+      el.appendChild(b);
+    });
+  }
+  function syncSeg(el, value){
+    Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){
+      b.setAttribute("aria-pressed", String(b.dataset.value === String(value)));
+    });
+  }
+  var sensorItems = SENSORS.map(function(s){ return { label:String(s), value:String(s) }; });
+  var sensorSeg = document.getElementById("sensorSeg");
+  var playSensorSeg = document.getElementById("playSensorSeg");
+  function pickSensor(v){ state.sensor = parseInt(v,10); update(); }
+  buildSeg(sensorSeg, sensorItems, function(){ return String(state.sensor); }, pickSensor);
+  buildSeg(playSensorSeg, sensorItems, function(){ return String(state.sensor); }, pickSensor);
+  var playMineSeg = document.getElementById("playMineSeg");
+  buildSeg(playMineSeg, ORDER.map(function(k){ return { label:MINES[k].short, value:k, mc:MINES[k].dot }; }),
+    function(){ return state.mine; }, function(v){ state.mine = v; update(); });
+  var playScanSeg = document.getElementById("playScanSeg");
+  Array.prototype.forEach.call(playScanSeg.querySelectorAll("button"), function(b){
+    b.setAttribute("aria-pressed", String(b.dataset.scan === state.scan));
+    b.addEventListener("click", function(){ state.scan = b.dataset.scan; update(); });
+  });
+  var distRange = document.getElementById("distRange");
+  distRange.addEventListener("input", function(){ state.distance = parseInt(distRange.value,10); update(); });
+
+  /* ---------- detection matrix ---------- */
+  var detectBody = document.getElementById("detectBody");
+  function cellFor(sensor, key){
+    var m = MINES[key], r = passive(sensor, key);
+    if (r < 0) return '<td class="cell h0">—<small>never</small></td>';
+    var spare = r - m.trigger;
+    if (spare <= 0) return '<td class="cell h1">' + r + '<small>too late — inside its trigger</small></td>';
+    if (spare === 1) return '<td class="cell h2">' + r + '<small>1 hex to spare</small></td>';
+    return '<td class="cell h3">' + r + '<small>room to stop &amp; shoot</small></td>';
+  }
+  function renderTable(){
+    var html = "";
+    SENSORS.forEach(function(s){
+      html += '<tr data-sensor="' + s + '"' + (s === state.sensor ? ' class="sel-row"' : '') + '>' +
+        '<th scope="row" class="num" style="text-align:left">Sensor ' + s +
+        (s === 4 ? ' <span class="sub">standard ship</span>' : '') +
+        (s === 12 ? ' <span class="sub">the Dowser</span>' : '') + '</th>' +
+        ORDER.map(function(k){ return cellFor(s, k); }).join("") + '</tr>';
+    });
+    detectBody.innerHTML = html;
+    Array.prototype.forEach.call(detectBody.querySelectorAll("tr"), function(tr){
+      tr.style.cursor = "pointer";
+      tr.addEventListener("click", function(){ state.sensor = parseInt(tr.dataset.sensor,10); update(); });
+    });
+  }
+
+  /* ---------- line chart ---------- */
+  var chartEl = document.getElementById("lineChart");
+  function renderChart(){
+    var W = 660, H = 350, L = 56, R = 16, T = 18, B = 40;
+    var x = function(s){ return L + (s - 2) / 10 * (W - L - R); };
+    var y = function(r){ return T + (6 - r) / 6 * (H - T - B); };
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Line chart: passive detection range in hexes against sensor strength, for the three mine types. All three lines rise one hex per point of sensor; the sleeper line only leaves zero at sensor 12.">';
+    out += '<rect x="' + L + '" y="' + y(1) + '" width="' + (W - L - R) + '" height="' + (y(0) - y(1)) + '" fill="var(--danger-bg)" opacity="0.6"/>';
+    out += '<text x="' + (L + 6) + '" y="' + (y(0) - 6) + '" font-size="11" fill="var(--danger)">trigger zone</text>';
+    for (var g = 0; g <= 6; g++){
+      out += '<line x1="' + L + '" y1="' + y(g) + '" x2="' + (W - R) + '" y2="' + y(g) + '" stroke="var(--chart-grid)" stroke-width="1"/>';
+      out += '<text x="' + (L - 8) + '" y="' + (y(g) + 4) + '" font-size="11" text-anchor="end" fill="var(--muted)">' + g + '</text>';
+    }
+    SENSORS.forEach(function(s){
+      out += '<text x="' + x(s) + '" y="' + (H - 18) + '" font-size="11" text-anchor="middle" fill="var(--muted)">' + s + '</text>';
+    });
+    out += '<text x="' + L + '" y="' + (H - 2) + '" font-size="11" fill="var(--muted)">sensor strength →</text>';
+    out += '<text x="14" y="' + T + '" font-size="11" fill="var(--muted)">hexes</text>';
+    out += '<line x1="' + x(state.sensor) + '" y1="' + T + '" x2="' + x(state.sensor) + '" y2="' + y(0) + '" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.55"/>';
+    ORDER.forEach(function(k){
+      var m = MINES[k], pts = SENSORS.map(function(s){ return x(s).toFixed(1) + "," + y(Math.max(0, passive(s, k))).toFixed(1); }).join(" ");
+      out += '<polyline points="' + pts + '" fill="none" stroke="' + m.dot + '" stroke-width="2.5"/>';
+      SENSORS.forEach(function(s){
+        var r = Math.max(0, passive(s, k)), sel = s === state.sensor;
+        out += '<circle class="pt" cx="' + x(s) + '" cy="' + y(r) + '" r="' + (sel ? 7 : 5) + '" fill="' + m.dot + '" stroke="var(--surface)" stroke-width="2" tabindex="0" role="button" data-sensor="' + s + '" aria-label="Select sensor ' + s + '"/>';
+      });
+      var lx = x(12) + 0, ly = y(Math.max(0, passive(12, k)));
+      out += '<text x="' + (lx - 4) + '" y="' + (ly - 10) + '" font-size="11.5" text-anchor="end" fill="' + m.dot + '" font-weight="600">' + m.short + ' ' + Math.max(0, passive(12, k)) + '</text>';
+    });
+    out += '</svg>';
+    chartEl.innerHTML = out;
+    Array.prototype.forEach.call(chartEl.querySelectorAll(".pt"), function(c){
+      function go(){ state.sensor = parseInt(c.dataset.sensor,10); update(); }
+      c.addEventListener("click", go);
+      c.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+    });
+  }
+
+  /* ---------- hex diagram ---------- */
+  var hexEl = document.getElementById("hexViz"), hexCap = document.getElementById("hexCap");
+  function hexPoints(cx, cy, size){
+    var pts = [];
+    for (var i = 0; i < 6; i++){
+      var a = Math.PI / 180 * (60 * i);
+      pts.push((cx + size * Math.cos(a)).toFixed(1) + "," + (cy + size * Math.sin(a)).toFixed(1));
+    }
+    return pts.join(" ");
+  }
+  function renderHex(){
+    var m = MINES[state.mine], S = state.sensor;
+    var pas = passive(S, state.mine);
+    var tier = state.scan === "none" ? null : parseInt(state.scan, 10);
+    var rings = tier === null ? null : scanRings(S, tier);
+    var clear = rings ? (m.resist ? Math.min(rings.clear, m.resist) : rings.clear) : -1;
+    var size = 12.5, W = 360, H = 360, cx0 = W / 2, cy0 = H / 2;
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="330" height="330" role="img" aria-label="Hex diagram around your ship: red hexes are inside the mine trigger, green hexes are where the mine is visible passively, teal hexes are covered by your scan clear ring.">';
+    for (var q = -6; q <= 6; q++) for (var r = -6; r <= 6; r++){
+      var s = -q - r, d = Math.max(Math.abs(q), Math.abs(r), Math.abs(s));
+      if (d > 6) continue;
+      var cx = cx0 + size * 1.5 * q, cy = cy0 + size * Math.sqrt(3) * (r + q / 2);
+      var fill = "var(--surface)";
+      if (d <= m.trigger && !(q === 0 && r === 0)) fill = "var(--danger-bg)";
+      else if (d <= pas) fill = "var(--safe-bg)";
+      else if (d <= clear) fill = "var(--prox-bg)";
+      out += '<polygon points="' + hexPoints(cx, cy, size - 1) + '" fill="' + fill + '" stroke="var(--line)" stroke-width="1"/>';
+    }
+    /* mine marker */
+    var md = Math.min(state.distance, 6);
+    var mx = cx0 + size * 1.5 * md, my = cy0 + size * Math.sqrt(3) * (0 + md / 2);
+    out += '<circle cx="' + mx + '" cy="' + my + '" r="7" fill="' + m.dot + '" stroke="var(--surface)" stroke-width="2"/>';
+    out += '<text x="' + mx + '" y="' + (my + 3.5) + '" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">✕</text>';
+    if (state.distance > 6) out += '<text x="' + (mx + 12) + '" y="' + (my + 4) + '" font-size="12" fill="var(--muted)">… ' + state.distance + ' hexes out</text>';
+    /* ship marker */
+    out += '<polygon points="' + hexPoints(cx0, cy0, size - 1) + '" fill="var(--ink)"/>';
+    out += '<circle cx="' + cx0 + '" cy="' + cy0 + '" r="3.2" fill="var(--bg)"/>';
+    out += '</svg>';
+    hexEl.innerHTML = out;
+    var bits = [];
+    bits.push("Centre: your ship (sensor " + S + ").");
+    if (m.trigger > 0) bits.push("Red: inside the " + m.short.toLowerCase() + " mine's trigger (" + m.trigger + " hex).");
+    else bits.push("No red ring: a contact mine's trigger is its own hex — step onto it and it goes off.");
+    if (pas > 0) bits.push("Green: you'd see it passively (" + pas + " hexes)."); else bits.push("No green: sensor " + S + " never sees it passively.");
+    if (tier !== null) bits.push("Teal: scan clear ring from " + TIER_NAMES[tier] + " (" + (m.resist ? "sleeper-capped at " : "") + clear + " hexes).");
+    hexCap.textContent = bits.join(" ");
+  }
+
+  /* ---------- verdict ---------- */
+  var verdictEl = document.getElementById("verdict");
+  function renderVerdict(){
+    var m = MINES[state.mine], S = state.sensor, d = state.distance;
+    var pas = passive(S, state.mine);
+    var tier = state.scan === "none" ? null : parseInt(state.scan, 10);
+    var rings = tier === null ? null : scanRings(S, tier);
+    var effClear = rings ? (m.resist ? Math.min(rings.clear, m.resist) : rings.clear) : -1;
+    var head, body, why, color;
+    var flareNote = tier !== null ? " Your scan has lit you up: +2 signature until the end of the next round — everyone sees you from 2 hexes further away." : "";
+    var creepNote = (state.mine === "sleeper" && d <= 3 && d > m.trigger) ? " And it is creeping toward you: the sleeper senses ships within 3 hexes and moves 1 hex a round, preferring the largest." : "";
+    if (d <= m.trigger){
+      color = "var(--danger)"; head = "Too late — it goes off";
+      body = "At " + d + " hex" + (d === 1 ? "" : "es") + " you are inside the " + m.name.toLowerCase() + "'s trigger (" + m.trigger + "). " +
+        (state.mine === "contact" ? "You have entered its hex: 4 hits to the segment that crossed it." :
+         state.mine === "prox" ? "The segment that tripped it is wrecked, and its neighbours take 4 splash hits each." :
+         "Two of your segments are wrecked, shields or no shields.");
+      why = "Passive detection with sensor " + S + " reaches " + Math.max(0, pas) + " hexes against this mine — there was no warning to be had on this approach." + creepNote;
+    } else if (d <= pas){
+      color = "var(--safe)"; head = "You can see it — stop and shoot";
+      body = "Sensor " + S + " against signature " + m.sig + " gives you passive sight at " + pas + " hexes, so at " + d + " the " + m.name.toLowerCase() + " is simply visible. You have " + (pas - m.trigger) + " hex" + (pas - m.trigger === 1 ? "" : "es") + " of warning before its trigger.";
+      why = "A revealed mine can be shot where it sits (1 command point to fire). " + (state.mine === "sleeper" ? "Aim at the sleeper itself — shots aimed at anything else fly over it." : "Mind the line of fire: this mine stops beams, so it also shields anything directly behind it.") + creepNote;
+    } else if (tier !== null && d <= effClear){
+      color = "var(--safe)"; head = "The scan reveals it";
+      body = "Passively you're blind to it (sensor " + S + " reaches " + Math.max(0, pas) + " hexes), but your scan from " + TIER_NAMES[tier] + " has a clear ring of " + rings.clear + " hexes" + (m.resist ? ", and even the sleeper shows inside its 2-hex limit" : "") + " — at " + d + " hexes, it's revealed until the end of the next round.";
+      why = "Shoot it or steer around it now, while it's marked." + flareNote + creepNote;
+    } else if (tier !== null && !m.resist && d <= rings.faint){
+      color = "var(--warn)"; head = "Faint contact only";
+      body = "At " + d + " hexes the mine is inside your scan's faint ring (" + rings.faint + ") but outside the clear ring (" + rings.clear + "). You know something small is roughly there — inside a circle about 2 hexes across — not exactly where.";
+      why = "Don't steer by a fuzzy contact. Close in and scan again, or give the whole circle a wide berth." + flareNote + creepNote;
+    } else {
+      color = "var(--danger)"; head = "Invisible — you'd walk into it";
+      body = "At " + d + " hexes, sensor " + S + " sees nothing: passive reach against a signature of " + m.sig + " is " + Math.max(0, pas) + " hexes" + (tier !== null ? ", and your scan's clear ring only reaches " + effClear : "") + ". The first thing you'd know is the blast at " + m.trigger + " hex" + (m.trigger === 1 ? "" : "es") + ".";
+      why = (state.mine === "sleeper"
+        ? "No scan from any position finds a sleeper beyond 2 hexes. Your only early warning is a big passive sensor — the Dowser's 12 sees it at 2 hexes — or the faint contact it gives off when it creeps."
+        : "To see this mine passively at " + d + " hexes you'd need a sensor of " + (d - m.sig) + ". Or get closer and scan: from the centre line a scan clears 6 hexes.") + creepNote;
+    }
+    verdictEl.style.setProperty("--vc", color);
+    verdictEl.innerHTML = "<h3>" + head + "</h3><p>" + body + "</p><p class='why'>" + why + "</p>" +
+      '<p class="why mono" style="font-size:12.5px">sensor ' + S + ' · ' + m.short.toLowerCase() + ' (sig ' + m.sig + ', trigger ' + m.trigger + ') · distance ' + d + ' · ' + (tier === null ? "no scan" : "scan: " + TIER_NAMES[tier]) + "</p>";
+  }
+
+  function update(){
+    syncSeg(sensorSeg, state.sensor);
+    syncSeg(playSensorSeg, state.sensor);
+    syncSeg(playMineSeg, state.mine);
+    Array.prototype.forEach.call(playScanSeg.querySelectorAll("button"), function(b){
+      b.setAttribute("aria-pressed", String(b.dataset.scan === state.scan));
+    });
+    document.getElementById("distVal").textContent = state.distance;
+    renderTable(); renderChart(); renderHex(); renderVerdict();
+  }
+  update();
+})();
+</script>
+</body>
+</html>
