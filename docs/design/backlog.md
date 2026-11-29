@@ -15,4 +15,4 @@ The impact report and the "Since your last turn" / "Earlier" log are too long an
 - only call out losses that matter: a turret, for example, shown by its T letter or icon going away from the ship, rather than a line of text;
 - possibly delete this report code altogether once the board shows the same thing visually.
 
-Raised after the chapter 1 playtest (items 20 to 26). For now the report code is only kept clean (names, no repeats, no empty lines). Not built yet.
+Raised after the chapter 1 playtest (items 20 to 26). For now the report code is only kept clean (names, no repeats, no empty lines). Not built yet. How to shrink the panel: [side-panel-slimdown.md](side-panel-slimdown.md).
