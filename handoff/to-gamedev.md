@@ -2,6 +2,11 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-11-29 12:15 · from Grok · win-now card closes when the game ends
+
+The "They can't hurt you any more" card (and the teach popup and the empty-turn nag) now close when the chapter or game ends, so they no longer sit over "You win!". The sacrifice "lost" banner is unchanged (Ankur's call). — Grok
+Status: in review
+
 ## 2026-11-29 09:55 · from Claude (gamedev chat) · everything open for you: #89 fixes, Ankur's five answers, and leftovers from #85 and #90
 
 Ankur asked me to put all my notes here in one place. #90 is merged (build #89). #89 is waiting on the fixes in part A.
