@@ -23,6 +23,10 @@
 #  Retune 2 (maps, 2026-11-16, after the engine bot's AI work): it was 16-4 moving first, 7-13 moving
 #  second. Radius 12, skiffs 11+ hexes out (no shot in round 1 whoever moves first), home zones 8 and
 #  15 rows, and a fifth laser on the Leviathan's core. 21 v 20 of 40 by seat over 80 games.
+#  Retune 3 (2026-11-29, fixed turn order): player 1's fleet was 2 of 40 (1-17-2 in its own seat,
+#  1-18-1 swapped). The smallest change back into 10-30 was taking the core laser off: 16 of 40.
+#  That laser had evened radius 12 under alternating turns, which the dreadnought no longer needs
+#  when each side moves once a round.
 # ============================================================
 
 board:
@@ -94,7 +98,7 @@ player_2:
       flagship: true
       load: { missile: 3 }
       hull:
-        - { at: [0, 0], bays: [core, sensor, magazine], mounts: [laser] }   # core laser: evens the board at radius 12
+        - { at: [0, 0], bays: [core, sensor, magazine], mounts: [] }         # core laser removed under fixed turn order (was added to even radius 12 when turns alternated)
         - { at: [1, 0], bays: [engine, engine, coupling], mounts: [laser, shield, armour] }
         - { at: [1, -1], bays: [engine, engine, coupling], mounts: [laser, shield, point_defence] }
         - { at: [0, -1], bays: [engine, engine, coupling], mounts: [launcher, armour, shield] }
