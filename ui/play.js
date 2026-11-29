@@ -9,6 +9,7 @@ import { battleSettings, settingsForm, injectSettingsCss, rapidOptions, econOpti
 import { BUILD, buildLabel } from './version.js';
 import { postGameCards } from './postgame.js';
 import { pretty, at, nice, plural, whyText, describeEvent, shipNamer, tally, logLines } from './words.js';
+import { closePlayCards } from './overlays.js';
 export { plural };   // the Lab screen reads it from here
 import { initStory, openCampaign, openTest, resumeStory, storyEvents, storyBusy, storyObjective, storyOverText, retryChapter } from './campaign.js';
 const { hex } = E;
@@ -1826,12 +1827,14 @@ export function render() {
     if (brief) setTimeout(() => { const b = document.getElementById('guideskip'); if (b && skipKey === key) b.classList.add('fade'); }, Math.max(50, 5000 - (performance.now() - skipShownAt)));
   }
   drawMini(v, guide, hid);
-  maybeWinNow();
+  // take-the-win, teach popups and the empty-turn nag must not sit over "You win!"
+  if (game.phase === 'over') closePlayCards();
+  else maybeWinNow();
   const yamlTeach = guide && (guide.ui === 'cp' || guide.ui === 'end' || guide.ui === 'move' || guide.ui === 'fire' || guide.ui === 'ring' || guide.ui === 'order' || guide.ui === 'plus') ? { ui: guide.ui, text: guide.label, flag: null } : null;
   const coach = yamlTeach || hudCoach();
   if (coach && coach.ui === 'plus' && !document.querySelector('[data-teach="plus"]')) {
     if (coach.flag) game.script.flags[coach.flag] = true;
-  } else if (coach) setTimeout(() => placeCoach(coach.ui, coach.text, coach.flag), 0);
+  } else if (coach && game.phase === 'play') setTimeout(() => { if (game && game.phase === 'play') placeCoach(coach.ui, coach.text, coach.flag); }, 0);
   else { const p = document.getElementById('teachpop'); if (p) p.remove(); document.querySelectorAll('.teach-aim').forEach((n) => n.classList.remove('teach-aim')); }
   if (moveAnims.length && !animRaf) animRaf = requestAnimationFrame(animTick);
   fill(camEl, [h('button', { class: 'zoom', 'aria-label': 'Zoom in', title: 'Zoom in', onclick: () => { zoomBy(0.7); render(); } }, '+'), h('button', { class: 'zoom', 'aria-label': 'Zoom out', title: 'Zoom out', onclick: () => { zoomBy(1.4); render(); } }, '\u2212'),
