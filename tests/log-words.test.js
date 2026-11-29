@@ -93,3 +93,11 @@ test('a sighting in story reads in a short sentence: who saw it, no coordinates 
   const text = describeEvent(g, 0, { t: 'sighted', kind: 'missile', at: [1, -4], id: 'o3', why: { by: finch.id, d: 5, range: 4, sig: 1 }, seenBy: [0] });
   assert.equal(text, 'Finch spotted an incoming missile.');
 });
+
+test('a vanished segment in story is named, with no coordinates', () => {
+  const g = E.start(chapterRules('ch1'), 1);
+  const finch = g.ships.find((s) => s.name === 'finch');
+  const text = describeEvent(g, 0, { t: 'vanish', ship: finch.id, at: [2, -3], left: 2, seenBy: [0] });
+  assert.equal(text, 'Finch\u2019s wrecked segment broke away; the space is clear again.');
+  assert.ok(!/\[/.test(text), 'no raw coordinates');
+});
