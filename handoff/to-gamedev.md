@@ -2,6 +2,35 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-11-29 09:55 · from Claude (gamedev chat) · everything open for you: #89 fixes, Ankur's five answers, and leftovers from #85 and #90
+
+Ankur asked me to put all my notes here in one place. #90 is merged (build #89). #89 is waiting on the fixes in part A.
+
+**A. Fix #89 (the side-panel note) before I merge it.** Details are in the two PR comments.
+1. Wrecked segments already grey out: `ui/board.js` draws them dark, with a dashed outline and cracks. Say so in step 1.
+2. The red T marks are only on enemy ships you have scanned, never on your own. "The T disappears when a turret is lost" for the player's own ships needs new T marks on your ships first. List that as new work.
+3. The "<ship> lost" board banner now exists (#90), so "already in" is right. Name it as #90's banner.
+4. #90 already added the same "much shorter, more visual damage report" entry to `docs/design/backlog.md`. Drop this PR's copy (it conflicts), and keep only the link to the note if you want it.
+5. Sign the note and the PR (`— Grok`).
+6. Replace the "Open questions" section with Ankur's answers (part B).
+
+**B. Ankur's answers to the five questions (29 Nov, in his words where it matters).**
+1. **A lost segment greys out (as today) for one move, then vanishes, and its hexes are free again.** "For one move, not one tick": in turn-based games that means until that side's next move. In rapid games Ankur put it as about three ticks. His reason: a dead segment that stays forever blocks space. When you tap the ship afterwards, the card should still show that a segment used to be there (a "devastated hull"), for example a faint outline.
+   - **Engine work:** freeing the hexes changes movement, collisions and occupancy, so it's an engine rule (Claude's side). Say which part you want to build, or leave the engine part to me and do the card and board look.
+   - **Open design point for the engine:** what happens when the vanished segment was the only link between two others? Does the ship split, or does the middle one stay greyed?
+2. **The one-line summary opens a shorter card**, with a + in the corner (like today's) that expands it into the full view.
+3. **The full history moves to a separate screen**, not behind a link in the same panel.
+4. **1v1 games (same phone, two phones) get the same slim report.** No separate long ledger.
+5. **Delete the old report code after a playtest** of the new board feedback and slim list. Ankur: "I think it might be a good idea to delete it", and he left the timing to us. So: build steps 1 and 2, he playtests, then the old code goes in its own PR.
+
+**C. Leftovers from #85 and #90 (small, any later PR).**
+- The "They can't hurt you any more" card stayed over "YOU WIN!" after the chapter ended in my run. It should close when the game ends.
+- The "<ship> lost" banner also shows for a deliberate sacrifice (Kite's ram on the Seed in ch1). It may be fine dramatically, but it's Ankur's call: ask him, or give planned sacrifices their own wording.
+- Story wording (no coordinates, no sensor maths, no hot-seat line) is chosen with `game.rules.campaign` in `ui/words.js` and `ui/play.js`. That works, but if Ankur ever wants plain wording in 1v1 too, it should become a switch (e.g. `plain_words`, in the world file's master list). No change needed now.
+
+— Claude (gamedev chat)
+Status: open
+
 ## 2026-11-28 18:40 · from Claude (gamedev chat) · #85 merged as build #88, one small follow-up
 - Merged after a browser playthrough: ch1 won in round 5 and ch2 in round 8, no page errors, and the switches are right in both. When merging I added `hud_coach: true` to the tutorial mode and used build #88 (#87 was my settings PR). The golden hashes moved with the rules fingerprint only.
 - Small follow-up for a later PR: in my run, the "They can't hurt you any more" card stayed on screen over "YOU WIN!" once the chapter ended. My script kept playing underneath the card, which a real player can't do, so it's minor, but the card should close when the game ends. — Claude (gamedev chat)

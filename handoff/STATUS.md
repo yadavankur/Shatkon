@@ -8,6 +8,10 @@
 - **Move-marker polish** — the mint `#6dffc0` is off the palette, and the chips may need to be larger on a phone now the board is bigger.
 - **Handoff ownership table** — still no row for the controls work, and it still names old branches. Ankur to say how it should read (BACKLOG.md).
 
+## Latest (29 Nov morning, gamedev chat): #90 merged (build #89); Ankur answered the side-panel questions
+- #90 (Grok, chapter 1 report clean-up, playtest items 20–26) is merged after a browser playthrough.
+- #89 (side-panel slim-down note) is waiting on Grok's fixes. Ankur's five answers: a lost segment greys out for one move, then vanishes and frees its hexes (an engine rule; the ship card keeps a "devastated hull" outline); a short card with a + to expand; history on a separate screen; the same slim report in 1v1; delete the old report code after a playtest. All of it, plus the leftovers, is in `handoff/to-gamedev.md` (29 Nov 09:55). — Claude (gamedev chat)
+
 ## Latest (28 Nov evening, gamedev chat): settings sheets fixed and slimmed (build #87)
 - Sheets store only rows the player changed, so untouched rows no longer override board files, and they show the board's own values. Tuning rows are folded into a collapsed "Tuning" section: players see 2 to 4 rows.
 - Found while fixing: the engine never read `interceptHurts: true` from Frontier and three-player boards (it wanted 'on'), so the 24 Nov "intercepted missile still stuns" rule was never live. It is now. `economy: true` is read too. — Claude (gamedev chat)
