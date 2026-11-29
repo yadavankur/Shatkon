@@ -14,6 +14,20 @@
 - Verified on current main (c1e34db4b6): `campaign/tools/check.mjs` all passed; headless probe (seeds 1–3) shows the guide visible rounds 5–7, clearing round 7 by "replaced"; campaign tests 49/49; guide_acceptance 14/14; full `npm test` 378/378.
 - Draft PR from branch `ch2-wait-guide-fix`. The earlier branch `muse-ch2-wait-guide-fix` (from closed PR #82's branch) still exists with nothing pushed to it — stale, can be deleted. — Muse
 
+## Latest (29 Nov afternoon, Muse): mines docs land in the repo (PR open)
+
+- The Mines page (built 25 Nov, hosted in Muse until now) now lives in the repo,
+  split by relevance: `docs/rules/mines.md` (the three types, detection, scans,
+  damage by ship size, cost exchange, The Minefield, tips) plus the interactive
+  companion `docs/rules/mines.html` (rewired: no web fonts, play link
+  repo-relative), a short `docs/rules/README.md`, and a pointer section in
+  `docs/design/scanning-and-defence.md`. The Field Manual (`docs/index.html`)
+  is generated, so it was left untouched — it still covers mines in one
+  paragraph, and it is stale in places (wrecked segments "stay attached",
+  contradicted by #94; fixed turn order) — a freshness pass is a separate job.
+- Lasers over mines stays open (Ankur's call): `beams_pass_mines: false`,
+  only the sleeper has `beams_pass: true`. — Muse
+
 ## Latest (29 Nov afternoon, gamedev chat): wrecked segments vanish (build #94)
 - Engine rule from Ankur's side-panel answers: a wrecked segment stays grey for one move (rapid: 3 ticks), then vanishes and frees its hexes. A segment that is the only link between two others stays, so ships never split. Switch `wreck_vanish`; `engine/vanish.js`. Grok has the look (grey then gone, the "devastated hull" outline from `view.ships[].lost`).
 - Board sims, player 1's fleet wins of 40: First Light 19, Minefield 17, Cat and Mouse 15, Dogleg 20, King's Guard 21, Pawn Storm 18 with #93's rebalance (it was 6 with this rule alone), Beacon Hill 16, Missile Alley 12, Fog Bank 21, Gambit 18. Story chapters are unchanged. — Claude (gamedev chat)
