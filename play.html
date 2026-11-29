@@ -239,6 +239,7 @@ svg text{font-family:var(--mono);text-anchor:middle;dominant-baseline:central;po
 @keyframes guidehand{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,0)}}
 @media (prefers-reduced-motion:reduce){.guidepulse,.guidehand{animation:none}}
 .guideskip{position:absolute;left:12px;bottom:52px;z-index:7;border:0;background:transparent;color:#8eb8c4;border-radius:6px;padding:2px 6px;font:500 11px system-ui,sans-serif;cursor:pointer;min-height:0;opacity:.7;transition:opacity .4s}
+body.compact .guideskip{left:calc(var(--sl) + var(--col) + 8px);bottom:calc(var(--sb) + 86px)}
 .guideskip:hover{color:#7fd8f0;opacity:1}
 .guideskip.fade{opacity:0;pointer-events:none}
 .teach-aim{outline:2px solid #7fd8f0;outline-offset:3px;border-radius:10px;position:relative;z-index:8}
@@ -270,6 +271,22 @@ svg text{font-family:var(--mono);text-anchor:middle;dominant-baseline:central;po
 .hullbar span{display:block;height:100%;transition:width .8s}
 .hullbar em{position:absolute;left:8px;top:-1px;font:11px var(--mono);font-style:normal;color:#fff;text-shadow:0 0 3px #000}
 .destroyed{color:var(--bad);font-weight:800;letter-spacing:.15em;margin-top:4px}
+/* Slim impact report (step 2): one line per ship; tap for a short card, + for the old cards. */
+.replist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.repline{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel,rgba(0,0,0,.2));color:inherit;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit}
+.repline .repline-txt{flex:1;min-width:0;font-weight:650;font-size:.92em;line-height:1.25}
+.repline .hullbar{flex:0 0 84px;margin:0;height:10px}
+.repline .hullbar em{display:none}
+.repline.mine{border-left:3px solid var(--me,var(--good))}
+.repline.theirs{border-left:3px solid var(--them,var(--bad))}
+.repline.dead .repline-txt{color:var(--bad)}
+.repline.on{outline:2px solid var(--accent);outline-offset:-2px}
+.repline:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.repshort,.repdetail{position:relative;margin-top:8px;padding:10px 12px 28px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18)}
+.repshort .hulldiagram{margin:0 0 8px}
+.repblurb{margin:0 0 8px;font-size:.92em;line-height:1.3}
+.repdetail .rep{margin-top:8px}
+.repdetail .rep:first-of-type{margin-top:0}
 .btn small.warnnote{color:var(--accent)}
 .boom{animation:boom 1.1s ease-out 1;transform-box:fill-box;transform-origin:center}
 @keyframes boom{0%{transform:scale(.3);stroke-width:3px}60%{transform:scale(1.25)}100%{transform:scale(1)}}
@@ -348,7 +365,7 @@ body.compact .ledger,body.compact #turnbar .wide{display:none}
 body.compact #camera{right:var(--sr);top:var(--st);flex-direction:row}
 body.compact #camera button{width:44px;min-width:44px;height:44px;min-height:44px}
 body.compact #camera .zoom{display:none}
-body.compact #lower{inset:auto;left:var(--sl);bottom:var(--sb);top:0;width:var(--col);padding:var(--hudh,84px) 0 0;gap:6px}   /* below the turn bar (its height is measured each render) */
+body.compact #lower{inset:auto;left:var(--sl);bottom:var(--sb);top:var(--hudh,84px);width:var(--col);padding:0;gap:6px}   /* starts below the turn bar (its height is measured each render); not padding, so a scroll cannot slide under it */
 body.compact #dock{display:block}
 body.compact #hint{font-size:12.5px;line-height:1.3;padding:5px 8px;max-height:5.4em}
 body.compact #hint:empty{display:none}
@@ -404,7 +421,10 @@ body.compact #ctx{position:relative;top:auto;right:auto}
 .chamfer::before{content:'';position:absolute;right:0;bottom:0;width:26px;height:26px;background:var(--me,var(--accent));clip-path:polygon(100% 0,100% 100%,0 100%);border-bottom-right-radius:10px}
 .chamfer .ico{position:absolute;right:3px;bottom:3px;color:var(--bg);stroke-width:4}
 .chamfer:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.hullsegs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin:4px 0 2px;max-width:280px}
+.hullrow{display:flex;align-items:center;gap:8px;margin:4px 0 2px;min-width:0}
+.hulllabel{flex:none;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.hullsegs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin:4px 0 2px;max-width:280px;flex:1;min-width:0}
+.hullrow .hullsegs{margin:0;max-width:none}
 .hullsegs i{display:block;height:8px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
 .hullsegs i span{display:block;height:100%;background:var(--me,var(--good))}
 .hullsegs i.hurt span{background:var(--warn)}
@@ -427,6 +447,7 @@ body.compact #ctx{position:relative;top:auto;right:auto}
 #ctx .more .card h2{display:none}
 #ctx.open{z-index:7}
 #ctx.open .more{max-height:60vh;overflow:auto}
+body.compact.info-open #ctx.open .more{max-height:none;overflow:visible;padding-bottom:8px}
 
 /* order buttons: icon, pips or a count, label underneath */
 .btn.ib{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:6px 4px 5px;min-width:0}
@@ -544,12 +565,13 @@ body.compact:not(.info-open) #ctx{padding:5px 8px}
 body.compact:not(.info-open) #hint{white-space:normal;overflow:auto;text-overflow:unset;max-height:5.6em;padding:4px 8px}
 /* the drawer: the left column grows over the board, on a solid panel */
 body.compact.info-open #stage::before{content:'';position:absolute;z-index:8;left:0;top:0;bottom:0;width:calc(var(--sl) + min(440px,58vw) + 8px);background:rgba(9,15,30,.97);box-shadow:8px 0 40px rgba(0,0,0,.6)}
-body.compact.info-open #hudtop{z-index:9;width:min(440px,58vw)}
+body.compact.info-open #hudtop{z-index:9;width:min(440px,58vw);background:rgba(9,15,30,.97)}
 body.compact.info-open #lower{z-index:9;width:min(440px,58vw);overflow:auto}
 body.compact.info-open #mini{display:none}
 body.compact.info-open #lower{justify-content:flex-start}
 body.compact.info-open #ctx,body.compact.info-open #dock{flex:none;overflow:visible}
-body.compact.info-open .ledger{display:block}
+body.compact.info-open .ledger{display:block;flex:none;margin:0 0 6px;padding:0 8px}
+body.compact.info-open .ledger:not([open]) > *:not(summary){display:none}
 body.compact.info-open #turnbar,body.compact.info-open #ctx,body.compact.info-open #hint{background:transparent;border-color:transparent;box-shadow:none}
 /* the orders: one row along the bottom, right of the left column */
 body.compact #rail{left:calc(var(--sl) + var(--col) + 10px);right:var(--sr);width:auto;flex-direction:row;align-items:flex-end;justify-content:flex-end;max-height:none;gap:8px}

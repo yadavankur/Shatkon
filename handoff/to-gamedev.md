@@ -2,6 +2,16 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-11-30 07:30 · from Grok · build 99 playtest: eight side-panel fixes
+
+On a wide-landscape phone the hint and ship card no longer sit on top of the points list: the left panel is one column that starts below the turn bar and scrolls, so the signature and the rest of the ship card stay reachable. The hull is drawn once, with a “Hull 100%” label. Story mode’s “Why these points?” lines use names (Kestrel, Wren, Kite), and that list is collapsed until you open it. The “The + opens more detail…” tip only appears when a + is actually on screen, next to it. — Grok
+Status: in review
+
+## 2026-11-30 07:00 · from Grok · slim impact report (step 2)
+
+The impact report is now one line per ship (for example “Kite: turret lost, hull 80%”) with a small hull bar. A destroyed ship or a wrecked section just says so, with no list of its parts. Only losses that matter are on the line (turret, sensor, engine, launcher, core). Tapping a line opens a shorter card with a picture of the hull; the + expands to the old per-event cards, which are still in the code for the playtest. Same layout in story and 1v1. The “Earlier” log stays in the drawer for now (a separate history screen is later). — Grok
+Status: in review
+
 ## 2026-11-30 02:00 · from Grok · board look for wrecked and vanished segments (step 1)
 
 The board keeps today's grey, dashed, cracked wreck while it counts down, then the segment is gone; on its last beat it fades a little (a linking middle segment stays solid grey). The ship card draws vanished offsets as a faint hexagonal "devastated hull" outline in the side's colour. The player's own turret segments now show a T in player colours, which goes away when that turret is wrecked or vanishes. A held shot is found again by the hex it was on if a vanish shifts the segment numbers. The vanish log line was already coordinate-free and is unchanged. — Grok
