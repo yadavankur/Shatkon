@@ -270,6 +270,22 @@ svg text{font-family:var(--mono);text-anchor:middle;dominant-baseline:central;po
 .hullbar span{display:block;height:100%;transition:width .8s}
 .hullbar em{position:absolute;left:8px;top:-1px;font:11px var(--mono);font-style:normal;color:#fff;text-shadow:0 0 3px #000}
 .destroyed{color:var(--bad);font-weight:800;letter-spacing:.15em;margin-top:4px}
+/* Slim impact report (step 2): one line per ship; tap for a short card, + for the old cards. */
+.replist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.repline{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel,rgba(0,0,0,.2));color:inherit;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit}
+.repline .repline-txt{flex:1;min-width:0;font-weight:650;font-size:.92em;line-height:1.25}
+.repline .hullbar{flex:0 0 84px;margin:0;height:10px}
+.repline .hullbar em{display:none}
+.repline.mine{border-left:3px solid var(--me,var(--good))}
+.repline.theirs{border-left:3px solid var(--them,var(--bad))}
+.repline.dead .repline-txt{color:var(--bad)}
+.repline.on{outline:2px solid var(--accent);outline-offset:-2px}
+.repline:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.repshort,.repdetail{position:relative;margin-top:8px;padding:10px 12px 28px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18)}
+.repshort .hulldiagram{margin:0 0 8px}
+.repblurb{margin:0 0 8px;font-size:.92em;line-height:1.3}
+.repdetail .rep{margin-top:8px}
+.repdetail .rep:first-of-type{margin-top:0}
 .btn small.warnnote{color:var(--accent)}
 .boom{animation:boom 1.1s ease-out 1;transform-box:fill-box;transform-origin:center}
 @keyframes boom{0%{transform:scale(.3);stroke-width:3px}60%{transform:scale(1.25)}100%{transform:scale(1)}}

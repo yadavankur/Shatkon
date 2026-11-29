@@ -10,6 +10,7 @@ import { BUILD, buildLabel } from './version.js';
 import { postGameCards } from './postgame.js';
 import { pretty, at, nice, plural, whyText, describeEvent, shipNamer, tally, logLines } from './words.js';
 import { retargetHeld } from './wreck-look.js';
+import { reportLines } from './report-lines.js';
 import { closePlayCards } from './overlays.js';
 export { plural };   // the Lab screen reads it from here
 import { initStory, openCampaign, openTest, resumeStory, storyEvents, storyBusy, storyObjective, storyOverText, retryChapter } from './campaign.js';
@@ -33,6 +34,8 @@ export let rules = null, problems = [], game = null, looks = {};
 // 'all' = both players share this screen with nothing hidden, or 0 / 1 = two devices
 let seat = 'cpu';
 let sel = null, look = null, mode = 'move', pending = null;
+let reportFocus = null, reportFull = false;   // slim report: which ship is open, and whether the full (old) cards are shown
+
 // After a vanish, segment numbers shift: find a held shot or part again by the hex it was on.
 function fixHeldSeg(a) {
   if (!a || a.seg == null || !a.ship || !game) return a;
@@ -820,7 +823,7 @@ export function newGame() {
   game = E.start({ ...rules, firstPlayer: fixed ? 'fixed' : 'alternate' }, (Date.now() % 2147483647) | 0);
   game.started = new Date().toISOString(); stampFrom = 0;
   looks = partLooks(game.rules);
-  sel = look = pending = null; mode = 'move'; code = ''; cam.w = 0;
+  sel = look = pending = null; mode = 'move'; code = ''; cam.w = 0; reportFocus = null; reportFull = false;
   undoStack = []; curtain = null; aiSteps = 0; report = null; pendingFx = null; moveAnims = [];
   // who moves in round 1 is picked from the game's seed (turns.first); with a fixed order it stays that way
   const first = turnOf(), swaps = fixed ? ' The same side moves first every round.' : ' The first move swaps every round.';
@@ -859,7 +862,7 @@ export function startStoryGame(chRules, title) {
   game.started = new Date().toISOString(); stampFrom = 0;
   looks = partLooks(game.rules);
   seat = 'cpu';
-  sel = look = pending = null; mode = 'move'; code = ''; cam.w = 0;
+  sel = look = pending = null; mode = 'move'; code = ''; cam.w = 0; reportFocus = null; reportFull = false;
   undoStack = []; curtain = null; aiSteps = 0; report = null; pendingFx = null; moveAnims = [];
   say(title + '. Tap a ship with a white rim to give it orders. Double-tap it to zoom in, and again to zoom back out.');
   winNowShown = false;
@@ -1461,67 +1464,63 @@ function partKey() {
   for (const [name, l] of Object.entries(looks)) { const e = by.get(l.letter) || { l, names: [] }; e.names.push(nice(name)); by.set(l.letter, e); }
   return [...by.values()];
 }
+function hullBar(hull) {
+  if (hull == null) return null;
+  return h('div', { class: 'hullbar', title: 'Hull integrity ' + hull + '%' },
+    h('span', { style: 'width:' + hull + '%;background:' + (hull > 60 ? 'var(--good)' : hull > 30 ? 'var(--accent)' : 'var(--bad)') }),
+    h('em', null, 'hull ' + hull + '%'));
+}
+// The original per-event cards, kept for the expanded view (deleted only after a playtest).
+function reportEventsView(rows) {
+  return rows.map((r) => {
+    let mine = r.t === 'damage',
+      sh = game.ships.find((z) => z.id === r.ship),
+      named = shipNamer(game)(r.ship);
+    return h(
+      'div',
+      { class: 'rep ' + (mine ? 'mine' : 'theirs') },
+      h('div', { class: 'rephead' }, (mine ? 'Your ' : 'Enemy ') + (named !== r.ship ? named : r.ship + (sh && sh.name && (mine || seat === 'all') ? ' "' + sh.name + '"' : '')) + ', section ' + (r.seg + 1) + ': ' + plural(r.hits, 'hit') + ' from ' + nice(r.cause)),
+      h('div', { class: 'parts' }, (r.lost || []).length
+        ? [...new Set(r.lost)].map((s) => {
+            let nm0 = s.replace(/ (damaged|down|destroyed)$/, ''), lk = looks[nm0], n = r.lost.filter((x) => x === s).length;
+            return h('span', { class: 'chip ' + (/destroyed|wrecked/.test(s) ? 'dead' : 'hurt') }, lk ? h('i', { style: 'background:' + lk.color }) : null, n > 1 ? s + ' \u00d7' + n : s);
+          })
+        : h('span', { class: 'muted' }, r.wrecked ? 'section wrecked' : 'the hits did not get through')),
+      hullBar(r.hull),
+      sh && sh.dead ? h('div', { class: 'destroyed' }, 'DESTROYED') : null
+    );
+  });
+}
 function reportCard() {
   if (!report || !report.length) return null;
-  return h(
-    'div',
-    { class: 'card report' },
-    h('h2', null, 'Impact report'),
-    report.map((r) => {
-      let mine = r.t === 'damage',
-        sh = game.ships.find((z) => z.id === r.ship),
-        named = shipNamer(game)(r.ship);   // a character name when the ship_codes switch is off (story), else the code
-      return h(
-        'div',
-        { class: 'rep ' + (mine ? 'mine' : 'theirs') },
-        h(
-          'div',
-          { class: 'rephead' },
-          (mine ? 'Your ' : 'Enemy ') +
-            (named !== r.ship ? named : r.ship + (sh && sh.name && (mine || seat === 'all') ? ' "' + sh.name + '"' : '')) +
-            ', section ' +
-            (r.seg + 1) +
-            ': ' +
-            plural(r.hits, 'hit') +
-            ' from ' +
-            nice(r.cause)
-        ),
-        h(
-          'div',
-          { class: 'parts' },
-          (r.lost || []).length
-            ? [...new Set(r.lost)].map((s) => {
-                let nm0 = s.replace(/ (damaged|down|destroyed)$/, ''),
-                  lk = looks[nm0],
-                  n = r.lost.filter((x) => x === s).length;   // the same loss twice reads once, with \u00d72
-                return h(
-                  'span',
-                  { class: 'chip ' + (/destroyed|wrecked/.test(s) ? 'dead' : 'hurt') },
-                  lk ? h('i', { style: 'background:' + lk.color }) : null,
-                  n > 1 ? s + ' \u00d7' + n : s
-                );
-              })
-            : h('span', { class: 'muted' }, r.wrecked ? 'section wrecked' : 'the hits did not get through')
-        ),
-        r.hull != null
-          ? h(
-              'div',
-              { class: 'hullbar', title: 'Hull integrity ' + r.hull + '%' },
-              h('span', {
-                style:
-                  'width:' +
-                  r.hull +
-                  '%;background:' +
-                  (r.hull > 60 ? 'var(--good)' : r.hull > 30 ? 'var(--accent)' : 'var(--bad)')
-              }),
-              h('em', null, 'hull ' + r.hull + '%')
-            )
-          : null,
-        sh && sh.dead ? h('div', { class: 'destroyed' }, 'DESTROYED') : null
-      );
-    })
-  );
+  const lines = reportLines(game, report);
+  const focus = lines.find((l) => l.ship === reportFocus) || null;
+  if (reportFocus && !focus) { reportFocus = null; reportFull = false; }
+  const list = h('ul', { class: 'replist' }, lines.map((l) => h('li', null, h('button', {
+    type: 'button',
+    class: 'repline' + (l.mine ? ' mine' : ' theirs') + (focus && l.ship === focus.ship ? ' on' : '') + (l.dead ? ' dead' : ''),
+    'aria-pressed': String(!!(focus && l.ship === focus.ship)),
+    'aria-label': l.line,
+    onclick: () => { reportFocus = l.ship; reportFull = false; render(); }
+  }, h('span', { class: 'repline-txt' }, l.line), hullBar(l.dead ? 0 : l.hull)))));
+  let detail = null;
+  if (focus) {
+    const rows = report.filter((r) => r.ship === focus.ship);
+    const v = E.view(game, who()), vx = v.ships.find((z) => z.id === focus.ship);
+    const plus = h('button', { type: 'button', class: 'chamfer', 'aria-label': reportFull ? 'Hide details' : 'Show all details', 'aria-expanded': String(reportFull), title: reportFull ? 'Hide details' : 'All details',
+      onclick: () => { reportFull = !reportFull; render(); } }, ico(reportFull ? 'minus' : 'plus', 11));
+    if (reportFull) {
+      detail = h('div', { class: 'repdetail' }, plus, ...reportEventsView(rows));
+    } else {
+      detail = h('div', { class: 'repshort' }, plus,
+        vx ? hullDiagram(vx) : null,
+        h('p', { class: 'repblurb' }, focus.blurb || focus.line),
+        hullBar(focus.hull));
+    }
+  }
+  return h('div', { class: 'card report' }, h('h2', null, 'Impact report'), list, detail);
 }
+
 
 // ---------- panels ----------
 function shipCard(x, v) {
