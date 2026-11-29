@@ -1228,8 +1228,17 @@ function hudCoach() {
   if (myTurn() && mode === 'fire' && !f['taught:reach']) return { ui: 'fire', flag: 'taught:reach', text: 'The numbers on the hexes are hits by distance: 3 close in, 2 farther out (one more if you already moved). A ship in the beam\u2019s path blocks it \u2014 those hexes stay dark.' };
   return null;
 }
-function placeCoach(attr, text, flag) {
+function visibleTeach(attr) {
   const el = document.querySelector('[data-teach="' + attr + '"]');
+  if (!el) return null;
+  const r = el.getBoundingClientRect(), st = getComputedStyle(el);
+  if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') return null;
+  if (r.width < 2 || r.height < 2) return null;
+  if (r.bottom < 8 || r.top > innerHeight - 8 || r.right < 8 || r.left > innerWidth - 8) return null;
+  return el;
+}
+function placeCoach(attr, text, flag) {
+  const el = visibleTeach(attr);
   const old = document.getElementById('teachpop'); if (old) old.remove();
   document.querySelectorAll('.teach-aim').forEach((n) => n.classList.remove('teach-aim'));
   if (!el || !text) return;
@@ -1248,6 +1257,13 @@ function placeCoach(attr, text, flag) {
   let left = Math.min(window.innerWidth - pr.width - 8, Math.max(8, r.left));
   let top = r.bottom + 8;
   if (top + pr.height > window.innerHeight - 8) top = Math.max(8, r.top - pr.height - 8);
+  // wide-landscape: the + panel is a column on the left — keep the tip off it, next to the control
+  if (document.body.classList.contains('info-open')) {
+    const col = document.getElementById('lower') || document.getElementById('hudtop');
+    const right = col ? col.getBoundingClientRect().right : r.right;
+    left = Math.min(window.innerWidth - pr.width - 8, Math.max(8, right + 8));
+    top = Math.max(8, Math.min(r.top, window.innerHeight - pr.height - 8));
+  }
   pop.style.left = left + 'px';
   pop.style.top = top + 'px';
 }
@@ -1389,7 +1405,7 @@ function ledger(l) {
   for (let a of game.pending) {
     let k = a[0],
       id = a.slice(1).split('.')[0];
-    if (nm[k]) rows.push(['\u2212' + y.cost[ty[k]], nm[k] + (k === 'd' ? '' : ' with ' + id)]);
+    if (nm[k]) rows.push(['\u2212' + y.cost[ty[k]], nm[k] + (k === 'd' ? '' : ' with ' + shipNamer(game)(id))]);
   }
   rows.push(['= ' + l.cp, 'command points left']);
   // thrust is per ship: each ship's own engines fill its own tank
@@ -1398,7 +1414,7 @@ function ledger(l) {
     let n = (P.moved || {})[x.id] || 0;
     th.push([
       '= ' + x.thrustNow,
-      x.id + ' thrust left: +' + x.thrust + ' a turn from its engines, banks up to ' + x.bankCap + ', ' + x.weight + ' a hex' +
+      shipNamer(game)(x.id) + ' thrust left: +' + x.thrust + ' a turn from its engines, banks up to ' + x.bankCap + ', ' + x.weight + ' a hex' +
         (n ? '; moved ' + plural(n, 'hex') + ' (\u2212' + n * x.weight + ')' : '')
     ]);
   }
@@ -1419,7 +1435,7 @@ function ledger(l) {
             ' forward)';
     th.push([
       '\u00B7',
-      s.id +
+      shipNamer(game)(s.id) +
         ': ' +
         why +
         (si.next ? '. ' + plural(si.next.rows, 'row') + ' more for ' + si.next.r[0] + '/' + si.next.r[1] : '')
@@ -1427,7 +1443,7 @@ function ledger(l) {
     if (s.motionSig)
       th.push([
         '\u00B7',
-        s.id +
+        shipNamer(game)(s.id) +
           ': signature ' +
           (s.motionSig > 0 ? '+' : '\u2212') +
           Math.abs(s.motionSig) +
@@ -1557,8 +1573,7 @@ function shipCard(x, v) {
   }
   const rows = x.segs.map((sg, i) => h('div', null, h('span', { class: 'muted' }, 'Segment ' + (i + 1) + (sg.wrecked ? ' (wrecked)' : '') + (sg.scanned ? ' (as scanned in round ' + sg.scanned + ')' : '')),
     h('div', { class: 'parts' }, sg.parts ? (sg.parts.length ? sg.parts.map((p) => h('span', { class: 'chip' + (p.hp <= 0 ? ' dead' : p.hp < p.max ? ' hurt' : '') }, h('i', { style: 'background:' + looks[p.t].color }), nice(p.t) + (p.max > 1 ? ' ' + p.hp + '/' + p.max : ''))) : h('span', { class: 'muted' }, 'empty')) : h('span', { class: 'muted' }, 'unknown: scan from close range to see inside'))));
-  const diag = hullDiagram(x);
-  return h('div', { class: 'card who' + x.owner }, diag, h('h2', { style: 'color:var(--me)' }, x.id + (x.name ? ' "' + x.name + '"' : '') + (x.flagship ? ' (flagship)' : '') + (x.mine ? '' : ' (enemy)')), lines.map((l) => h('p', null, l)), rows);
+  return h('div', { class: 'card who' + x.owner }, h('h2', { style: 'color:var(--me)' }, x.id + (x.name ? ' "' + x.name + '"' : '') + (x.flagship ? ' (flagship)' : '') + (x.mine ? '' : ' (enemy)')), lines.map((l) => h('p', null, l)), rows);
 }
 // ---------- the compact HUD: icons, pips and bars (labels underneath, on by default, toggled with "Aa") ----------
 let labelsOn = (() => { try { return localStorage.getItem('shatkon.labels') !== 'off'; } catch (e) { return true; } })();
@@ -1603,14 +1618,20 @@ function cpPips(cp, perTurn, spendNext) {
 }
 // hull: one block per segment, filled by what is left of that segment's parts (unknown for an unscanned enemy segment)
 function hullBlocks(x, R) {
-  return h('span', { class: 'hullsegs', role: 'img', 'aria-label': 'Hull ' + (x.hull != null ? x.hull + '%' : 'unknown') + ', ' + plural(x.segs.length, 'segment') },
-    x.segs.map((sg) => {
-      if (!sg.parts) return h('i', { class: 'unk', title: 'not scanned' });
-      let hp = 0, max = 0;
-      for (const p of sg.parts) if (!(R.parts[p.t] || {}).recharges) { hp += sg.wrecked ? 0 : Math.max(0, p.hp); max += p.max; }
-      const pc = sg.wrecked ? 0 : max ? Math.round((100 * hp) / max) : 100;
-      return h('i', { class: pc > 60 ? 'ok' : pc > 0 ? 'hurt' : 'gone', title: sg.wrecked ? 'wrecked' : pc + '%' }, h('span', { style: 'width:' + pc + '%' }));
-    }));
+  let hp = 0, max = 0, known = true;
+  const segs = x.segs.map((sg) => {
+    if (!sg.parts) { known = false; return h('i', { class: 'unk', title: 'not scanned' }); }
+    let sHp = 0, sMax = 0;
+    for (const p of sg.parts) if (!(R.parts[p.t] || {}).recharges) { sHp += sg.wrecked ? 0 : Math.max(0, p.hp); sMax += p.max; }
+    hp += sHp; max += sMax;
+    const pc = sg.wrecked ? 0 : sMax ? Math.round((100 * sHp) / sMax) : 100;
+    return h('i', { class: pc > 60 ? 'ok' : pc > 0 ? 'hurt' : 'gone', title: sg.wrecked ? 'wrecked' : pc + '%' }, h('span', { style: 'width:' + pc + '%' }));
+  });
+  const pct = x.hull != null ? x.hull : known && max ? Math.round((100 * hp) / max) : null;
+  const label = pct != null ? 'Hull ' + pct + '%' : 'Hull';
+  return h('div', { class: 'hullrow', role: 'img', 'aria-label': label + ', ' + plural(x.segs.length, 'segment') },
+    h('span', { class: 'hulllabel' }, label),
+    h('span', { class: 'hullsegs' }, segs));
 }
 // the few numbers worth showing at a glance; everything else is behind the corner tab
 function shipStrip(x, v) {
@@ -1796,11 +1817,11 @@ export function render() {
       mine && !R.rapid ? h('span', { class: 'meters' }, cpPips(v.cp, R.cp.perTurn, !!pending)) : null,
       mine && v.cp === 1 && !R.rapid ? h('span', { class: 'lastpill' }, 'LAST ACTION') : null,
       compact ? h('button', { class: 'infobtn' + (detailsOpen ? ' open' : ''), 'data-teach': 'plus', 'aria-expanded': String(detailsOpen), 'aria-label': detailsOpen ? 'Close details' : 'More: the turn, your ship, the rules', title: detailsOpen ? 'Close' : 'More',
-        onclick: () => { detailsOpen = !detailsOpen; render(); } }, ico(detailsOpen ? 'x' : 'plus', 20)) : null),
+        onclick: () => { detailsOpen = !detailsOpen; if (detailsOpen) ledgerOpen = false; render(); } }, ico(detailsOpen ? 'x' : 'plus', 20)) : null),
     v.objective ? h('div', { class: 'line' }, h('span', { title: 'Beacon: start your turn with a ship on it and no enemy ship on it to score 1' }, '\u2726 Beacon ', v.scores.map((sc, k) => h('b', { class: 'n' }, (k ? ' \u00b7 ' : '') + 'P' + (k + 1) + ' ' + sc)), v.objective.toWin ? ' (first to ' + v.objective.toWin + ')' : '')) : null,
     v.story && storyObjective() && !guideNow() ? h('div', { class: 'line objective' }, '\u{1F3AF} ', storyObjective()) : null,
-    mine && !R.rapid ? ledger(v) : null]);
-  if (compact) { const ht = $('#hudtop'); if (ht) document.body.style.setProperty('--hudh', Math.ceil(ht.getBoundingClientRect().bottom - ($('#stage').getBoundingClientRect().top || 0) + 2) + 'px'); }
+    mine && !R.rapid && !compact ? ledger(v) : null]);
+  if (compact) { const ht = $('#hudtop'); if (ht) document.body.style.setProperty('--hudh', Math.ceil(ht.getBoundingClientRect().bottom - ($('#stage').getBoundingClientRect().top || 0) + 6) + 'px'); }
 
   // board: it fills the screen. Ships you can command wear a halo; the rest of yours are marked as busy.
   const opts = options(v);
@@ -1845,8 +1866,11 @@ export function render() {
   else maybeWinNow();
   const yamlTeach = guide && (guide.ui === 'cp' || guide.ui === 'end' || guide.ui === 'move' || guide.ui === 'fire' || guide.ui === 'ring' || guide.ui === 'order' || guide.ui === 'plus') ? { ui: guide.ui, text: guide.label, flag: null } : null;
   const coach = yamlTeach || hudCoach();
-  if (coach && coach.ui === 'plus' && !document.querySelector('[data-teach="plus"]')) {
-    if (coach.flag) game.script.flags[coach.flag] = true;
+  const plusEl = coach && coach.ui === 'plus' ? visibleTeach('plus') : null;
+  const plusGone = coach && coach.ui === 'plus' && (!plusEl || plusEl.getAttribute('aria-expanded') === 'true' || plusEl.classList.contains('open'));
+  if (plusGone) {
+    // No visible + (or the panel is already open, so the button is an X). Don't show the tip; only mark it taught if this layout has no + at all.
+    if (!document.querySelector('[data-teach="plus"]') && coach.flag) game.script.flags[coach.flag] = true;
   } else if (coach && game.phase === 'play') setTimeout(() => { if (game && game.phase === 'play') placeCoach(coach.ui, coach.text, coach.flag); }, 0);
   else { const p = document.getElementById('teachpop'); if (p) p.remove(); document.querySelectorAll('.teach-aim').forEach((n) => n.classList.remove('teach-aim')); }
   if (moveAnims.length && !animRaf) animRaf = requestAnimationFrame(animTick);
@@ -1953,7 +1977,7 @@ export function render() {
     ctx.className = 'who' + shown.owner + (detailsOpen ? ' open' : '');
     // the cut corner: tap it for every number and every part (an overlay over the board)
     const tab = h('button', { class: 'chamfer', 'aria-expanded': String(detailsOpen), 'aria-label': detailsOpen ? 'Hide ship details' : 'Show all ship details', title: detailsOpen ? 'Hide details' : 'All details',
-      onclick: () => { detailsOpen = !detailsOpen; render(); } }, ico(detailsOpen ? 'minus' : 'plus', 11));
+      onclick: () => { detailsOpen = !detailsOpen; if (detailsOpen) ledgerOpen = false; render(); } }, ico(detailsOpen ? 'minus' : 'plus', 11));
     fill(ctx, [compact ? null : tab, h('div', { class: 'ctx-head' },
         h('h2', null, (shown.flagship ? '\u2605 ' : '') + shipName(shown), ' ', h('span', { class: 'sub' }, (shown.name && E.sw(game, 'ship_codes') !== false ? shown.id + ' \u00b7 ' : '') + (shown.mine ? plural(shown.segs.length, 'segment') : 'enemy'))),
         closeBtn(() => { if (look) look = null; else { sel = null; mode = 'move'; pending = null; } detailsOpen = false; say(''); })),
@@ -1963,6 +1987,10 @@ export function render() {
     if (own && compact) railTools = tools;
   } else { ctx.hidden = true; ctx.className = ''; }
 
+  // compact + panel: the points breakdown lives in the same column as the ship card, collapsed, so the two cannot overlap
+  const low = $('#lower');
+  if (low) low.querySelectorAll(':scope > .ledger').forEach((n) => n.remove());
+  if (compact && detailsOpen && mine && !R.rapid && !hid && low) low.insertBefore(ledger(v), low.firstChild);
   // compact: the orders and End turn stack in the bottom right corner, beside the board
   const rail = $('#rail');
   if (rail) { rail.textContent = ''; if (compact) { if (railTools && !hid) rail.appendChild(railTools); rail.appendChild(tb); } else put(tb, $('#dock')); }
