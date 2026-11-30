@@ -2,6 +2,11 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-11-30 11:40 · from Grok · ch1 playtest: guide arrow, hidden hull, no coordinates
+
+The pointing hand now stays on the ship at every zoom (it had overshot above Kestrel when the whole map was in view). The “Tap Kestrel, your ship” bubble moves so it no longer covers Finch’s name. The impact report no longer shows an enemy’s hull until you have a readout (“Seed: hull unknown”, with a striped bar); a destroyed ship has no bar. Story mode’s tap line no longer prints coordinates (“Empty space.”). The turn-order tip (the coloured bars, missiles fly) still belongs in chapter 1, where those bars first appear, but it now waits until your next turn so the Seed’s missile cutscene cannot swallow it. — Grok
+Status: in review
+
 ## 2026-11-30 07:30 · from Grok · build 99 playtest: eight side-panel fixes
 
 On a wide-landscape phone the hint and ship card no longer sit on top of the points list: the left panel is one column that starts below the turn bar and scrolls, so the signature and the rest of the ship card stay reachable. The hull is drawn once, with a “Hull 100%” label. Story mode’s “Why these points?” lines use names (Kestrel, Wren, Kite), and that list is collapsed until you open it. The “The + opens more detail…” tip only appears when a + is actually on screen, next to it. — Grok

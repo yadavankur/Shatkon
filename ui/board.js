@@ -561,7 +561,20 @@ export function drawBoard({ view: v, rules, looks, cam, sel, opts, plan, plans, 
       const shown = guide.closer ? 'Move closer, this way' : guide.label;
       const numbered = guide.of > 1 && !guide.closer && shown.length < 22;
       const txt = shown + (numbered ? '  ' + guide.step + '/' + guide.of : ''), fpx = 11 / px, w = (txt.length * 6.3 + 14) / px, hgt = 20 / px;
-      const lx = X(guide.anchor), ly = Y(guide.anchor) - FL * (S * 1.2) - hgt / 2;
+      const ax0 = X(guide.anchor), ay0 = Y(guide.anchor);
+      const tagH = 15 / px;
+      const hitTag = (lx, ly) => tags.some((r) => Math.abs(r[0] - lx) < (r[2] + w) / 2 && Math.abs(r[1] - ly) < (tagH + hgt) / 2);
+      const below = ay0 + FL * (S * 3.6) + tagH + hgt / 2;   // under the ship's own name tag
+      const spots = [
+        [ax0 + w * 0.55, below],                       // below-right, by the pointing hand
+        [ax0 - w * 0.55, below],
+        [ax0, below],
+        [ax0, ay0 - FL * (S * 1.2) - hgt / 2],          // above (last resort: often covers a friend in front)
+        [ax0 + w * 0.7, ay0],
+        [ax0 - w * 0.7, ay0]
+      ];
+      const pick = spots.find(([lx, ly]) => !hitTag(lx, ly)) || spots[0];
+      const lx = pick[0], ly = pick[1];
       gl.appendChild(s('rect', { x: f1(lx - w / 2), y: f1(ly - hgt / 2), width: f1(w), height: f1(hgt), rx: f1(hgt / 2), fill: '#06202a', 'fill-opacity': 0.92, stroke: gc, 'stroke-width': f1(1 / px) }));
       gl.appendChild(s('text', { x: f1(lx), y: f1(ly), 'font-size': f1(fpx), 'font-weight': 700, fill: gc }, txt));
     }
@@ -570,8 +583,11 @@ export function drawBoard({ view: v, rules, looks, cam, sel, opts, plan, plans, 
     const aim = guide.aimShip ? (gs && gs.pos) : (guide.reticle && !guide.turnEnd && !guide.best) ? guide.reticle.at : (guide.turnEnd || guide.best || guide.anchor);
     if (aim) {
       const ax = X(aim), ay = Y(aim);
-      const ang = Math.PI / 3;                         // sit just outside the hex, south-east
-      const hx = ax + Math.cos(ang) * S * 1.45, hy = ay + Math.sin(ang) * S * 1.45;
+      const ang = Math.PI / 6;                         // sit just outside the hex, east-south-east (clears the name tag under the ship)
+      // The hand is a fixed ~36px on screen, so its board-space length changes with zoom.
+      // Place it so the fingertip stays just outside the hex at every zoom (not past it when zoomed out).
+      const dist = S * 1.15 + 36 / px;
+      const hx = ax + Math.cos(ang) * dist, hy = ay + Math.sin(ang) * dist;
       const rot = Math.atan2(ay - hy, ax - hx) * 180 / Math.PI;
       const hold = s('g', { transform: 'translate(' + f1(hx) + ',' + f1(hy) + ') rotate(' + f1(rot) + ')', 'pointer-events': 'none' });
       const sc = (36 / px) / 90;                       // the path is ~90 units long; keep the hand about 36px on screen
