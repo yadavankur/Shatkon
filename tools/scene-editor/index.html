@@ -555,45 +555,164 @@ header a.back-workshop:hover {
   border-color: var(--teal);
 }
 #app.play header a.back-workshop { display: none; }
+/* ---- Pass 2 (Claude): hierarchy, touch, phone, preview that matches play ---- */
+header button, header a.back-workshop { white-space: nowrap; }
+header .actions { display: flex; align-items: center; gap: 8px; }
+header .group { display: inline-flex; }
+header .group > button { border-radius: 0; }
+header .group > button:first-child { border-radius: 4px 0 0 4px; }
+header .group > button:last-child { border-radius: 0 4px 4px 0; }
+header .group > button + button { border-left-width: 0; }
+header .sep { width: 1px; height: 24px; margin: 0 2px; background: var(--line-dim); flex: 0 0 1px; }
+#save-state { min-width: 0; white-space: nowrap; }
+#btn-export { position: relative; }
+#btn-export.stale::after {
+  content: ""; position: absolute; top: -4px; right: -4px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 0 2px var(--bg);
+}
+button.ghost-danger { background: transparent; border-color: transparent; color: #c98a98; }
+button.ghost-danger:hover { background: #3a1520; border-color: rgba(255,107,138,.45); color: #ffb3c2; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.stage-bar { justify-content: space-between; flex-wrap: wrap; }
+.scene-nav { display: flex; align-items: center; gap: 6px; font-family: var(--font-ui); }
+.scene-nav button { padding: 3px 10px; min-width: 34px; font-size: 15px; line-height: 1; }
+#scene-pos { color: var(--text); min-width: 8.5em; text-align: center; }
+#char-count { white-space: nowrap; }
+#char-count.long { color: var(--gold); }
+
+#scene-filter-wrap { padding: 0 8px 8px; border-bottom: 1px solid var(--line-dim); }
+#scene-filter { font-size: 12px; }
+#scene-list { position: relative; }
+.scene-group {
+  position: sticky; top: -6px; z-index: 1;
+  margin: 0 -6px; padding: 10px 14px 5px;
+  background: var(--bg-2);
+  font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--teal);
+}
+.scene-item .n { font-family: var(--font-mono); color: var(--muted); font-size: 10px; margin-right: 4px; }
+.scene-empty { color: var(--muted); padding: 14px 8px; font-size: 12px; }
+
+/* The bubble's type and padding scale with the stage, so a line wraps the same in Edit, Play and any window size. */
+.stage { container-type: inline-size; }
+.bubble { font-size: clamp(9px, 2.2cqw, 48px); padding: .55em .78em .66em; }
+.bubble .text { font-size: 1em; }
+.bubble .who { font-size: .56em; }
+#app.portrait .bubble { font-size: clamp(9px, 5.4cqw, 48px); }
+#app.portrait .bubble .text { font-size: 1em; }
+.on-title { font-size: clamp(9px, 1.45cqw, 22px); }
+#app.portrait .on-title { font-size: clamp(9px, 3.2cqw, 22px); }
+
+/* Grab the bubble's frame or its gold edge to move the line (Alt-drag still works). */
+.bubble .grip { display: none; position: absolute; left: -8px; top: -1px; bottom: -1px; width: 16px; cursor: grab; touch-action: none; border-radius: 6px 0 0 6px; }
+#app.edit .bubble .grip { display: block; }
+#app.edit .bubble { cursor: grab; }
+#app.edit .bubble .who, #app.edit .bubble .text { cursor: text; }
+#app.edit .bubble:hover .grip, .bubble .grip:active { background: linear-gradient(90deg, rgba(232,193,90,.45), transparent); }
+#app.edit .stage { touch-action: none; }
+
+.toast { display: flex; align-items: center; gap: 10px; }
+.toast.show { pointer-events: auto; }
+.toast button { padding: 2px 10px; font-size: 12px; }
+
+/* Laptop widths: drop the brand block so the toolbar never runs into itself. */
+@media (max-width: 1400px) and (min-width: 901px) {
+  header .brand { display: none; }
+}
+/* Phones and narrow windows: one column, page scrolls, bigger touch targets. */
+.only-narrow { display: none !important; }
+@media (max-width: 900px) {
+  html, body { overflow: auto; height: auto; }
+  #app { height: auto; min-height: 100%; }
+  header { height: auto; flex-wrap: wrap; padding: 8px 10px; gap: 8px; position: sticky; top: 0; }
+  header .brand { font-size: 12px; }
+  header .brand small { display: none; }
+  header .actions { order: 3; width: 100%; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+  header .actions::-webkit-scrollbar { display: none; }
+  header button, header a.back-workshop { min-height: 40px; }
+  header .actions > *, header .group { flex: 0 0 auto; }
+  #btn-export { order: -2; }
+  #btn-copy { order: -1; }
+  .workspace { display: flex; flex-direction: column; }
+  .stage-wrap { order: 1; }
+  aside.scenes { order: 2; border-right: 0; border-top: 1px solid var(--line-dim); }
+  aside.inspector { order: 3; overflow: visible; border-left: 0; border-top: 1px solid var(--line-dim); }
+  #scene-list { max-height: 55vh; }
+  aside.scenes.collapsed > :not(.aside-head:first-child) { display: none; }
+  .only-narrow { display: inline-flex !important; }
+  .stage-tips { display: none; }
+  .stage-bar { padding: 6px 8px; }
+  .scene-nav button { min-height: 40px; min-width: 44px; }
+  .stage-frame { padding: 2px 8px 10px; }
+  .stage { width: 100%; max-height: none; }
+  #app.portrait .stage { width: min(100%, calc(62vh * 740 / 1600)); height: auto; }
+  .quality-note { display: none; }
+  .pose-tag { font-size: 9px; padding: 2px 6px; right: 6px; bottom: 6px; }
+  .on-title { left: 8px; top: 8px; padding: 3px 7px; }
+  .bubble .grip { width: 24px; left: -14px; }
+  .pose-grid button, .bg-picks button, .prop-picks button { min-height: 44px; }
+  #app.play .stage-wrap { padding: 8px 0 0; }
+  #app.play header { position: sticky; background: var(--bg); }
+  #app.play .stage { width: 100%; max-height: none; }
+  #app.play.portrait .stage { width: min(100%, calc(78vh * 740 / 1600)); height: auto; }
+}
 </style>
 </head>
 <body>
 <div id="app" class="edit">
   <header>
-    <a href="../../index.html#workshop" class="back-workshop">Back to Workshop</a>
+    <a href="../../index.html#workshop" class="back-workshop" title="Back to the Workshop">← Workshop</a>
     <div class="brand">SHATKON SCENE EDITOR<small>TUTORIAL DRAFT  ·  ORES IS A PLACEHOLDER</small></div>
     <div class="spacer"></div>
-    <span class="hint edit-only">Left/Right pose  ·  Up/Down scene  ·  click a line to edit</span>
-    <span id="save-state">Draft</span>
-    <button type="button" id="btn-edit" class="active edit-only" title="Edit mode">Edit</button>
-    <button type="button" id="btn-play" title="Play / preview (P)">Play</button>
-    <button type="button" id="btn-land" class="active" title="Landscape (L)">Land</button>
-    <button type="button" id="btn-port" title="Portrait (Shift+L)">Port</button>
-    <button type="button" id="btn-export" class="primary" title="Download the script as JSON">Export JSON</button>
-    <button type="button" id="btn-copy" title="Copy the script JSON to the clipboard">Copy JSON</button>
-    <button type="button" id="btn-import" class="edit-only">Import</button>
-    <input type="file" id="file-import" accept="application/json,.json" class="sr">
-    <button type="button" id="btn-reset" class="edit-only danger" title="Restore the starter draft">Reset draft</button>
-    <button type="button" id="btn-help" title="Keyboard help (?)">?</button>
+    <span id="save-state" title="Your edits save in this browser as you go">Draft</span>
+    <div class="actions">
+      <div class="group" role="group" aria-label="Mode">
+        <button type="button" id="btn-edit" class="active" title="Edit mode">Edit</button>
+        <button type="button" id="btn-play" title="Play / preview (P)">Play</button>
+      </div>
+      <div class="group" role="group" aria-label="Preview shape">
+        <button type="button" id="btn-land" class="active" title="Landscape (L)">Landscape</button>
+        <button type="button" id="btn-port" title="Portrait (Shift+L)">Portrait</button>
+      </div>
+      <span class="sep edit-only"></span>
+      <button type="button" id="btn-undo" class="edit-only" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+      <button type="button" id="btn-redo" class="edit-only" title="Redo (Ctrl+Shift+Z)" disabled>↷ Redo</button>
+      <span class="sep"></span>
+      <button type="button" id="btn-export" class="primary" title="Download the script as JSON">Export JSON</button>
+      <button type="button" id="btn-copy" title="Copy the script JSON to the clipboard">Copy JSON</button>
+      <button type="button" id="btn-import" class="edit-only" title="Load a script you exported before">Import</button>
+      <input type="file" id="file-import" accept="application/json,.json" class="sr">
+      <button type="button" id="btn-reset" class="edit-only ghost-danger" title="Restore the starter draft (you can undo it)">Reset draft</button>
+      <button type="button" id="btn-help" title="Keys and help (?)">?</button>
+    </div>
   </header>
 
   <div class="workspace">
-    <aside class="scenes edit-only">
+    <aside class="scenes edit-only" id="scenes-panel">
       <div class="aside-head">
         <h2>Scenes</h2>
         <span id="scene-count" style="color:var(--muted);font-size:11px"></span>
       </div>
-      <div class="aside-head" style="border:0;padding-top:8px">
-        <button type="button" id="btn-add" title="Add a scene">+ Add</button>
+      <div class="aside-head scene-tools" style="border:0;padding-top:8px">
+        <button type="button" id="btn-add" title="Add a scene after this one">+ Add</button>
         <button type="button" id="btn-dup" title="Duplicate this scene">Duplicate</button>
-        <button type="button" id="btn-del" class="danger" title="Delete this scene">Delete</button>
+        <button type="button" id="btn-del" class="danger" title="Delete this scene (you can undo it)">Delete</button>
       </div>
+      <div id="scene-filter-wrap"><input type="text" id="scene-filter" placeholder="Find a line, lesson or cue…" aria-label="Find a scene" spellcheck="false"></div>
       <div id="scene-list"></div>
     </aside>
 
     <div class="stage-wrap">
       <div class="stage-bar edit-only">
-        <span>Drag her to move  ·  scroll to scale  ·  soft fade at the feet, not a hard crop</span>
+        <div class="scene-nav">
+          <button type="button" id="btn-prev-scene" title="Previous scene (↑)" aria-label="Previous scene">‹</button>
+          <span id="scene-pos">Scene 1 of 1</span>
+          <button type="button" id="btn-next-scene" title="Next scene (↓)" aria-label="Next scene">›</button>
+          <button type="button" id="btn-toggle-scenes" class="only-narrow" aria-controls="scenes-panel">All scenes ▾</button>
+        </div>
+        <span class="stage-tips">Drag her to move  ·  scroll to scale  ·  drag the line's frame to move it</span>
+        <span id="char-count" title="Length of this line"></span>
       </div>
       <div class="stage-frame">
         <div id="stage" class="stage">
@@ -607,6 +726,7 @@ header a.back-workshop:hover {
           </div>
           <div id="on-title" class="on-title" contenteditable="true" spellcheck="false"></div>
           <div id="bubble" class="bubble">
+            <div class="grip" title="Drag to move the line"></div>
             <div id="bubble-who" class="who" contenteditable="true" spellcheck="false">ORES</div>
             <div id="bubble-text" class="text" contenteditable="true" spellcheck="true"></div>
           </div>
@@ -675,9 +795,13 @@ header a.back-workshop:hover {
       <dt><kbd>L</kbd> / <kbd>Shift</kbd>+<kbd>L</kbd></dt><dd>Landscape / portrait preview</dd>
       <dt><kbd>Esc</kbd></dt><dd>Leave play mode, or close this help</dd>
       <dt><kbd>?</kbd></dt><dd>This help</dd>
-      <dt>Click the bubble</dt><dd>Edit the line, or the speaker name, in place</dd>
-      <dt>Drag her</dt><dd>Reposition. Scroll the wheel to scale</dd>
-      <dt>Export JSON / Copy JSON</dt><dd>The real output. Send this file to compose full-quality pages</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></dt><dd>Undo / redo (also the ↶ ↷ buttons). Deleting, importing and Reset draft can all be undone</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>Save now (it also saves as you go)</dd>
+      <dt>Click the words</dt><dd>Edit the line, or the speaker name, in place</dd>
+      <dt>Drag the line's frame</dt><dd>Move the speech bubble (or Alt-drag it)</dd>
+      <dt>Drag her</dt><dd>Reposition. Scroll the wheel, or use Scale, to resize</dd>
+      <dt>Find box</dt><dd>Filter the scene list by words, lesson or cue</dd>
+      <dt>Export JSON / Copy JSON</dt><dd>The real output. Send this file to compose full-quality pages. A gold dot on Export means you have edits you haven't exported yet</dd>
       <dt>Import</dt><dd>Load a previously exported script</dd>
       <dt>Reset draft</dt><dd>Throw away edits and restore the starter script</dd>
     </dl>
@@ -3406,7 +3530,7 @@ const DEFAULT_SCRIPT = {
 
   function normalizeScene(s) {
     const base = blankScene();
-    const out = { ...base, ...s };
+    const out = { ...base, ...JSON.parse(JSON.stringify(s)) };
     out.layout = out.layout || {};
     out.layout.landscape = { ...defaultLayout("landscape"), ...(out.layout.landscape || {}) };
     out.layout.portrait = { ...defaultLayout("portrait"), ...(out.layout.portrait || {}) };
@@ -3423,6 +3547,8 @@ const DEFAULT_SCRIPT = {
     saveTimer: null,
     play: { i: 0, shown: 0, timer: null },
     dragging: null,
+    filter: "",
+    starterHash: "",
   };
 
   function current() {
@@ -3444,12 +3570,119 @@ const DEFAULT_SCRIPT = {
     return false;
   }
 
-  function toast(msg) {
+  function toast(msg, action) {
     const t = $("#toast");
     t.textContent = msg;
+    if (action) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = action.label;
+      b.addEventListener("click", () => {
+        t.classList.remove("show");
+        action.run();
+      });
+      t.appendChild(b);
+    }
     t.classList.add("show");
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+    toast._t = setTimeout(() => t.classList.remove("show"), action ? 5000 : 1800);
+  }
+
+  /* ---------------- undo / redo, remembered view, export state ---------------- */
+  const UI_KEY = "shatkon-scene-editor-ui-v1";
+  const history = { stack: [], focus: [], at: -1, max: 100 };
+
+  function snapshot() {
+    return JSON.stringify(state.scenes);
+  }
+
+  function hashOf(str) {
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return String(h >>> 0);
+  }
+
+  function recordHistory() {
+    const snap = snapshot();
+    if (history.stack[history.at] === snap) return;
+    history.stack = history.stack.slice(0, history.at + 1);
+    history.focus = history.focus.slice(0, history.at + 1);
+    history.stack.push(snap);
+    history.focus.push(state.index);
+    if (history.stack.length > history.max) {
+      history.stack.shift();
+      history.focus.shift();
+    }
+    history.at = history.stack.length - 1;
+    updateUndoButtons();
+  }
+
+  function flushSave() {
+    if (state.saveTimer) {
+      clearTimeout(state.saveTimer);
+      state.saveTimer = null;
+      persist();
+    }
+  }
+
+  function restoreHistory(at, focus) {
+    history.at = at;
+    state.scenes = JSON.parse(history.stack[at]).map(normalizeScene);
+    state.index = clamp(focus, 0, state.scenes.length - 1);
+    if (state.mode === "play") startTypewriter(true);
+    renderAll();
+    persist();
+    updateUndoButtons();
+  }
+
+  function undo() {
+    flushSave();
+    if (history.at <= 0) return toast("Nothing to undo");
+    restoreHistory(history.at - 1, history.focus[history.at]);
+    toast("Undone");
+  }
+
+  function redo() {
+    flushSave();
+    if (history.at >= history.stack.length - 1) return toast("Nothing to redo");
+    restoreHistory(history.at + 1, history.focus[history.at + 1]);
+    toast("Redone");
+  }
+
+  function updateUndoButtons() {
+    $("#btn-undo").disabled = history.at <= 0;
+    $("#btn-redo").disabled = history.at >= history.stack.length - 1;
+  }
+
+  function readUI() {
+    try {
+      return JSON.parse(localStorage.getItem(UI_KEY) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeUI(patch) {
+    try {
+      localStorage.setItem(UI_KEY, JSON.stringify({ ...readUI(), ...patch }));
+    } catch (e) {}
+  }
+
+  function markExported() {
+    writeUI({ exported: hashOf(snapshot()) });
+    updateExportState();
+  }
+
+  function updateExportState() {
+    const h = hashOf(snapshot());
+    const ui = readUI();
+    const pristine = h === state.starterHash;
+    const stale = !pristine && ui.exported !== h;
+    const btn = $("#btn-export");
+    btn.classList.toggle("stale", stale);
+    btn.title = stale
+      ? "You have edits you haven't exported yet. Download the script as JSON"
+      : "Download the script as JSON";
   }
 
   function markSaved(label) {
@@ -3462,16 +3695,23 @@ const DEFAULT_SCRIPT = {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       markSaved("Saved");
+      recordHistory();
+      updateExportState();
     } catch (err) {
       markSaved("Save failed");
       console.warn(err);
+      recordHistory();
     }
   }
 
   function scheduleSave() {
     markSaved("Saving…");
+    if (state.saveTimer) clearTimeout(state.saveTimer);
     clearTimeout(state.saveTimer);
-    state.saveTimer = setTimeout(persist, 280);
+    state.saveTimer = setTimeout(() => {
+      state.saveTimer = null;
+      persist();
+    }, 280);
   }
 
   function exportObject() {
@@ -3524,22 +3764,48 @@ const DEFAULT_SCRIPT = {
     renderList();
     renderStage();
     renderInspector();
+    renderNav();
+    writeUI({ orientation: state.orientation, index: state.index });
+  }
+
+  function renderNav() {
+    const n = state.scenes.length;
+    $("#scene-pos").textContent = `Scene ${state.index + 1} of ${n}`;
+    $("#btn-prev-scene").disabled = state.index <= 0;
+    $("#btn-next-scene").disabled = state.index >= n - 1;
+    const len = (current().text || "").length;
+    const cc = $("#char-count");
+    cc.textContent = len + (len === 1 ? " character" : " characters");
+    cc.classList.toggle("long", len > 140);
+    cc.title = len > 140 ? "Long for one bubble. The starter lines are all under 130 characters" : "Length of this line";
   }
 
   function renderList() {
     const box = $("#scene-list");
+    const q = (state.filter || "").trim().toLowerCase();
     box.innerHTML = "";
+    let lastTitle = null;
+    let shown = 0;
     state.scenes.forEach((s, i) => {
+      if (q && !`${s.title} ${s.text} ${s.cue} ${s.speaker}`.toLowerCase().includes(q)) return;
+      shown++;
+      const title = s.title || "Untitled";
+      if (title !== lastTitle) {
+        const h = document.createElement("div");
+        h.className = "scene-group";
+        h.textContent = title;
+        box.appendChild(h);
+        lastTitle = title;
+      }
       const pose = poseById(s.pose);
       const el = document.createElement("div");
       el.className = "scene-item" + (i === state.index ? " active" : "");
-      el.draggable = true;
+      el.draggable = !q;
       el.dataset.index = String(i);
       el.innerHTML = `
         <img alt="" src="${pose.thumb}">
         <div class="meta">
-          <div class="t">${escapeHtml(s.title || "Untitled")}</div>
-          <div class="l">${escapeHtml(s.text || "")}</div>
+          <div class="l"><span class="n">${i + 1}</span>${escapeHtml(s.text || "")}</div>
           <div class="cue">${escapeHtml(s.cue || pose.label)}</div>
         </div>`;
       el.addEventListener("click", () => selectScene(i));
@@ -3564,9 +3830,21 @@ const DEFAULT_SCRIPT = {
       });
       box.appendChild(el);
     });
+    if (!shown) {
+      const empty = document.createElement("div");
+      empty.className = "scene-empty";
+      empty.textContent = `No scene matches “${state.filter.trim()}”.`;
+      box.appendChild(empty);
+    }
+    // Scroll the list itself, never the page (on a phone the list sits below the stage).
     const item = box.querySelector(".scene-item.active");
-    if (item) item.scrollIntoView({ block: "nearest" });
-    $("#scene-count").textContent = state.scenes.length + " scenes";
+    if (item && box.clientHeight) {
+      const top = item.offsetTop - 30;
+      const bottom = item.offsetTop + item.offsetHeight;
+      if (top < box.scrollTop) box.scrollTop = top;
+      else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+    }
+    $("#scene-count").textContent = q ? `${shown} of ${state.scenes.length}` : state.scenes.length + " scenes";
   }
 
   function escapeHtml(s) {
@@ -3676,7 +3954,7 @@ const DEFAULT_SCRIPT = {
       text.textContent = scene.text || "";
     }
 
-    $("#pose-tag").textContent = `${pose.label}  ·  ${pose.id}  ·  ${poseIndex(scene.pose) + 1} / ${POSES.length}`;
+    $("#pose-tag").textContent = `${pose.label}  ·  pose ${pose.id}`;
   }
 
   function renderInspector() {
@@ -3786,12 +4064,12 @@ const DEFAULT_SCRIPT = {
       toast("Keep at least one scene");
       return;
     }
-    const t = current().title || "this scene";
-    if (!confirm(`Delete “${t}”?`)) return;
+    const n = state.index + 1;
     state.scenes.splice(state.index, 1);
     if (state.index >= state.scenes.length) state.index = state.scenes.length - 1;
     renderAll();
     scheduleSave();
+    toast(`Scene ${n} deleted`, { label: "Undo", run: undo });
   }
 
   function resetFraming() {
@@ -3867,6 +4145,7 @@ const DEFAULT_SCRIPT = {
       URL.revokeObjectURL(a.href);
       a.remove();
     }, 500);
+    markExported();
     toast("JSON downloaded");
   }
 
@@ -3875,6 +4154,7 @@ const DEFAULT_SCRIPT = {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
+        markExported();
         toast("JSON copied to clipboard");
         return;
       }
@@ -3892,6 +4172,7 @@ const DEFAULT_SCRIPT = {
       ta.select();
       try {
         document.execCommand("copy");
+        markExported();
         toast("JSON copied to clipboard");
       } catch (e) {
         toast("Copy failed — select the text and copy it yourself");
@@ -3906,7 +4187,7 @@ const DEFAULT_SCRIPT = {
       try {
         const data = JSON.parse(String(reader.result));
         loadScript(data);
-        toast("Script imported — " + state.scenes.length + " scenes");
+        toast("Script imported — " + state.scenes.length + " scenes", { label: "Undo", run: undo });
       } catch (err) {
         toast("Could not read that file");
         alert("Import failed: " + err.message);
@@ -3919,7 +4200,7 @@ const DEFAULT_SCRIPT = {
     if (!confirm("Throw away your edits and restore the starter draft?")) return;
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     loadScript(DEFAULT_SCRIPT);
-    toast("Starter draft restored");
+    toast("Starter draft restored", { label: "Undo", run: undo });
   }
 
   /* ---------------- pointer: drag character or bubble ---------------- */
@@ -3936,9 +4217,10 @@ const DEFAULT_SCRIPT = {
       const rect = stage.getBoundingClientRect();
       const scene = current();
       const lay = layoutOf(scene);
-      // Clicking the bubble edits the line. Hold Alt (or the gold edge) to drag it.
+      // Clicking the words edits them. The bubble's frame and gold edge (or Alt-drag) move it.
       if (e.target.closest("[contenteditable]") && !e.altKey) return;
-      const target = e.altKey && e.target.closest(".bubble") ? "bubble" : "char";
+      const target = e.target.closest(".bubble") ? "bubble" : "char";
+      if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
       drag = {
         target,
         startX: e.clientX,
@@ -4019,6 +4301,27 @@ const DEFAULT_SCRIPT = {
       }
 
       const typing = isTyping();
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && (e.key === "s" || e.key === "S")) {
+        e.preventDefault();
+        flushSave();
+        toast("Saved in this browser. Export JSON when it's ready to send");
+        return;
+      }
+      if (mod && !typing && state.mode === "edit") {
+        const k = e.key.toLowerCase();
+        if (k === "z" && !e.shiftKey) {
+          e.preventDefault();
+          undo();
+          return;
+        }
+        if ((k === "z" && e.shiftKey) || k === "y") {
+          e.preventDefault();
+          redo();
+          return;
+        }
+      }
+      if (mod || e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
 
       if (state.mode === "play") {
         if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") {
@@ -4099,6 +4402,29 @@ const DEFAULT_SCRIPT = {
     });
     $("#btn-help-close").addEventListener("click", () => $("#help").classList.remove("open"));
 
+    $("#btn-undo").addEventListener("click", undo);
+    $("#btn-redo").addEventListener("click", redo);
+    $("#btn-prev-scene").addEventListener("click", () => selectScene(state.index - 1));
+    $("#btn-next-scene").addEventListener("click", () => selectScene(state.index + 1));
+    $("#btn-toggle-scenes").addEventListener("click", () => {
+      const panel = $("#scenes-panel");
+      const open = panel.classList.toggle("collapsed") === false;
+      $("#btn-toggle-scenes").textContent = open ? "All scenes ▴" : "All scenes ▾";
+      $("#btn-toggle-scenes").setAttribute("aria-expanded", String(open));
+      writeUI({ scenesOpen: open });
+    });
+    $("#scene-filter").addEventListener("input", (e) => {
+      state.filter = e.target.value;
+      renderList();
+    });
+    $("#scene-filter").addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && e.target.value) {
+        e.stopPropagation();
+        e.target.value = "";
+        state.filter = "";
+        renderList();
+      }
+    });
     $("#btn-add").addEventListener("click", addScene);
     $("#btn-dup").addEventListener("click", duplicateScene);
     $("#btn-del").addEventListener("click", deleteScene);
@@ -4114,7 +4440,6 @@ const DEFAULT_SCRIPT = {
       current().title = e.target.value;
       const t = $("#on-title");
       if (document.activeElement !== t) t.textContent = e.target.value;
-      else renderList();
       scheduleSave();
       renderList();
     });
@@ -4238,6 +4563,7 @@ const DEFAULT_SCRIPT = {
   }
 
   function boot() {
+    const savedUI = readUI(); // read before the first render writes the view back
     buildPickers();
     bindUI();
     let loaded = false;
@@ -4258,6 +4584,17 @@ const DEFAULT_SCRIPT = {
       loadScript(DEFAULT_SCRIPT, { persistAfter: false });
       markSaved("Draft");
     }
+    state.starterHash = hashOf(JSON.stringify(DEFAULT_SCRIPT.scenes.map(normalizeScene)));
+    const ui = savedUI;
+    if (ui.orientation === "portrait" || ui.orientation === "landscape") state.orientation = ui.orientation;
+    if (Number.isInteger(ui.index)) state.index = clamp(ui.index, 0, state.scenes.length - 1);
+    const open = !!ui.scenesOpen;
+    $("#scenes-panel").classList.toggle("collapsed", !open);
+    $("#btn-toggle-scenes").textContent = open ? "All scenes ▴" : "All scenes ▾";
+    $("#btn-toggle-scenes").setAttribute("aria-expanded", String(open));
+    renderAll();
+    recordHistory();
+    updateExportState();
   }
 
   document.addEventListener("DOMContentLoaded", boot);

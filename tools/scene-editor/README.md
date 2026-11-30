@@ -6,6 +6,10 @@ Open it from the Workshop, or open this file in a browser. You can rewrite each 
 
 The pictures here are small on-purpose thumbnails, just enough to recognise a pose. When you are finished, press Export JSON (or Copy JSON) and send that file so the full-quality pictures can be made. This page cannot make those pictures itself.
 
-It was built for a computer (arrow keys, dragging, and the scroll wheel), so it is clumsy on a phone.
+It works best on a computer (arrow keys, dragging, and the scroll wheel). On a phone it stacks into one column: the stage on top with Previous and Next scene buttons, then the scene list (tap All scenes) and the controls. Drag her with a finger, use the Scale slider to resize, and drag the line's frame to move the speech bubble.
 
-Reset draft throws your edits away and puts the starter script back.
+Undo and Redo (Ctrl+Z, Ctrl+Shift+Z) cover every change, including Delete, Import and Reset draft. A gold dot on Export JSON means there are edits you haven't exported yet. The find box above the scene list filters by words, lesson or cue. The editor remembers which scene you were on and whether you were previewing landscape or portrait.
+
+The words in the speech bubble scale with the stage, so a line wraps the same way in Edit, in Play and in any window size.
+
+Reset draft puts the starter script back. You can undo it.
