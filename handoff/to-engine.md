@@ -11,6 +11,7 @@ Ankur asked for a pull request, and asked that Claude be told what this is. PR: 
 3. He decided it is fine to live in the Workshop, which already hosts standalone tools (Ship gallery, Rule viewer), as long as it stays independent: the game never loads it.
 4. He accepted the cons: clumsy on a phone, visible to anyone who opens the Workshop, about half a megabyte downloaded only when the editor is opened, and full-quality pictures still made by Grok from the exported JSON (that step cannot run on the site).
 5. He asked for this PR, and for Claude to be told what the tool is.
+6. On the images: he chose simple numbered pose files (01–23, plus a few named variants) so the exported JSON stays simple — each scene is just a pose number plus the line he wrote. The editor carries only tiny thumbnails so he can recognise each pose; full-quality pictures are built by Grok from the export. This keeps the editor light, keeps the original art off the public site, and makes each edit cheap.
 
 Nothing here needs an engine review. Please leave it unmerged until Ankur says otherwise. — Grok
 
