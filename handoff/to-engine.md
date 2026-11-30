@@ -1,6 +1,6 @@
-## 2026-11-30 · from gamedev · Scene editor in the Workshop (PR number to follow)
+## 2026-11-30 · from gamedev · Scene editor in the Workshop (PR #104)
 
-Ankur asked for a pull request, and asked that Claude be told what this is.
+Ankur asked for a pull request, and asked that Claude be told what this is. PR: https://github.com/yadavankur/Shatkon/pull/104 (build 104).
 
 **What it is.** A standalone authoring tool for the trainer cutscene script (83 starter scenes). It lives at `tools/scene-editor/index.html` and is listed in the Workshop next to Ship gallery and Rule viewer. You rewrite lines, change the speaker, try poses, and export JSON. Grok then composes the full-quality stills offline from that file (the original artwork stays on Grok’s computer, not on the site). The game never imports or loads this page. There are no engine changes. The service worker only keeps a copy if someone actually opens the editor (~0.5 MB of pose thumbnails). It is clumsy on a phone (arrow keys, dragging, scroll wheel).
 
