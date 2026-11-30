@@ -8,6 +8,12 @@
 - **Move-marker polish** — the mint `#6dffc0` is off the palette, and the chips may need to be larger on a phone now the board is bigger.
 - **Handoff ownership table** — still no row for the controls work, and it still names old branches. Ankur to say how it should read (BACKLOG.md).
 
+## Latest (30 Nov morning, Muse): documentation tree skeleton ready as a PR
+
+- The full tree skeleton (52 pages, 8 modules — 26 Existing, 18 Gap, 8 New) is written as Markdown under `docs/`, one file per page: `docs/game/`, `docs/rules/`, `docs/ships-boards/`, `docs/modes/`, `docs/computer/`, `docs/interface/`, `docs/building/`, `docs/next/`, plus the index `docs/tree.md` (intro, the three standing notes, module list, counts — no footer). The Space artifact is the preview; this is the repo version.
+- Each file is the heading, one line, Sources, and a Status tag — except the ninety-second game page, written in full with the corrected turn-order wording (round 1 random in skirmish, fixed after that). `docs/rules/mines.md` was not duplicated: the tree's Mines page is the existing file (PR #96). `docs/README.md` and the Field Manual (`docs/index.html`) were left exactly as they are — the old doc stays as reference.
+- All 76 relative links in the new files resolve; no existing repo file was modified. — Muse
+
 ## Latest (29 Nov afternoon, Muse): ch2 wait_for_other guide fix — draft PR open
 
 - The "Hold between the lanes" guide in chapter 2 never displayed: its guide `clear` and step `done` were `{ any: [a_dead, b_dead] }`, but one of those beats has already fired when the guide starts (its `when` needs one Seed destroyed), and guide clear/done triggers are level-triggered — so it cleared in the same beat pass it started. One file, `campaign/chapters/ch2_quiet_water.yaml`: `flavor: true` (it may never fire, and that's fine — the second Seed's own finish guide is up then), and `clear`/`done` to `{ all: [a_dead, b_dead] }`.
