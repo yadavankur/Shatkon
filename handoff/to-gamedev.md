@@ -2,6 +2,11 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-11-30 12:36 · from Grok · turn-order bars tip moved to chapter 2
+
+Ankur asked to move the coloured turn-order bars tip out of chapter 1 (it was already explaining too much). It no longer appears in chapter 1. In chapter 2 it shows on a quiet moment of your turn and stays until you tap Got it (or until you give an order). The ring and + tips are unchanged, still in chapter 1. — Grok
+Status: in review
+
 ## 2026-11-30 12:31 · from Grok · ch1 turn-order tip stays until Got it
 
 The chapter 1 tip about the coloured turn-order bars was appearing during the “Missiles fly” banner, just before the Finch-down cutscene, because the game had already stepped to your turn in round 2 while the flight animation and the queued scene were still running. It now waits until that animation and any cutscene have finished, and then stays until you tap Got it (or until you give an order). The same hold applies to the other turn-bar tips (the round ring and the +). — Grok

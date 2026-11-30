@@ -46,7 +46,7 @@ chapter:
     win_now: true                   # offer "Take the win" once the Seed can no longer hurt you
     scan_button: false              # Scan is not taught in this chapter
     end_turn_nag: false             # no "End turn?" or leftover-points pop-up
-    hud_coach: true                 # captions for the order bars, laser reach, and leftover-laser gate
+    hud_coach: true                 # captions for the round ring, the +, laser reach, and leftover-laser gate (the turn-order bars tip is in chapter 2)
   map: maps/ch1_corridor.yaml
 
   player:                           # seat 0, south

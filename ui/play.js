@@ -1228,16 +1228,19 @@ function dismissCoach(mark) {
   const p = document.getElementById('teachpop'); if (p) p.remove();
   document.querySelectorAll('.teach-aim').forEach((n) => n.classList.remove('teach-aim'));
 }
+function chapterId() { return game && game.rules && game.rules.campaign && game.rules.campaign.id; }
 function hudCoach() {
-  if (!E.sw(game, 'hud_coach') || !game.script || game.script.flags.guides_skipped || game.phase !== 'play') return null;
+  if (!game.script || game.script.flags.guides_skipped || game.phase !== 'play') return null;
   const f = game.script.flags || {};
   if (heldCoach && heldCoach.flag && !f[heldCoach.flag]) return heldCoach;
   if (!teachQuiet()) return null;
   const gv = guideNow();
   if (gv && (gv.aimShip || (gv.ui && gv.ui !== 'fire'))) return null;
-  // After the first enemy turn, once missiles and any cutscene have finished: the bars first appear in ch1.
-  if (myTurn() && game.round >= 2 && !f['taught:order']) return { ui: 'order', flag: 'taught:order', text: 'These coloured bars are the order of this round \u2014 you, the enemy, then missiles fly. They are not your ships.' };
-  if (myTurn() && game.round >= 2 && f['taught:order'] && !f['taught:ring']) return { ui: 'ring', flag: 'taught:ring', text: 'The number is the round. The ring fills as the chapter\u2019s rounds go by (this chapter has ' + game.rules.turnLimit + ').' };
+  // Chapter 2, a quiet moment on your turn. Chapter 1 already explains enough, so this tip does not appear there.
+  if (chapterId() === 'ch2' && myTurn() && !f['taught:order']) return { ui: 'order', flag: 'taught:order', text: 'These coloured bars are the order of this round \u2014 you, the enemy, then missiles fly. They are not your ships.' };
+  if (!E.sw(game, 'hud_coach')) return null;
+  // Ring and + stay as they were in chapter 1; they no longer wait for the order tip (that tip now lives in chapter 2).
+  if (myTurn() && game.round >= 2 && !f['taught:ring']) return { ui: 'ring', flag: 'taught:ring', text: 'The number is the round. The ring fills as the chapter\u2019s rounds go by (this chapter has ' + game.rules.turnLimit + ').' };
   if (myTurn() && game.round >= 2 && f['taught:ring'] && !f['taught:plus']) return { ui: 'plus', flag: 'taught:plus', text: 'The + opens more detail about the turn, your ship, and the rules.' };
   if (gv && /fire|finish/i.test(gv.label || '') && !f['taught:laser']) return { ui: 'fire', flag: 'taught:laser', text: 'The lightning button is your laser. The number is how many targets you can shoot; the little bars are how many shots it still has this turn.' };
   // A later fire: the red overlay is a good moment to explain reach, blocking, and the hit numbers.
