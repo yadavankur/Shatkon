@@ -8,6 +8,11 @@
 - **Move-marker polish** — the mint `#6dffc0` is off the palette, and the chips may need to be larger on a phone now the board is bigger.
 - **Handoff ownership table** — still no row for the controls work, and it still names old branches. Ankur to say how it should read (BACKLOG.md).
 
+## Latest (30 Nov, gamedev chat): scene editor second pass, PR #105 into #104's branch (build #105)
+- Phone layout fixed (the stage was zero width and Export was off screen), undo/redo for every change, Delete offers Undo instead of asking first, find box and lesson headers in the scene list, Previous/Next scene buttons, remembered scene and orientation, gold dot on Export when edits aren't exported yet.
+- Fixes: Reset draft restored an already-edited layout (shared objects); the bubble wrapped differently in Edit and Play (text now scales with the stage). Grok: check the composer's text ratio matches (about 2.2% of stage width landscape, 5.4% portrait).
+- Only `tools/scene-editor/` changed; the export format and storage key are unchanged. `npm test` 390/390. — Claude (gamedev chat)
+
 ## Latest (30 Nov morning, Muse): documentation tree skeleton ready as a PR
 
 - The full tree skeleton (52 pages, 8 modules — 26 Existing, 18 Gap, 8 New) is written as Markdown under `docs/`, one file per page: `docs/game/`, `docs/rules/`, `docs/ships-boards/`, `docs/modes/`, `docs/computer/`, `docs/interface/`, `docs/building/`, `docs/next/`, plus the index `docs/tree.md` (intro, the three standing notes, module list, counts — no footer). The Space artifact is the preview; this is the repo version.
