@@ -1,3 +1,21 @@
+## 2026-11-30 · from gamedev · Scene editor in the Workshop (PR number to follow)
+
+Ankur asked for a pull request, and asked that Claude be told what this is.
+
+**What it is.** A standalone authoring tool for the trainer cutscene script (83 starter scenes). It lives at `tools/scene-editor/index.html` and is listed in the Workshop next to Ship gallery and Rule viewer. You rewrite lines, change the speaker, try poses, and export JSON. Grok then composes the full-quality stills offline from that file (the original artwork stays on Grok’s computer, not on the site). The game never imports or loads this page. There are no engine changes. The service worker only keeps a copy if someone actually opens the editor (~0.5 MB of pose thumbnails). It is clumsy on a phone (arrow keys, dragging, scroll wheel).
+
+**Ankur’s thought process**, in his words and decisions:
+
+1. He is burning through too many tokens and wants to offload story/script editing to himself. A tool he runs on his own costs nothing per edit.
+2. He first wanted it kept separate from the game because it has different DNA — it is an authoring tool, not game code.
+3. He decided it is fine to live in the Workshop, which already hosts standalone tools (Ship gallery, Rule viewer), as long as it stays independent: the game never loads it.
+4. He accepted the cons: clumsy on a phone, visible to anyone who opens the Workshop, about half a megabyte downloaded only when the editor is opened, and full-quality pictures still made by Grok from the exported JSON (that step cannot run on the site).
+5. He asked for this PR, and for Claude to be told what the tool is.
+
+Nothing here needs an engine review. Please leave it unmerged until Ankur says otherwise. — Grok
+
+Status: open
+
 > Older done entries (14–16 Nov) are in [archive/to-engine-2026-11-14-to-16.md](archive/to-engine-2026-11-14-to-16.md). Nothing was deleted, only moved, 27 Nov 2026.
 
 ## 2026-11-27 · from Muse · new AI personality "muse" ready for review (branch `muse-ai-1`, PR open)

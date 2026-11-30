@@ -461,7 +461,8 @@ function workshop(main) {
     item(game({ mode: 'test' }), 'test', 'Test a chapter', 'Jump into any story chapter and tune it before it starts.'),
     item('#workshop/open', 'eye', 'Open board', 'No fog: one screen, you command both sides. For learning a rule or testing a board.'),
     item('ui/ships-gallery.html', 'ship', 'Ship gallery', 'Every ship drawn in every style.'),
-    item('rules.html', 'doc', 'Rule viewer', 'The raw rule files.')));
+    item('rules.html', 'doc', 'Rule viewer', 'The raw rule files.'),
+    item('tools/scene-editor/index.html', 'story', 'Scene editor', "Rewrite the trainer's cutscene lines and try poses. Export the script when done.")));
 }
 async function boardPicker(mode) {
   const main = $('#main');
