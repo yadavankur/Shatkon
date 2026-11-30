@@ -534,6 +534,8 @@ function openSettings() {
   box.append(h('div', { class: 'box' }, h('h2', { id: 'sett' }, 'Settings'),
     toggle('shatkon.labels', labels, 'on', 'off', 'Labels under icons'),
     toggle('shatkon.sfx', sound, '1', '0', 'Sound'),
+    toggle('shatkon.newlog', ls.get('shatkon.newlog') === 'on', 'on', 'off', 'New battle log (preview)'),
+    h('p', { class: 'muted' }, 'The new battle log is shorter: a three-line ticker, a slim “since your last move” panel, and a History screen. Off keeps the current log.'),
     h('p', { class: 'muted' }, 'To play full screen from your home screen: open the browser’s menu and choose “Install app” or “Add to Home Screen”.'),
     h('div', { class: 'row' }, h('span'), h('button', { class: 'done', onclick: () => { box.hidden = true; } }, 'Done'))));
   box.hidden = false;

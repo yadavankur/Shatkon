@@ -644,6 +644,61 @@ button.pg-t{text-decoration:underline dotted;text-underline-offset:3px}
 .pg-dots button[aria-current="true"]::after{background:var(--me,var(--accent))}
 .pg-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-height:430px){.pg-box{padding:8px 12px;gap:4px}.pg-top h2{font-size:17px}.pg-card{gap:5px}.pg-time li{font-size:12.5px}}
+/* New battle log (preview; Settings > New battle log; ui/newlog.js). Nothing here applies with it off. */
+#hint .nl-tk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+#hint .nl-tk b{display:inline-block;width:1.1em;text-align:center}
+#hint .nl-tk-lead,#hint .nl-tk-more{color:var(--muted);font-size:12px}
+.nl-lost b,.nl-lost .nl-ic,.nl-hurt b,.nl-hurt .nl-ic{color:var(--bad)}
+.nl-kill b,.nl-kill .nl-ic,.nl-hit b,.nl-hit .nl-ic{color:var(--good)}
+.nl-seen b,.nl-seen .nl-ic{color:var(--warn)}
+.nl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.nl-head h2{margin:0}
+.nl-sub{font-size:12px;margin-top:2px}
+.nl-k{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 5px}
+.nl-tally{display:grid;grid-template-columns:1fr 1.3fr;gap:12px}
+.nl-vs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nl-dots{display:inline-flex;align-items:center;gap:3px}
+.nl-dots i{width:8px;height:8px;border-radius:50%;background:var(--p0)}
+.nl-dots.theirs i{background:var(--p1)}
+.nl-dots em{font:12px var(--mono);font-style:normal;margin-left:3px}
+.nl-bars{display:grid;grid-template-columns:auto 1fr 1.6em;gap:3px 6px;align-items:center;font-size:11px}
+.nl-bl{color:var(--muted)}
+.nl-bar{position:relative;height:9px;border-radius:5px;background:var(--panel2);overflow:hidden;min-width:60px}
+.nl-bar i{display:block;height:100%}
+.nl-bar.good i{background:var(--good)}.nl-bar.bad i{background:var(--bad)}
+.nl-n{font:11px var(--mono);font-style:normal;text-align:right}
+.nl-rows{list-style:none;margin:0;padding:0}
+.nl-row{display:grid;grid-template-columns:1.2em minmax(4em,auto) 70px 1fr;gap:8px;align-items:center;width:100%;text-align:left;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--line);padding:7px 2px;font:inherit;font-size:13.5px;cursor:pointer}
+.nl-row.on{background:rgba(127,216,240,.08)}
+.nl-row .hullbar{height:9px;margin:0}
+.nl-row .hullbar em{display:none}
+.nl-nm{font-weight:600}
+.nl-rest{color:var(--muted);font-size:12.5px}
+.nl-fleet{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.nl-fl{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center;font-size:13px}
+.nl-fl .hullbar{height:9px;margin:0}
+.nl-fl .hullbar em{display:none}
+.nl-fl.dead{color:var(--muted)}
+.nl-fl.dead em{font-size:11px;font-style:normal}
+.nl-pips{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px;margin:4px 0 6px}
+.nl-pipset{display:inline-flex;gap:3px;align-items:center}
+.nl-pipset i{width:9px;height:9px;border-radius:2px;border:1px solid var(--line);background:transparent}
+.nl-pipset i.on{background:var(--accent);border-color:var(--accent)}
+.nl-card .btn{margin-top:6px}
+details.nl-more>summary{cursor:pointer;color:var(--muted);font-size:13px}
+details.nl-more>.card{margin:8px 0 0;border:0;padding:0;background:transparent}
+#nlhist{position:fixed;inset:0;z-index:60;background:rgba(2,5,12,.72);display:flex;justify-content:center;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) 10px 14px;overflow:auto}
+.nl-hbox{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.nl-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.nl-chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.nl-chip[aria-pressed="true"]{background:var(--accent);color:#04121a;border-color:var(--accent)}
+.nl-rounds{list-style:none;margin:0;padding:0}
+.nl-round{display:grid;grid-template-columns:5.2em 110px 1fr;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--line);padding:9px 2px;font:inherit;font-size:13px;cursor:pointer}
+.nl-round.on{background:rgba(127,216,240,.08)}
+.nl-rn{font-weight:600}
+.nl-key{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nl-hl{padding:5px 2px 5px 14px;font-size:13px;border-bottom:1px dashed var(--line)}
+.nl-foot{font-size:12px;margin-top:10px}
 </style>
 </head>
 <body>

@@ -12,6 +12,7 @@ import { pretty, at, nice, plural, whyText, describeEvent, shipNamer, tally, log
 import { retargetHeld } from './wreck-look.js';
 import { reportLines } from './report-lines.js';
 import { closePlayCards } from './overlays.js';
+import { newLogOn, digest as nlDigest, tally as nlTally, rounds as nlRounds, abilities as nlAbilities, cardSentence as nlSentence } from './newlog.js';
 export { plural };   // the Lab screen reads it from here
 import { initStory, openCampaign, openTest, resumeStory, storyEvents, storyBusy, storyObjective, storyOverText, retryChapter } from './campaign.js';
 const { hex } = E;
@@ -47,6 +48,8 @@ function fixHeldSeg(a) {
 }
 
 let hint = '', hintErr = false, code = '';
+// new battle log (preview, Settings > New battle log; ui/newlog.js): what the ticker shows, the History screen, the focused line
+let tickerEvents = null, historyOpen = false, historyRound = null, historyFilter = 'all', nlFocus = null, nlFull = false;
 const cam = { x: 0, y: 0, w: 0 }; // what part of the board is on screen
 // A phone held sideways gets the compact layout: the board fills the whole screen and the controls sit
 // in the empty corners beside it (status top left, ship card bottom left, orders and End turn bottom right).
@@ -160,7 +163,7 @@ function rememberLast() {
     localStorage.setItem('shatkon.last', JSON.stringify({ board: BOARD, seat, story: !!C, title: C ? C.title : null, round: Math.min(game.round, game.rules.turnLimit), over: game.phase === 'over', at: Date.now() }));
   } catch (e) {}
 }
-export function say(text, err) { hint = text; hintErr = !!err; }
+export function say(text, err) { hint = text; hintErr = !!err; tickerEvents = null; }
 // Whose eyes the screen shows: both, one seat, the player to move (pass and play), or you (vs computer).
 // Once a game is over everything is shown.
 const who = () => (isRapidGame() && seat === 'all' && game.phase === 'play' ? 0 : game && game.phase === 'over' && (seat === 'cpu' || seat === 'pass' || isRapidGame()) ? 'all' : seat === 'all' ? 'all' : seat === 'pass' ? turnOf() : seat === 'cpu' ? 0 : seat);
@@ -934,6 +937,8 @@ function act(action, quiet, byAI) {
       return render();
     }
   }
+  // new battle log: the ticker sums up this action's news, or the enemy's whole turn when it ends
+  if (newLogOn()) tickerEvents = byAI && action.type === 'end' ? 'news' : action.type === 'end' ? null : game.events.filter((e) => e.seenBy.includes(viewer));
   save(); render();
 }
 
@@ -1493,6 +1498,103 @@ function ledger(l) {
   det.addEventListener('toggle', () => (ledgerOpen = det.open));
   return det;
 }
+// ---------- the new battle log (preview: Settings > New battle log, ui/newlog.js) ----------
+// Off by default; when off none of this is drawn. Reuses hullBar and hullDiagram so it looks like the rest.
+const NL_ICON = { lost: '✕', kill: '✓', hurt: '▼', hit: '◎', seen: '◉' };
+function nlLine(it, own) {
+  const hull = it.hull != null && it.kind !== 'lost' && it.kind !== 'kill' ? ' ' + it.hull + '%' : '';
+  const lead = it.kind === 'hit' && own ? 'Your shot: ' : '';
+  return lead + it.name + hull + (it.rest ? ' · ' + it.rest : '');
+}
+// the ticker: at most three lines in the hint box, after your action or the enemy's turn
+function nlTicker(hintEl, v) {
+  if (hintErr) return;
+  const evs = tickerEvents === 'news' ? v.news : tickerEvents;
+  const items = nlDigest(game, who(), evs || []);
+  if (!items.length) return;
+  hintEl.textContent = '';
+  if (tickerEvents === 'news' && mineTurn()) hintEl.append(h('div', { class: 'nl-tk-lead' }, 'Your move.'));
+  for (const it of items.slice(0, 3)) hintEl.append(h('div', { class: 'nl-tk nl-' + it.kind }, h('b', null, NL_ICON[it.kind] || '·'), ' ', nlLine(it, tickerEvents !== 'news')));
+  if (items.length > 3) hintEl.append(h('div', { class: 'nl-tk-more' }, '+' + (items.length - 3) + ' more in ☰'));
+}
+function mineTurn() { return game.phase === 'play' && (seat === 'all' || seat === 'pass' || turnOf() === (seat === 'cpu' ? 0 : seat)); }
+function nlBars(dealt, taken) {
+  const top = Math.max(1, dealt, taken), bar = (n, cls) => [h('span', { class: 'nl-bar ' + cls }, h('i', { style: 'width:' + Math.round((100 * n) / top) + '%' })), h('em', { class: 'nl-n' }, String(n))];
+  return h('div', { class: 'nl-bars' }, h('span', { class: 'nl-bl' }, 'dealt'), ...bar(dealt, 'good'), h('span', { class: 'nl-bl' }, 'taken'), ...bar(taken, 'bad'));
+}
+// the slim panel in the drawer: tally, what changed, your fleet
+function nlPanel(v) {
+  const me = v.me === 'all' ? 0 : v.me, viewer = who();
+  const items = game.phase === 'play' ? nlDigest(game, viewer, v.news) : [];
+  const t = nlTally(v.news, viewer);
+  const alive = (o) => game.ships.filter((x) => x.owner === o && !x.dead).length;
+  const foes = game.players.map((_, i) => i).filter((i) => i !== me);
+  const head = h('div', { class: 'nl-head' },
+    h('div', null, h('h2', null, 'Since your last move'), h('div', { class: 'muted nl-sub' }, 'Round ' + v.round + (v.objective && v.scores ? ' · beacon ' + v.scores[me] + '–' + foes.map((i) => v.scores[i]).join('–') : ''))),
+    h('button', { type: 'button', class: 'btn nl-histbtn', onclick: () => { historyOpen = true; historyRound = null; render(); } }, 'History ›'));
+  const dots = (n, cls) => h('span', { class: 'nl-dots ' + cls, 'aria-label': n + ' ships' }, Array.from({ length: n }, () => h('i')), h('em', null, String(n)));
+  const tallyEl = h('div', { class: 'nl-tally' },
+    h('div', null, h('div', { class: 'nl-k' }, 'Ships left'), h('div', { class: 'nl-vs' }, dots(alive(me), 'mine'), h('span', { class: 'muted' }, 'v'), ...foes.map((i) => dots(alive(i), 'theirs')))),
+    h('div', null, h('div', { class: 'nl-k' }, 'Hits since your move'), nlBars(t.dealt, t.taken)));
+  const out = [head, tallyEl];
+  if (items.length) {
+    out.push(h('div', { class: 'nl-k' }, 'What changed'));
+    out.push(h('ul', { class: 'nl-rows' }, items.map((it) => h('li', null, h('button', {
+      type: 'button', class: 'nl-row nl-' + it.kind + (nlFocus === it.ship ? ' on' : ''), 'aria-pressed': String(nlFocus === it.ship),
+      onclick: () => { nlFocus = nlFocus === it.ship ? null : it.ship; nlFull = false; render(); }
+    }, h('b', { class: 'nl-ic' }, NL_ICON[it.kind] || '·'), h('span', { class: 'nl-nm' }, it.name), it.kind === 'lost' || it.kind === 'kill' ? h('span') : hullBar(it.hull), h('span', { class: 'nl-rest' }, it.rest))))));
+    const f = items.find((it) => it.ship === nlFocus);
+    if (f) out.push(nlCard(v, f, items.filter((it) => it.ship === f.ship)));
+  } else if (game.phase === 'play') out.push(h('p', { class: 'muted' }, 'Nothing that changes your options.'));
+  // your fleet: one bar each; lost ships struck through
+  const lostRound = (id) => { const e = v.feed.find((x) => x.t === 'destroyed' && x.ship === id); return e ? ', round ' + e.r : ''; };
+  const nm = shipNamer(game);
+  out.push(h('div', { class: 'nl-k' }, 'Your fleet'));
+  out.push(h('div', { class: 'nl-fleet' }, game.ships.filter((x) => x.owner === me).map((x) => {
+    const vx = v.ships.find((z) => z.id === x.id);
+    return x.dead ? h('div', { class: 'nl-fl dead' }, h('s', null, nm(x.id)), h('em', null, 'lost' + lostRound(x.id)))
+      : h('div', { class: 'nl-fl' }, h('span', null, nm(x.id) + (x.flagship ? ' ★' : '')), vx ? hullBar(vx.hull) : null);
+  })));
+  return h('div', { class: 'card nl-panel' }, ...out);
+}
+// the short card for one line: hull drawing, what it can still do, one sentence; + opens the full detail
+function nlCard(v, it, rows) {
+  const vx = v.ships.find((z) => z.id === it.ship), ab = nlAbilities(vx);
+  const plus = h('button', { type: 'button', class: 'chamfer', 'aria-label': nlFull ? 'Hide details' : 'Show all details', 'aria-expanded': String(nlFull),
+    onclick: () => { nlFull = !nlFull; render(); } }, ico(nlFull ? 'minus' : 'plus', 11));
+  if (nlFull) {
+    const evs = v.news.filter((e) => (e.t === 'damage' || e.t === 'hit') && e.ship === it.ship);
+    return h('div', { class: 'repdetail nl-card' }, plus, ...(evs.length ? reportEventsView(evs) : [h('p', { class: 'muted' }, 'No more detail for this line.')]));
+  }
+  const pips = ab ? h('div', { class: 'nl-pips' }, ab.map((a) => h('div', { class: 'nl-pip' }, h('span', null, a.label),
+    h('span', { class: 'nl-pipset', 'aria-label': a.have + ' of ' + a.all }, Array.from({ length: a.all }, (_, i) => h('i', { class: i < a.have ? 'on' : '' })))))) : null;
+  return h('div', { class: 'repshort nl-card' }, plus,
+    vx ? hullDiagram(vx) : null,
+    pips,
+    h('p', { class: 'repblurb' }, nlSentence(rows, ab) || nlLine(it, false)),
+    vx ? h('button', { type: 'button', class: 'btn', onclick: () => { drawerOpen = false; if (!vx.mine) look = vx.id; frame(vx.cells, 7); render(); } }, 'Show on board') : null);
+}
+// History: its own screen, a round at a time, newest first
+function nlHistory(v) {
+  let box = document.getElementById('nlhist');
+  if (!historyOpen || !newLogOn()) { if (box) box.remove(); return; }
+  if (!box) { box = h('div', { id: 'nlhist', role: 'dialog', 'aria-label': 'Battle history' }); document.body.appendChild(box); }
+  const keep = { all: () => true, losses: (it) => it.kind === 'lost' || it.kind === 'kill', hits: (it) => it.kind === 'hurt' || it.kind === 'hit', seen: (it) => it.kind === 'seen' };
+  const rs = nlRounds(game, who(), v.feed).map((r) => ({ ...r, items: r.items.filter(keep[historyFilter]) })).filter((r) => r.items.length || historyFilter === 'all');
+  const chip = (id, label) => h('button', { type: 'button', class: 'nl-chip', 'aria-pressed': String(historyFilter === id), onclick: () => { historyFilter = id; render(); } }, label);
+  box.textContent = '';
+  box.append(h('div', { class: 'nl-hbox' },
+    h('div', { class: 'nl-head' }, h('h2', null, 'History'), h('button', { type: 'button', class: 'btn', onclick: () => { historyOpen = false; render(); } }, 'Close')),
+    h('div', { class: 'nl-chips' }, chip('all', 'All'), chip('losses', 'Losses'), chip('hits', 'Hits'), chip('seen', 'Sightings')),
+    rs.length ? h('ul', { class: 'nl-rounds' }, rs.map((r) => h('li', null,
+      h('button', { type: 'button', class: 'nl-round' + (historyRound === r.r ? ' on' : ''), 'aria-expanded': String(historyRound === r.r), onclick: () => { historyRound = historyRound === r.r ? null : r.r; render(); } },
+        h('span', { class: 'nl-rn' }, 'Round ' + r.r), nlBars(r.dealt, r.taken), h('span', { class: 'nl-key' }, r.items[0] ? nlLine(r.items[0], false) : 'quiet')),
+      historyRound === r.r && r.items.length ? h('ul', { class: 'nl-rows' }, r.items.map((it) => h('li', { class: 'nl-hl nl-' + it.kind }, h('b', { class: 'nl-ic' }, NL_ICON[it.kind] || '·'), ' ', nlLine(it, false)))) : null)))
+      : h('p', { class: 'muted' }, 'Nothing yet.'),
+    h('p', { class: 'muted nl-foot' }, 'Your own moves are left out. The last few rounds are kept here; ☰ › Download battle log has the whole game.')));
+  box.onclick = (ev) => { if (ev.target === box) { historyOpen = false; render(); } };
+}
+
 // The parts key: parts that share a letter (core, steel core, carbon core all read C) share one entry.
 function partKey() {
   const by = new Map();
@@ -2077,15 +2179,20 @@ export function render() {
   hintEl.className = hintErr ? 'err' : '';
   hintEl.textContent = hint || (mine ? 'Tap one of your ships (white rim) to give it orders.' : aiTurn() ? 'The computer is taking its turn\u2026' : isCodes() && game.phase === 'play' ? 'Waiting for player ' + (turn + 1) + '. Open \u2630 to paste their turn code.' : '');
 
+  const NL = newLogOn();
+  if (NL && tickerEvents && game.phase === 'play') nlTicker(hintEl, v);
+  nlHistory(v);
+
   // the drawer (\u2630): impact report, what happened, display settings, the key, game codes
   report = makeReport(game.events, who());
-  const rc = reportCard();
+  const rc = NL ? null : reportCard();
   if (rc) panels.appendChild(rc);
+  if (NL) panels.appendChild(nlPanel(v));
   // "Since your last turn" and "Earlier" are two halves of one log: nothing is listed twice, both read oldest first,
   // and events with nothing to say (script beats, cutscenes) are left out.
   const newsLog = logLines(game, seat, v.news), inNews = new Set(v.news.map((e) => e.n));
   const earlierLog = logLines(game, seat, v.feed.filter((e) => !inNews.has(e.n)));
-  if (game.phase === 'play' && mine && newsLog.length)
+  if (!NL && game.phase === 'play' && mine && newsLog.length)
     panels.appendChild(h('div', { class: 'card news' }, h('h2', null, v.round === 1 ? 'What you know so far' : 'Since your last turn'), h('ul', { class: 'feed' }, newsLog.slice(-10).map((l) => h('li', null, l.text)))));
   if (game.phase === 'play' && isCodes() && !mine)
     panels.appendChild(pasteBox('Paste player ' + (turn + 1) + '\'s turn code:', 'Play their turn', (text) => {
@@ -2098,14 +2205,16 @@ export function render() {
   if (code && isCodes()) panels.appendChild(codeBox('Your turn code: send this to your opponent', code, 'Copy turn code'));
   const styleBtn = (val, label, on) => h('button', { 'aria-pressed': String(shipStyle === val), disabled: !on, onclick: () => { shipStyle = val; store.set('shatkon.ships', val); render(); } }, label);
   const artCount = v.ships.filter((x) => modelFor(x.name, x.segs.map((sg) => sg.off))).length;
-  panels.appendChild(h('div', { class: 'card' }, h('h2', null, 'Display'),
+  const moreBox = NL ? h('details', { class: 'card nl-more' }, h('summary', null, 'Display and parts key')) : panels;   // new log: these fold away
+  moreBox.appendChild(h('div', { class: 'card' }, h('h2', null, 'Display'),
     h('div', { class: 'row', style: 'align-items:center' }, h('span', null, 'Ships drawn as'), h('div', { class: 'seg', role: 'group', 'aria-label': 'How ships are drawn' }, styleBtn('hull', 'Ships', true), styleBtn('schematic', 'Schematic', true), styleBtn('model', 'Models', haveModels))),
     h('p', { class: 'muted' }, 'Schematic shows every part in its slot. Models draws a ship\u2019s art where it has some and the schematic where it does not'
       + (haveModels ? ' (' + artCount + ' of ' + plural(v.ships.length, 'ship') + ' on this board have art).' : ' (no art pack was found).') + ' A ship\u2019s parts are always listed in its panel.')));
-  panels.appendChild(h('div', { class: 'card' }, h('h2', null, 'Key'),
+  moreBox.appendChild(h('div', { class: 'card' }, h('h2', null, 'Key'),
     h('div', { class: 'parts' }, partKey().map(({ l, names }) => h('span', { class: 'chip' }, h('i', { style: 'background:' + l.color }), l.letter + ' ' + names.join(' / ')))),
     h('p', { class: 'muted' }, 'A white rim round a ship\u2019s hexes marks a ship you can give orders to; a ship with a grey dashed name tag is busy or flying itself. Detection tiers: a red fuzzy circle with "?" means something is roughly there (tier 1); \u25C6 after a ship\u2019s name means you know exactly where it is (tier 2); \u25A3 means a fresh scan shows every part (tier 3). Zoom in to see the parts inside each segment: three inner hexagons (bays) and three corner diamonds (mounts). Dark slots are destroyed. The darker area of the board is outside your sensor range.' + (game.rules.campaign ? '' : ' With "Both players" chosen, faded enemy pieces are ones the player to move cannot see.'))));
-  if (earlierLog.length) panels.appendChild(h('div', { class: 'card' }, h('h2', null, 'Earlier'), h('ul', { class: 'feed' }, earlierLog.slice(-12).map((l) => h('li', null, 'Round ' + l.e.r + ': ' + l.text)))));
+  if (NL) panels.appendChild(moreBox);
+  if (!NL && earlierLog.length) panels.appendChild(h('div', { class: 'card' }, h('h2', null, 'Earlier'), h('ul', { class: 'feed' }, earlierLog.slice(-12).map((l) => h('li', null, 'Round ' + l.e.r + ': ' + l.text)))));
   panels.appendChild(h('div', { class: 'card' }, h('h2', null, 'Game'), h('div', { class: 'row' },
     game.rules.campaign && guideNow() ? h('button', { class: 'btn', onclick: () => { drawerOpen = false; E.skipChapterGuides(game); say("I'll leave you to it. The pointing hand is off for the rest of this chapter."); save(); render(); maybeWinNow(); } }, 'Hide the pointing hand') : null,
     h('button', { class: 'btn', onclick: () => { if (!game || game.phase === 'over' || confirm('Start a new game? The current one will be replaced.')) { drawerOpen = false; askSetup(newGame); render(); } } }, 'New game'),
