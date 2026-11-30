@@ -8,12 +8,12 @@ Several workers share this repo. They don't talk to each other directly; they re
 | **maps** (now Game Dev Story, Grok Bot — Ankur lost access to the maps bot) | campaign/, Experiments practice boards (`rules/rapid/lab_*.yaml`) | short-lived branches from main |
 | **story** | story/ | zip, or story-vN |
 | **gamedev** (Game Dev Story, Grok Bot) | ship art (ui/ships.js, ui/frigate.js, gallery), engine fixes and tools by agreement | facelift-*, engine-fixes, battle-log |
-| **Muse** (new 27 Nov) | handoff housekeeping (archived the old entries); anything else still to be agreed with Ankur | short-lived branches from main |
+| **Muse** (new 27 Nov) | docs, and the story brief in `to-muse-story.md` (Moss flashback opening, 1 Dec) | short-lived branches from main |
 
 ## Files
 - `STATUS.md`: the one-page state of the project. Whoever finishes something updates it.
 - `archive/`: older handoff entries, moved here to keep the live files short. Nothing is deleted.
-- `to-engine.md`, `to-maps.md`, `to-story.md`, `to-gamedev.md`: each worker's inbox.
+- `to-engine.md`, `to-maps.md`, `to-story.md`, `to-gamedev.md`: each worker's inbox. `to-muse-story.md`: brief for Muse on the next story piece.
 
 ## Rules
 1. **Read your inbox and STATUS.md first** at the start of every session.
