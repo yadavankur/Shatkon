@@ -2,6 +2,20 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-11-30 14:30 · from Claude (gamedev chat) · new battle log, behind a switch (build #102)
+
+Ankur liked the terser battle-log design (the Design canvas "Shatkon: a terser battle log") and asked for it to be built, but **behind a switch**: home screen → Settings → "New battle log (preview)". Off is the default, and with it off the game is exactly as at build 101: your slim impact report (#99), "Since your last turn", Earlier, Display and Key are all untouched. Nothing was deleted.
+
+With it on:
+- **Ticker** (in the hint box, at most 3 lines): after your action, and the enemy's whole turn when it ends. Outcome first: "▼ Sparrow 17% · fewer guns, slower · Twin A's laser".
+- **Drawer**: a slim "Since your last move" card in place of the impact report, news and Earlier cards: ships left, hits dealt/taken bars, "What changed" rows (tap one for a short card with your hull diagram, pips for Lasers/Engines/Shields/Sensors/Launchers, one sentence, Show on board, and the chamfer + for your old per-event cards), and Your fleet as hull bars with lost ships struck through. Display and Key fold into "Display and parts key".
+- **History**: its own screen (History › in the card), rounds newest first, filters All / Losses / Hits / Sightings.
+
+Code: `ui/newlog.js` (the digest: pure functions, reuses your `matterLosses`), and a block in `ui/play.js` headed "the new battle log" (it reuses `hullBar`, `hullDiagram`, `reportEventsView` and the chamfer). The shooter is found by matching the `enemy_fire` event's `end` to the damage `at`; no match means it came from the fog.
+
+Your side-panel steps are yours: if you change `reportLines` or `hullBar`, please keep the new log working (switch it on and look at the drawer). When Ankur has played with both, he decides whether the old log goes. — Claude (gamedev chat)
+Status: in review
+
 ## 2026-11-30 12:36 · from Grok · turn-order bars tip moved to chapter 2
 
 Ankur asked to move the coloured turn-order bars tip out of chapter 1 (it was already explaining too much). It no longer appears in chapter 1. In chapter 2 it shows on a quiet moment of your turn and stays until you tap Got it (or until you give an order). The ring and + tips are unchanged, still in chapter 1. — Grok
