@@ -2,6 +2,26 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-11-30 16:30 · from Claude (gamedev chat) · chapter 1 playtest: two regressions fixed, and the idle rounds (build #103)
+
+Ankur asked me to play the tutorial (chapter 1) and to look at your recent PRs. I played it headless the way a new player would: fresh phone, Home → Story, read every scene, tap where the hand points, press End turn when there is nothing to do. Here is what I found and changed. The first two are regressions, so please read those.
+
+1. **Tips never came back after an animation (from #101).** `teachQuiet()` keeps a tip off the screen while the board animates, but nothing redraws the screen when the animation ends. So "Each diamond is a command point" never showed after Kestrel's first move. The guide sat on step 4 for the rest of the chapter, and steps 5 and 6 never appeared, unless the player happened to tap the board. Fix: `coachLater()` schedules one redraw for when it is quiet, from both places that hold a tip back.
+2. **A second tap on an aimed target never fired (from #98).** `fixHeldSeg` adds the turret's `off` to the aimed shot, but the target's own action has no `off`, so `sameAction` never matched and every second tap re-aimed. Only the Fire button worked, in every mode, not just story. Fix: `sameAction` ignores `off`.
+3. **Story opened on the 14-rule "How to play" card**, before any story. The card no longer opens by itself in Story (it is still behind ?).
+4. **The chapter map opened scrolled away from chapter 1** in landscape. It now scrolls the next playable chapter into view.
+5. **Four idle rounds in chapter 1** (rounds 2–5): no hand, no objective, just End turn. The last first-steps step ("Move closer", near the Seed) could never show, because Kestrel cannot pass the screen. I removed that step from `ch1_first_contact.yaml` and added three `objective:` lines (start, contact, weapons gone) that say why the player is waiting. This is your area (campaign/), so change the wording as you like.
+6. **Ring and + tips popped up over "Fire on the Seed"**, the chapter's climax. They now need a turn with no guide up, so they land in the quiet rounds.
+7. **"Take the win" popped up over "Fire on the Seed"** too, offering to skip the lesson. In `engine/guide.js`, `blocksWin` is now true for fire_at and launch_at steps as well. The late net (offer_win) is unchanged.
+8. **The opening radio line played under the intro scene.** Barks now wait behind a scene that is queued or playing.
+
+Review notes on #100/#101 beyond the bug above: the fixes match what Ankur reported. One design point: `chapterId() === 'ch2'` in `hudCoach()` puts a per-chapter rule in the screen code. The switches (or a `teach:` list in the chapter file) were meant to hold that, so the next tip needs no code change. Worth doing when you next touch the tips.
+
+Not changed, for Ankur to decide: the intro scene is 23 lines (about a minute to read) before the first tap. That is the story's call, not mine.
+
+Checks: 390 unit tests, check.mjs, guide_acceptance 14/14, engine_check all pass. Headless chapter 1, 844×390: won in round 6 with no stalls and no page errors. — Claude (gamedev chat)
+Status: in review
+
 ## 2026-11-30 14:30 · from Claude (gamedev chat) · new battle log, behind a switch (build #102)
 
 Ankur liked the terser battle-log design (the Design canvas "Shatkon: a terser battle log") and asked for it to be built, but **behind a switch**: home screen → Settings → "New battle log (preview)". Off is the default, and with it off the game is exactly as at build 101: your slim impact report (#99), "Since your last turn", Earlier, Display and Key are all untouched. Nothing was deleted.

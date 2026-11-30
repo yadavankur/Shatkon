@@ -124,7 +124,9 @@ export function guideView(state, player) {
   return {
     id: gd.id, ship: s.id, shipName: s.name, step: gd.i + 1, of: gd.steps.length, label: st.label || '', live: liveTurn,
     dest, best, blockedFrom, route, turnEnd, reticle, join, anchor: (turnEnd || best || (reticle && reticle.at) || s.pos.slice()),
-    ui: st.press || st.teach || null, aimShip: false, blocksWin: !!st.move_to, closer,
+    ui: st.press || st.teach || null, aimShip: false, closer,
+    // the first "Take the win" waits while the hand shows the finishing shot too: in chapter 1 that shot is the lesson
+    blocksWin: !!(st.move_to || st.fire_at || st.launch_at),
   };
 }
 
