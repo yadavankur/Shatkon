@@ -749,6 +749,7 @@ function playFx(evs, viewer, flight, roundEnded) {
 }
 // Cutscenes wait for the animation that caused them (the missile lands, then the scene plays).
 let storyAt = 0, storyWait = 0;
+let heldCoach = null;   // hud coach tip kept until Got it, or until the player acts
 function storyLater(g, dur) {
   // Board animations first (missile flight, the hit), then barks and cutscenes — in every chapter.
   // Barks used to skip the wait, so lines about a hit could play while the missile was still flying.
@@ -880,6 +881,7 @@ function act(action, quiet, byAI) {
   const r = E.attempt(game, action);
   if (!r.ok) { say('Not allowed: ' + r.why + '.', true); return render(); }
   game = r.state; pending = null;
+  if (!byAI && heldCoach) dismissCoach(true);
   if (action.type === 'castle') { mode = 'move'; sel = null; }
   const mine = logLines(game, seat, game.events.filter((e) => e.seenBy.includes(viewer) && e.t !== 'lost')).map((l) => l.text);
   // an action can be undone only if it told the player nothing new: no news for them and no change
@@ -1215,17 +1217,30 @@ function syncGuideUi() {
   else if (gv.ui === 'move' && mode === 'move' && ship) E.noteGuideUi(game, { press: 'move' });
   else if (gv.ui === 'fire' && mode === 'fire') E.noteGuideUi(game, { press: 'fire' });
 }
+// A new tip waits until cutscenes, queued story, and board animations have finished.
+// Once shown, heldCoach keeps it until Got it or the player acts — a later scene or the next tip must not swallow it.
+function teachQuiet() {
+  return !storyBusy() && storyWait <= 0 && !document.querySelector('.story-stage') && performance.now() >= fxBusyUntil;
+}
+function dismissCoach(mark) {
+  if (mark && heldCoach && heldCoach.flag && game && game.script) game.script.flags[heldCoach.flag] = true;
+  heldCoach = null;
+  const p = document.getElementById('teachpop'); if (p) p.remove();
+  document.querySelectorAll('.teach-aim').forEach((n) => n.classList.remove('teach-aim'));
+}
 function hudCoach() {
   if (!E.sw(game, 'hud_coach') || !game.script || game.script.flags.guides_skipped || game.phase !== 'play') return null;
+  const f = game.script.flags || {};
+  if (heldCoach && heldCoach.flag && !f[heldCoach.flag]) return heldCoach;
+  if (!teachQuiet()) return null;
   const gv = guideNow();
   if (gv && (gv.aimShip || (gv.ui && gv.ui !== 'fire'))) return null;
-  const f = game.script.flags || {};
-  // After the first enemy turn (and any missile cutscene), still in this chapter: the bars first appear in ch1.
-  if (myTurn() && game.round >= 2 && !f['taught:order'] && !storyBusy()) return { ui: 'order', flag: 'taught:order', text: 'These coloured bars are the order of this round \u2014 you, the enemy, then missiles fly. They are not your ships.' };
+  // After the first enemy turn, once missiles and any cutscene have finished: the bars first appear in ch1.
+  if (myTurn() && game.round >= 2 && !f['taught:order']) return { ui: 'order', flag: 'taught:order', text: 'These coloured bars are the order of this round \u2014 you, the enemy, then missiles fly. They are not your ships.' };
   if (myTurn() && game.round >= 2 && f['taught:order'] && !f['taught:ring']) return { ui: 'ring', flag: 'taught:ring', text: 'The number is the round. The ring fills as the chapter\u2019s rounds go by (this chapter has ' + game.rules.turnLimit + ').' };
   if (myTurn() && game.round >= 2 && f['taught:ring'] && !f['taught:plus']) return { ui: 'plus', flag: 'taught:plus', text: 'The + opens more detail about the turn, your ship, and the rules.' };
   if (gv && /fire|finish/i.test(gv.label || '') && !f['taught:laser']) return { ui: 'fire', flag: 'taught:laser', text: 'The lightning button is your laser. The number is how many targets you can shoot; the little bars are how many shots it still has this turn.' };
-  // Round 3 (and any later fire): the red overlay is a good moment to explain reach, blocking, and the hit numbers.
+  // A later fire: the red overlay is a good moment to explain reach, blocking, and the hit numbers.
   if (myTurn() && mode === 'fire' && !f['taught:reach']) return { ui: 'fire', flag: 'taught:reach', text: 'The numbers on the hexes are hits by distance: 3 close in, 2 farther out (one more if you already moved). A ship in the beam\u2019s path blocks it \u2014 those hexes stay dark.' };
   return null;
 }
@@ -1247,7 +1262,7 @@ function placeCoach(attr, text, flag) {
   const r = el.getBoundingClientRect();
   const pop = h('div', { id: 'teachpop', class: 'teach-pop', role: 'status' }, text,
     h('button', { type: 'button', onclick: () => {
-      if (flag) { game.script.flags[flag] = true; save(); }
+      if (flag) { heldCoach = { ui: attr, text, flag }; dismissCoach(true); save(); }
       else E.noteGuideUi(game, { teach: attr });
       const p = document.getElementById('teachpop'); if (p) p.remove();
       el.classList.remove('teach-aim');
@@ -1867,14 +1882,34 @@ export function render() {
   if (game.phase === 'over') closePlayCards();
   else maybeWinNow();
   const yamlTeach = guide && (guide.ui === 'cp' || guide.ui === 'end' || guide.ui === 'move' || guide.ui === 'fire' || guide.ui === 'ring' || guide.ui === 'order' || guide.ui === 'plus') ? { ui: guide.ui, text: guide.label, flag: null } : null;
-  const coach = yamlTeach || hudCoach();
+  const coach = (heldCoach && game.script && !game.script.flags[heldCoach.flag] ? heldCoach : null) || yamlTeach || hudCoach();
   const plusEl = coach && coach.ui === 'plus' ? visibleTeach('plus') : null;
-  const plusGone = coach && coach.ui === 'plus' && (!plusEl || plusEl.getAttribute('aria-expanded') === 'true' || plusEl.classList.contains('open'));
+  const plusGone = coach && coach.ui === 'plus' && !heldCoach && (!plusEl || plusEl.getAttribute('aria-expanded') === 'true' || plusEl.classList.contains('open'));
   if (plusGone) {
     // No visible + (or the panel is already open, so the button is an X). Don't show the tip; only mark it taught if this layout has no + at all.
     if (!document.querySelector('[data-teach="plus"]') && coach.flag) game.script.flags[coach.flag] = true;
-  } else if (coach && game.phase === 'play') setTimeout(() => { if (game && game.phase === 'play') placeCoach(coach.ui, coach.text, coach.flag); }, 0);
-  else { const p = document.getElementById('teachpop'); if (p) p.remove(); document.querySelectorAll('.teach-aim').forEach((n) => n.classList.remove('teach-aim')); }
+  } else if (coach && game.phase === 'play') {
+    const hold = !!coach.flag;
+    const quiet = teachQuiet();
+    const pop = document.getElementById('teachpop');
+    if (!quiet) {
+      // A cutscene or flight banner: hide a held tip but do not dismiss it, and do not start a new one.
+      if (pop) pop.style.visibility = 'hidden';
+    } else {
+      setTimeout(() => {
+        if (!game || game.phase !== 'play' || !teachQuiet()) return;
+        const cur = document.getElementById('teachpop');
+        if (cur && heldCoach && heldCoach.ui === coach.ui && heldCoach.flag === coach.flag) {
+          cur.style.visibility = '';
+          return;
+        }
+        placeCoach(coach.ui, coach.text, coach.flag);
+        if (hold) heldCoach = coach;
+      }, 0);
+    }
+  } else if (!heldCoach) {
+    const p = document.getElementById('teachpop'); if (p) p.remove(); document.querySelectorAll('.teach-aim').forEach((n) => n.classList.remove('teach-aim'));
+  }
   if (moveAnims.length && !animRaf) animRaf = requestAnimationFrame(animTick);
   fill(camEl, [h('button', { class: 'zoom', 'aria-label': 'Zoom in', title: 'Zoom in', onclick: () => { zoomBy(0.7); render(); } }, '+'), h('button', { class: 'zoom', 'aria-label': 'Zoom out', title: 'Zoom out', onclick: () => { zoomBy(1.4); render(); } }, '\u2212'),
     compact && !(cam.max && cam.w < cam.max * 0.98) ? null : h('button', { 'aria-label': 'Whole map', title: 'Whole map', onclick: () => { const from = cam.w > 0 ? { x: cam.x, y: cam.y, w: cam.w } : null; wholeMap(); render(); camTween(from); } }, '\u26F6'),

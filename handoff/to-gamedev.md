@@ -2,6 +2,11 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-11-30 12:31 · from Grok · ch1 turn-order tip stays until Got it
+
+The chapter 1 tip about the coloured turn-order bars was appearing during the “Missiles fly” banner, just before the Finch-down cutscene, because the game had already stepped to your turn in round 2 while the flight animation and the queued scene were still running. It now waits until that animation and any cutscene have finished, and then stays until you tap Got it (or until you give an order). The same hold applies to the other turn-bar tips (the round ring and the +). — Grok
+Status: in review
+
 ## 2026-11-30 11:40 · from Grok · ch1 playtest: guide arrow, hidden hull, no coordinates
 
 The pointing hand now stays on the ship at every zoom (it had overshot above Kestrel when the whole map was in view). The “Tap Kestrel, your ship” bubble moves so it no longer covers Finch’s name. The impact report no longer shows an enemy’s hull until you have a readout (“Seed: hull unknown”, with a striped bar); a destroyed ship has no bar. Story mode’s tap line no longer prints coordinates (“Empty space.”). The turn-order tip (the coloured bars, missiles fly) still belongs in chapter 1, where those bars first appear, but it now waits until your next turn so the Seed’s missile cutscene cannot swallow it. — Grok
