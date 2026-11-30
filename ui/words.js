@@ -4,6 +4,17 @@ import * as E from '../engine/index.js';
 
 export const pretty = (n) => String(n || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 export const at = (c) => '[' + c[0] + ', ' + c[1] + ']';
+// Story mode never prints coordinates. rest is a leading ": …" clause.
+export function hexTapLine(game, c, rest) {
+  if (game && game.rules && game.rules.campaign) {
+    const t = String(rest || '').replace(/^:\s*/, '');
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Empty space.';
+  }
+  return at(c) + (rest || '');
+}
+export function aimedLine(game, c) {
+  return game && game.rules && game.rules.campaign ? 'Aimed.' : 'Aimed straight at ' + at(c) + '.';
+}
 export const nice = (k) => String(k).replace(/_/g, ' ');
 export const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : /x$/.test(w) ? 'es' : 's');
 // How a ship is named: its character name when the ship_codes switch is off (story), else its code (1a, 2b).

@@ -8,7 +8,7 @@ import * as E from '../engine/index.js';
 import { computerMove } from '../engine/ai.js';
 import { loadBoard } from '../tools/boards.mjs';
 import { camp, readYaml } from '../campaign/tools/lib.mjs';
-import { describeEvent, logLines, tally, shipNamer } from '../ui/words.js';
+import { describeEvent, logLines, tally, shipNamer, hexTapLine, aimedLine } from '../ui/words.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -100,4 +100,12 @@ test('a vanished segment in story is named, with no coordinates', () => {
   const text = describeEvent(g, 0, { t: 'vanish', ship: finch.id, at: [2, -3], left: 2, seenBy: [0] });
   assert.equal(text, 'Finch\u2019s wrecked segment broke away; the space is clear again.');
   assert.ok(!/\[/.test(text), 'no raw coordinates');
+});
+
+test('story mode hex lines have no coordinates; skirmish lines still do', () => {
+  const story = { rules: { campaign: true } }, skirmish = { rules: {} };
+  assert.equal(hexTapLine(story, [-1, 5], ': empty space.'), 'Empty space.');
+  assert.equal(hexTapLine(skirmish, [-1, 5], ': empty space.'), '[-1, 5]: empty space.');
+  assert.equal(aimedLine(story, [0, 0]), 'Aimed.');
+  assert.equal(aimedLine(skirmish, [0, 0]), 'Aimed straight at [0, 0].');
 });

@@ -21,15 +21,24 @@ export function matterLosses(lost) {
   return out;
 }
 
-export function summarizeShip(game, rows, shipId) {
+// Whether the viewer has a real hull readout for this ship (own ships, or an enemy scanned to tier 3).
+function hullKnown(viewShip, mine) {
+  if (mine) return true;
+  if (!viewShip) return false;
+  if (viewShip.mine || viewShip.hull != null || viewShip.tier >= 3) return true;
+  return !!(viewShip.segs && viewShip.segs.some((sg) => sg.parts));
+}
+
+export function summarizeShip(game, rows, shipId, viewShip) {
   const nm = shipNamer(game)(shipId);
   const sh = game && game.ships ? game.ships.find((z) => z.id === shipId) : null;
   const mine = rows.some((r) => r.t === 'damage');
   const last = rows[rows.length - 1] || {};
-  const hull = last.hull != null ? last.hull : sh && sh.hull != null ? sh.hull : null;
+  const known = hullKnown(viewShip, mine);
+  const hull = known ? (last.hull != null ? last.hull : viewShip && viewShip.hull != null ? viewShip.hull : sh && sh.hull != null ? sh.hull : null) : null;
   const wreckedSegs = [...new Set(rows.filter((r) => r.wrecked || (r.lost || []).some((s) => /segment wrecked/.test(s))).map((r) => r.seg))];
-  const dead = !!(sh && sh.dead) || hull === 0;
-  if (dead) return { ship: shipId, name: nm, mine, dead: true, hull: hull == null ? 0 : hull, losses: [], wreckedSegs, line: nm + ' was destroyed', blurb: nm + ' was destroyed.' };
+  const dead = !!(sh && sh.dead) || (known && hull === 0);
+  if (dead) return { ship: shipId, name: nm, mine, dead: true, hull: null, hullUnknown: false, losses: [], wreckedSegs, line: nm + ' was destroyed', blurb: nm + ' was destroyed.' };
   const losses = [];
   for (const r of rows) {
     if (r.wrecked || (r.lost || []).some((s) => /segment wrecked/.test(s))) {
@@ -40,15 +49,14 @@ export function summarizeShip(game, rows, shipId) {
     for (const m of matterLosses(r.lost)) if (!losses.includes(m)) losses.push(m);
   }
   const bits = losses.length ? losses.join(', ') : null;
-  const hullBit = hull != null ? 'hull ' + hull + '%' : null;
+  const hullBit = !known ? 'hull unknown' : hull != null ? 'hull ' + hull + '%' : null;
   const line = bits && hullBit ? nm + ': ' + bits + ', ' + hullBit : bits ? nm + ': ' + bits : hullBit ? nm + ': ' + hullBit : nm + ': hit';
   const blurb = rows.map((r) => (r.hits ? r.hits + ' hit' + (r.hits === 1 ? '' : 's') : 'a hit') + (r.cause ? ' from a ' + String(r.cause).replace(/_/g, ' ') : '') + ' on section ' + (r.seg + 1)).join('; ');
-  return { ship: shipId, name: nm, mine, dead: false, hull, losses, wreckedSegs, line, blurb };
-
+  return { ship: shipId, name: nm, mine, dead: false, hull, hullUnknown: !known, losses, wreckedSegs, line, blurb };
 }
 
-export function reportLines(game, report) {
+export function reportLines(game, report, view) {
   const order = [], by = new Map();
   for (const r of report || []) { if (!by.has(r.ship)) { order.push(r.ship); by.set(r.ship, []); } by.get(r.ship).push(r); }
-  return order.map((id) => summarizeShip(game, by.get(id), id));
+  return order.map((id) => summarizeShip(game, by.get(id), id, view && view.ships && view.ships.find((s) => s.id === id)));
 }

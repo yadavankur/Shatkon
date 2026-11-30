@@ -8,7 +8,7 @@ import { setLabDocs, labApplyPlayRules, labRoute, labAPI } from './lab.js';
 import { battleSettings, settingsForm, injectSettingsCss, rapidOptions, econOptions, threeOptions, expOptions, labWho, labLine, seedExpFromBoard } from './settings.js';
 import { BUILD, buildLabel } from './version.js';
 import { postGameCards } from './postgame.js';
-import { pretty, at, nice, plural, whyText, describeEvent, shipNamer, tally, logLines } from './words.js';
+import { pretty, at, nice, plural, whyText, describeEvent, shipNamer, tally, logLines, hexTapLine, aimedLine } from './words.js';
 import { retargetHeld } from './wreck-look.js';
 import { reportLines } from './report-lines.js';
 import { closePlayCards } from './overlays.js';
@@ -1140,7 +1140,7 @@ function tap(c, v, opts, viaChip, t) {
     const aimed = E.aimLaunch(game, sel, mode, c);
     if (aimed) {
       pending = aimed; launchAim = c;
-      say('Aimed straight at ' + at(c) + '. ' + forecastText(E.forecast(game, pending), pending.kind) + ' Tap it again or press Launch to send it.');
+      say(aimedLine(game, c) + ' ' + forecastText(E.forecast(game, pending), pending.kind) + ' Tap it again or press Launch to send it.');
       return render();
     }
   }
@@ -1158,7 +1158,7 @@ function tap(c, v, opts, viaChip, t) {
   else if (ship) { look = ship.id; say('Enemy ship ' + shipName(ship) + '. ' + (ship.seen ? whyOf(ship.why) : 'The player to move cannot see it.')); }
   else {
     const obj = v.objs.find((x) => hex.same(x.pos, c)), gh = v.ghosts.find((x) => x.cells.some((y) => hex.same(y, c)));
-    say(at(c) + (obj ? ': ' + (obj.mine ? 'your ' : 'enemy ') + nice(obj.kind) + (obj.fuel != null ? ', ' + plural(obj.fuel, 'round') + ' of fuel left' : '') + '.'
+    say(hexTapLine(game, c, obj ? ': ' + (obj.mine ? 'your ' : 'enemy ') + nice(obj.kind) + (obj.fuel != null ? ', ' + plural(obj.fuel, 'round') + ' of fuel left' : '') + '.'
       : gh ? ': ' + (gh.kind === 'ship' ? 'an enemy ship' : 'a ' + nice(gh.kind)) + ' was last seen here in round ' + gh.round + '.' : ': empty space.'));
     if (!obj && !gh) { sel = null; look = null; mode = 'move'; }
   }
@@ -1220,8 +1220,9 @@ function hudCoach() {
   const gv = guideNow();
   if (gv && (gv.aimShip || (gv.ui && gv.ui !== 'fire'))) return null;
   const f = game.script.flags || {};
-  if (turnOf() === 1 && !f['taught:order']) return { ui: 'order', flag: 'taught:order', text: 'These coloured bars are the order of this round \u2014 you, the enemy, then missiles fly. They are not your ships.' };
-  if (myTurn() && game.round >= 2 && !f['taught:ring']) return { ui: 'ring', flag: 'taught:ring', text: 'The number is the round. The ring fills as the chapter\u2019s rounds go by (this chapter has ' + game.rules.turnLimit + ').' };
+  // After the first enemy turn (and any missile cutscene), still in this chapter: the bars first appear in ch1.
+  if (myTurn() && game.round >= 2 && !f['taught:order'] && !storyBusy()) return { ui: 'order', flag: 'taught:order', text: 'These coloured bars are the order of this round \u2014 you, the enemy, then missiles fly. They are not your ships.' };
+  if (myTurn() && game.round >= 2 && f['taught:order'] && !f['taught:ring']) return { ui: 'ring', flag: 'taught:ring', text: 'The number is the round. The ring fills as the chapter\u2019s rounds go by (this chapter has ' + game.rules.turnLimit + ').' };
   if (myTurn() && game.round >= 2 && f['taught:ring'] && !f['taught:plus']) return { ui: 'plus', flag: 'taught:plus', text: 'The + opens more detail about the turn, your ship, and the rules.' };
   if (gv && /fire|finish/i.test(gv.label || '') && !f['taught:laser']) return { ui: 'fire', flag: 'taught:laser', text: 'The lightning button is your laser. The number is how many targets you can shoot; the little bars are how many shots it still has this turn.' };
   // Round 3 (and any later fire): the red overlay is a good moment to explain reach, blocking, and the hit numbers.
@@ -1480,7 +1481,8 @@ function partKey() {
   for (const [name, l] of Object.entries(looks)) { const e = by.get(l.letter) || { l, names: [] }; e.names.push(nice(name)); by.set(l.letter, e); }
   return [...by.values()];
 }
-function hullBar(hull) {
+function hullBar(hull, unknown) {
+  if (unknown) return h('div', { class: 'hullbar unk', title: 'Hull unknown' }, h('span'), h('em', null, 'hull unknown'));
   if (hull == null) return null;
   return h('div', { class: 'hullbar', title: 'Hull integrity ' + hull + '%' },
     h('span', { style: 'width:' + hull + '%;background:' + (hull > 60 ? 'var(--good)' : hull > 30 ? 'var(--accent)' : 'var(--bad)') }),
@@ -1502,14 +1504,14 @@ function reportEventsView(rows) {
             return h('span', { class: 'chip ' + (/destroyed|wrecked/.test(s) ? 'dead' : 'hurt') }, lk ? h('i', { style: 'background:' + lk.color }) : null, n > 1 ? s + ' \u00d7' + n : s);
           })
         : h('span', { class: 'muted' }, r.wrecked ? 'section wrecked' : 'the hits did not get through')),
-      hullBar(r.hull),
+      hullBar(r.hull, !!(focus && focus.hullUnknown)),
       sh && sh.dead ? h('div', { class: 'destroyed' }, 'DESTROYED') : null
     );
   });
 }
 function reportCard() {
   if (!report || !report.length) return null;
-  const lines = reportLines(game, report);
+  const lines = reportLines(game, report, E.view(game, who()));
   const focus = lines.find((l) => l.ship === reportFocus) || null;
   if (reportFocus && !focus) { reportFocus = null; reportFull = false; }
   const list = h('ul', { class: 'replist' }, lines.map((l) => h('li', null, h('button', {
@@ -1518,7 +1520,7 @@ function reportCard() {
     'aria-pressed': String(!!(focus && l.ship === focus.ship)),
     'aria-label': l.line,
     onclick: () => { reportFocus = l.ship; reportFull = false; render(); }
-  }, h('span', { class: 'repline-txt' }, l.line), hullBar(l.dead ? 0 : l.hull)))));
+  }, h('span', { class: 'repline-txt' }, l.line), l.dead ? null : hullBar(l.hull, l.hullUnknown)))));
   let detail = null;
   if (focus) {
     const rows = report.filter((r) => r.ship === focus.ship);
@@ -1531,7 +1533,7 @@ function reportCard() {
       detail = h('div', { class: 'repshort' }, plus,
         vx ? hullDiagram(vx) : null,
         h('p', { class: 'repblurb' }, focus.blurb || focus.line),
-        hullBar(focus.hull));
+        focus.dead ? null : hullBar(focus.hull, focus.hullUnknown));
     }
   }
   return h('div', { class: 'card report' }, h('h2', null, 'Impact report'), list, detail);
@@ -2038,6 +2040,7 @@ export function render() {
   hintEl.textContent = hint || (mine ? 'Tap one of your ships (white rim) to give it orders.' : aiTurn() ? 'The computer is taking its turn\u2026' : isCodes() && game.phase === 'play' ? 'Waiting for player ' + (turn + 1) + '. Open \u2630 to paste their turn code.' : '');
 
   // the drawer (\u2630): impact report, what happened, display settings, the key, game codes
+  report = makeReport(game.events, who());
   const rc = reportCard();
   if (rc) panels.appendChild(rc);
   // "Since your last turn" and "Earlier" are two halves of one log: nothing is listed twice, both read oldest first,

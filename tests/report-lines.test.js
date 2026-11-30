@@ -41,6 +41,8 @@ test('one line per ship in story uses names, and a destroyed ship does not list 
   assert.equal(lines[0].line, 'Kite: sensor lost, hull 73%');
   assert.equal(lines[1].line, 'Finch was destroyed');
   assert.equal(lines[1].dead, true);
+  assert.equal(lines[1].hull, null);
+  assert.equal(lines[1].hullUnknown, false);
   assert.deepEqual(lines[1].losses, []);
   assert.ok(!/sensor|engine|core|1b|1c/.test(lines[1].line));
 });
@@ -61,4 +63,24 @@ test('a 1v1 (skirmish) line keeps ship codes, and is the same slim shape', () =>
   assert.equal(lines.length, 1);
   assert.match(lines[0].line, /^[12][a-z]: turret lost, hull 80%$/);
   assert.ok(!/laser destroyed|armour/.test(lines[0].line));
+});
+
+test('an enemy you have only located does not reveal its hull on the report line', () => {
+  const g = E.start(chapterRules('ch1'), 1);
+  const seed = g.ships.find((s) => s.name === 'seed');
+  const located = { mine: false, tier: 2, hull: null, segs: [{ parts: null }, { parts: null }] };
+  const s = summarizeShip(g, [{ t: 'hit', ship: seed.id, seg: 0, hits: 1, lost: [], hull: 100, cause: 'laser', seenBy: [0] }], seed.id, located);
+  assert.equal(s.line, 'Seed: hull unknown');
+  assert.equal(s.hull, null);
+  assert.equal(s.hullUnknown, true);
+  assert.ok(!/100/.test(s.line));
+});
+
+test('a scanned enemy may show the hull you actually know', () => {
+  const g = E.start(chapterRules('ch1'), 1);
+  const seed = g.ships.find((s) => s.name === 'seed');
+  const scanned = { mine: false, tier: 3, hull: 80, segs: [{ parts: [{ t: 'core', hp: 1, max: 1 }] }] };
+  const s = summarizeShip(g, [{ t: 'hit', ship: seed.id, seg: 0, hits: 1, lost: [], hull: 80, cause: 'laser', seenBy: [0] }], seed.id, scanned);
+  assert.equal(s.line, 'Seed: hull 80%');
+  assert.equal(s.hullUnknown, false);
 });
