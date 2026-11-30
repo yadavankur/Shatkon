@@ -110,6 +110,8 @@ function drawMap() {
       h('span', { class: 'muted' }, player ? '' : 'Cutscenes show as text until the story files arrive.'),
       h('button', { class: 'btn', onclick: () => drawTest() }, 'Test a chapter'),
       h('button', { class: 'btn', onclick: () => { if (confirm('Start the campaign again from chapter 1? Progress is lost.')) { progress = E.newCampaign(data.campaign); saveProgress(); drawMap(); } } }, 'Restart campaign'))));
+  // the chapter to play next in view: on a phone held sideways chapter 1 sat below the fold (playtest 30 Nov 2026)
+  requestAnimationFrame(() => { const n = box.querySelector('.cm-node.open'); if (n) try { n.scrollIntoView({ block: 'center', inline: 'center' }); } catch (e) {} });
   const sc = box.querySelector('.cm-scroll');
   if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // the chapters sit in the middle
 }
@@ -175,7 +177,9 @@ export function storyEvents(game) {
   if (!game.rules.campaign) return;
   for (const e of game.events) {
     if (e.t === 'scene') queue.push(e.id);
-    else if (e.t === 'bark') bark(e.id);
+    // a radio line waits behind a scene that is queued or playing: under the scene nobody can read it
+    // (chapter 1's "running ahead" line used to show under the intro). Playtest 30 Nov 2026.
+    else if (e.t === 'bark') { if (busy || queue.length) queue.push({ bark: e.id }); else bark(e.id); }
     else if (e.t === 'objective') objective = e.text;
   }
   // Save the result the moment the chapter ends, not after the closing scenes: if a scene never
@@ -192,6 +196,7 @@ async function pump() {
   while (queue.length) {
     const item = queue.shift();
     if (item && item.end) await chapterOver(item.end);
+    else if (item && item.bark) bark(item.bark);
     else await playScenes([item]);
   }
   busy = false;

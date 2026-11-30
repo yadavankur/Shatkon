@@ -95,6 +95,8 @@ chapter:
         - orders: { ship: wren,  do: [ { hold: true }, { fire_at: seed } ] }
         - orders: { ship: kite,  do: [ { hold: true }, { fire_at: seed } ] }
         - bark: b1_scouts_ahead
+        # shown once the first-steps hand is done (the objective line hides while a guide is up)
+        - objective: "Hold behind Wren and Kite. When you have nothing to do, press End turn."
 
     # Teach one beat at a time, like Antiyoy: tap the ship, press Move, take a step, then the diamonds.
     # Kestrel cannot pass the escort screen yet; the hand points at this turn's reachable hex.
@@ -115,9 +117,9 @@ chapter:
             teach: cp
           - label: "When you are done, press End turn. There is no rush."
             teach: end
-          - label: "Move closer, this way"
-            move_to: { near: seed, within: 8 }
-            done: reached
+          # (A last "Move closer" step, near the Seed, never showed: Kestrel cannot pass the screen, so there was no
+          #  hex to point at, and the player had four rounds with no hand and no objective. The objective lines
+          #  below cover those rounds instead. Playtest, 30 Nov 2026.)
 
     - id: contact
       when: { any: [ { sees: { side: player, ship: seed } }, { round: 2 } ] }
@@ -125,6 +127,7 @@ chapter:
         - reveal: { ship: seed, to: player, rounds: 1 }   # no-op if already seen
         - scene: ch1_contact
         - bark: b1_contact_glyphs
+        - objective: "The Seed keeps out of Kestrel's reach. Hold behind the escorts and end your turn."
 
     # The Seed's missile goes for the scout in the middle: a straight-line launch (launch_at) once
     # Finch is inside 7 hexes, so the missile (6 hexes a round plus a 2-hex seeker) lands in the
@@ -189,6 +192,7 @@ chapter:
       do:
         - bark: b1_weapons_gone
         - ai: { ship: seed, profile: duel }
+        - objective: "Wren and Kite have no guns left. Keep Kestrel back."
 
     # Beat 5. "Its shield can't cover both ends at once." A round after the guns go, they hurl.
     # Each closes in and hurls itself once in reach (this turn's move + 2) at the end it is told

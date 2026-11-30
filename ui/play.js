@@ -952,7 +952,9 @@ function ffWarn(a) {
 // (strips the friendly-fire note even when it is null: a kept "warn: null" made a second tap on a target never match, so it never fired)
 let launchAim = null;   // the hex the pending launch was aimed at (a second tap there sends it)
 const bare = (a) => { if (!a || !('warn' in a)) return a; const { warn, ...rest } = a; return rest; };
-const sameAction = (a, b) => JSON.stringify(bare(a)) === JSON.stringify(bare(b));
+// (also ignores "off": fixHeldSeg adds the turret's offset to the aimed shot, and the target's own action
+// never has it, so a second tap re-aimed forever instead of firing: build 98 to 102)
+const sameAction = (a, b) => { const k = (x) => { const y = bare(x); if (!y || !('off' in y)) return y; const { off, ...rest } = y; return rest; }; return JSON.stringify(k(a)) === JSON.stringify(k(b)); };
 const warnText = (w) => 'Careful: your own ' + nice(w.kind) + ' at ' + at(w.at) + ' is in the line of fire. This shot would hit it, not the target. Press \u201cFire anyway\u201d to shoot, or Cancel.';
 
 // ---------- words ----------
@@ -1233,20 +1235,29 @@ function dismissCoach(mark) {
   const p = document.getElementById('teachpop'); if (p) p.remove();
   document.querySelectorAll('.teach-aim').forEach((n) => n.classList.remove('teach-aim'));
 }
+// One timer at a time: redraw when the board animations end (or every half second while a scene is up).
+let coachTimer = 0;
+function coachLater() {
+  if (coachTimer) return;
+  const wait = Math.max(250, Math.min(3000, fxBusyUntil - performance.now() + 60));
+  coachTimer = setTimeout(() => { coachTimer = 0; if (game && game.phase === 'play') render(); }, wait);
+}
 function chapterId() { return game && game.rules && game.rules.campaign && game.rules.campaign.id; }
 function hudCoach() {
   if (!game.script || game.script.flags.guides_skipped || game.phase !== 'play') return null;
   const f = game.script.flags || {};
   if (heldCoach && heldCoach.flag && !f[heldCoach.flag]) return heldCoach;
-  if (!teachQuiet()) return null;
+  if (!teachQuiet()) { coachLater(); return null; }   // a tip may be due once it is quiet
   const gv = guideNow();
   if (gv && (gv.aimShip || (gv.ui && gv.ui !== 'fire'))) return null;
   // Chapter 2, a quiet moment on your turn. Chapter 1 already explains enough, so this tip does not appear there.
   if (chapterId() === 'ch2' && myTurn() && !f['taught:order']) return { ui: 'order', flag: 'taught:order', text: 'These coloured bars are the order of this round \u2014 you, the enemy, then missiles fly. They are not your ships.' };
   if (!E.sw(game, 'hud_coach')) return null;
   // Ring and + stay as they were in chapter 1; they no longer wait for the order tip (that tip now lives in chapter 2).
-  if (myTurn() && game.round >= 2 && !f['taught:ring']) return { ui: 'ring', flag: 'taught:ring', text: 'The number is the round. The ring fills as the chapter\u2019s rounds go by (this chapter has ' + game.rules.turnLimit + ').' };
-  if (myTurn() && game.round >= 2 && f['taught:ring'] && !f['taught:plus']) return { ui: 'plus', flag: 'taught:plus', text: 'The + opens more detail about the turn, your ship, and the rules.' };
+  // Ring and +: only on a turn with no hand up, so they never stand between the player and a guided step
+  // (they used to pop up over "Fire on the Seed", the chapter's last and most important beat). Playtest 30 Nov 2026.
+  if (myTurn() && !gv && game.round >= 2 && !f['taught:ring']) return { ui: 'ring', flag: 'taught:ring', text: 'The number is the round. The ring fills as the chapter\u2019s rounds go by (this chapter has ' + game.rules.turnLimit + ').' };
+  if (myTurn() && !gv && game.round >= 2 && f['taught:ring'] && !f['taught:plus']) return { ui: 'plus', flag: 'taught:plus', text: 'The + opens more detail about the turn, your ship, and the rules.' };
   if (gv && /fire|finish/i.test(gv.label || '') && !f['taught:laser']) return { ui: 'fire', flag: 'taught:laser', text: 'The lightning button is your laser. The number is how many targets you can shoot; the little bars are how many shots it still has this turn.' };
   // A later fire: the red overlay is a good moment to explain reach, blocking, and the hit numbers.
   if (myTurn() && mode === 'fire' && !f['taught:reach']) return { ui: 'fire', flag: 'taught:reach', text: 'The numbers on the hexes are hits by distance: 3 close in, 2 farther out (one more if you already moved). A ship in the beam\u2019s path blocks it \u2014 those hexes stay dark.' };
@@ -2000,6 +2011,7 @@ export function render() {
     if (!quiet) {
       // A cutscene or flight banner: hide a held tip but do not dismiss it, and do not start a new one.
       if (pop) pop.style.visibility = 'hidden';
+      coachLater();   // and look again once it is quiet: nothing else redraws the screen then, so the tip never came
     } else {
       setTimeout(() => {
         if (!game || game.phase !== 'play' || !teachQuiet()) return;
@@ -2737,7 +2749,9 @@ function initExtras() {
       else store.set('shatkon.help', '1');
     };
   if (hp) {
-    showHelp(store.get('shatkon.help') !== '1');
+    // Not in Story: the chapters teach the game a step at a time, so a new player's first screen is not a list of
+    // fourteen rules (playtest 30 Nov 2026). The card is still behind the ? button.
+    showHelp(store.get('shatkon.help') !== '1' && !/[?&]mode=(story|test)\b/.test(location.search));
     $('#helpclose').addEventListener('click', () => showHelp(false));
     hp.addEventListener('click', (ev) => ev.target === hp && showHelp(false));
     document.addEventListener(
