@@ -182,9 +182,9 @@ const ring = (c, r) => H.disc(c, r).filter((x) => H.dist(x, c) === r);
   const nebula = where(R, (c) => c[1] >= -7 && c[1] <= -5 && Math.abs(xOf(c)) <= 7.5 && !(c[1] === -5 && Math.abs(xOf(c)) > 5));
   const scatter = [[-6, 0], [5, -1], [2, 2], [-2, -1], [-7, 4], [7, -3], [0, 3], [-3, 3], [8, -6], [-9, -1]];
   writeMap({
-    id: 'ch5_bloom', name: 'The Bloom', chapter: 'chapter 5', radius: R, homeSouth: 5, homeNorth: 4, mineRows: 0,
+    id: 'ch5_bloom', name: 'The Bloom', chapter: 'chapter 5', radius: R, homeSouth: 8, homeNorth: 4, mineRows: 0,
     notes: ['A nebula front across the north (rows -7 to -5). The Bloom spawns in zone bloom_entry inside it.',
-      'Humans start close together in the south (rows 6-10).'],
+      'Humans start close together just south of the mid-line (rows 3-5).'],
     asteroid: scatter, nebula,
     zones: { bloom_entry: H.disc([4, -8], 1).concat(ring([4, -8], 2).filter((c) => c[1] <= -7)) },
   });
