@@ -16,6 +16,8 @@ characters={
  'sparrow_pilot':{'name':'Teo Marsh','title':'Scout pilot, Sparrow (Kestrel\'s helm in ch1)','color':'#5cc8ff','portraits':P('sparrow_pilot')},
  'finch_pilot':{'name':'Priya "Nanda" Nandakumar','short':'Nanda','title':'Captain, escort Finch (newly appointed)','color':'#9fb4ff','portraits':P('finch_pilot'),
    'bio':'Youngest escort captain in the flotilla; Finch is the first command. Nervous, meticulous, logs everything. Killed in ch1_finch_down.'},
+ 'finch_student':{'name':'Priya "Nanda" Nandakumar','short':'Nanda','title':'Trainee, Kestrel engineering bay (memory)','color':'#9fb4ff','portraits':P('finch_student',['neutral','smile']),
+   'bio':'Moss\'s memory of Nanda as her student in the training bay, before Finch. Only neutral and smile portraits exist; ch4b_training uses smile.'},
  'wren_pilot':{'name':'Sefa Lowe','short':'Sefa','title':'Pilot, escort Wren','color':'#d4a373','portraits':P('wren_pilot'),
    'bio':'Late-forties Samoan veteran escort pilot; grey-streaked braid, laugh lines, small chin scar; tan shoulder stripe. Warm, teasing, mothers the young pilots. Rams the Seed\'s bow in ch1_hurl.'},
  'kite_pilot':{'name':'Dov Ancell','short':'Dov','title':'Pilot, escort Kite','color':'#c7a0f0','portraits':P('kite_pilot'),
@@ -29,6 +31,7 @@ characters={
 stages={
  'kestrel_bridge':{'img':'img/stages/kestrel_bridge.webp','focus':[0.45,0.45]},
  'kestrel_engine_bay':{'img':'img/stages/kestrel_engine_bay.webp','focus':[0.5,0.45]},
+ 'training_bay':{'img':'img/stages/training_bay.webp','focus':[0.5,0.5]},
  'halcyon_bridge':{'img':'img/stages/halcyon_bridge.webp','focus':[0.55,0.4]},
  'comms_screen':{'img':'img/stages/comms_screen.webp','focus':[0.5,0.5]},
  'salvage_wreck':{'img':'img/stages/salvage_wreck.webp','focus':[0.55,0.5]},
@@ -387,6 +390,37 @@ scene('ch4a_defeat','ashfall_outpost',cast((CAP,'left'),('engineer','right')),[
  L('engineer','hurt','For husks, they bite!'),
  C('li','determined','They\'re slow, Vey. Don\'t let them bunch up on us. One more pass.'),
 ], chapter=4, kind='defeat')
+
+# ================= CHAPTER 4B: THE LONG DARK (flashback opening) =================
+scene('ch4b_panic','kestrel_engine_bay',cast((CAP,'left'),('engineer','right')),[
+ N('The Long Dark. No beacons, no traffic. Only the running lamps, and the dark outside the hull.'),
+ L('engineer','worried','Captain, the dark out there... it\'s the quiet from the Throat. The quiet before Finch—'),
+ L(CAP,'neutral','Moss. Breathe. Talk to me.'),
+ L('engineer','shock','I keep seeing it. The flash. The empty space where Finch was.'),
+ L('engineer','worried','Permission to panic?'),
+ L(CAP,'determined','Denied. Hold on, Moss. I\'m here.'),
+], chapter=4, kind='flashback')
+
+scene('ch4b_whisper','kestrel_engine_bay',cast(('engineer','left'),),[
+ N('Alone in the engine bay, Moss talks to the dark.'),
+ L('engineer','worried','Right. Fine. Panic later. Teach first. That\'s the rule, Moss.'),
+ L('engineer','hurt','Nanda asked permission to panic. I never said I panicked too.'),
+], chapter=4, kind='flashback')
+
+scene('ch4b_training','kestrel_engine_bay',cast(('engineer','left'),('finch_student','right')),[
+ N('A line lights on the console, soft gold. Not an alarm. An invitation.'),
+ L('engineer','worried','A training world. Here? Now?'),
+], choice={
+ 'prompt':'Open the training world?',
+ 'options':[
+  {'id':'enter','label':'Enter the training world',
+   'then':[
+    ST('training_bay'),
+    N('The bay smells of oil and hot metal. A voice from the doorway, young and careful.'),
+    L('finch_student','smile','Engineer Okafor? My welds. Are my welds right?'),
+    L('engineer','smile','Your welds are perfect, Nanda. They were perfect the last four times you asked.'),
+    L('finch_student','smile','Right. Good. Great. ...Permission to panic?'),
+   ]}]}, chapter=4, kind='flashback')
 
 # ================= CHAPTER 5: THE BLOOM =================
 scene('ch5_intro','halcyon_bridge',cast((CAP,'left'),('li','right')),[

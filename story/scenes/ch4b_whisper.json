@@ -1,0 +1,29 @@
+{
+ "id": "ch4b_whisper",
+ "stage": "kestrel_engine_bay",
+ "cast": [
+  {
+   "id": "engineer",
+   "side": "left"
+  }
+ ],
+ "lines": [
+  {
+   "speaker": "narrator",
+   "text": "Alone in the engine bay, Moss talks to the dark."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "worried",
+   "text": "Right. Fine. Panic later. Teach first. That's the rule, Moss."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "hurt",
+   "text": "Nanda asked permission to panic. I never said I panicked too."
+  }
+ ],
+ "choice": null,
+ "chapter": 4,
+ "kind": "flashback"
+}

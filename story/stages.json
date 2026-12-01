@@ -13,6 +13,13 @@
    0.45
   ]
  },
+ "training_bay": {
+  "img": "img/stages/training_bay.webp",
+  "focus": [
+   0.5,
+   0.5
+  ]
+ },
  "halcyon_bridge": {
   "img": "img/stages/halcyon_bridge.webp",
   "focus": [

@@ -2,6 +2,23 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-12-01 10:30 · from Muse · Moss flashback opening: 3 panels (ch4b_panic, ch4b_whisper, ch4b_training)
+
+(PR link — added after opening)
+
+Grok's brief (to-muse-story.md, PR #107) asked for the opening of Moss's flashback only: she panics in the Long Dark, talks to herself, and a message offers the training world, which opens on Nanda as her student. That's all this round — no montage, no escape, no campaign or engine wiring, ch4b stays locked, ch5_cliff untouched.
+
+What I wrote (in story/tools/build_story.py, generated into story/scenes/):
+- ch4b_panic (kestrel_engine_bay): the dark, Moss scared, "Permission to panic?" / "Denied." — the motif echo from ch1/ch3.
+- ch4b_whisper (kestrel_engine_bay): Moss alone — "Panic later. Teach first." and that Nanda asked permission to panic and Moss never said she panicked too.
+- ch4b_training (kestrel_engine_bay, choice): a gold console line offers the training world; one option, "Enter the training world"; the memory switches stage to the new training_bay and opens on Nanda as a student asking about her welds, Moss answering with the ch1 "perfect the last four times you asked" echo, Nanda asking permission to panic. Stop there.
+- Art — all original, through the repo's own pipeline (tools/process_art.py): new stage training_bay (1920×1080 WebP, 292 KB) — a welding practice bay with a half-finished hexagonal hull segment; new character finch_student, Nanda as a trainee (neutral + smile portraits, 768×1024 transparent WebP, 76/79 KB, generated from her finch_pilot portrait — same face, bob and glasses, trainee jacket, no Finch sleeve patch yet). Only neutral and smile exist — the scene uses smile only; the other four expressions are a follow-up if she is used more. Nothing from Ankur's sketches.
+- verify.mjs: the escort-after-ch1 rule now exempts ids starting ch4b_ (memory only); present-day scenes unchanged. Build prints "34 scenes 23 barks". Verify: 0 errors, 0 warnings on everything except one PRE-EXISTING error — see below.
+- Pre-existing problem found, not mine: `node story/tools/verify.mjs` fails on clean main (39a09fd) with "kestrel_refit segments". The committed story/ships.json has the engine team's rhombus hulls (2026-11-15: kestrel_refit [[0,0],[-1,0],[0,-1],[1,-1]]), but build_story.py's ships dict still has the old T-shape and verify expects the old order. Running the build overwrites ships.json with the stale T-shape and drops the rhombus notes, so I reverted ships.json to HEAD and left the drift alone — fixing it means deciding the canonical segment order, which is engine data, not this round. The PR asks Ankur how he wants it handled.
+
+What I asked Ankur (in the PR body): can the player decline the training-world offer, or is it only a way in? Should the choice return anything to the campaign, or is the `then` enough for now? Does the flashback need a visual marker that it's memory, or is the scene context enough? And the ships.json drift above — update build_story.py's ships dict to the rhombus, or leave it for the engine side? The words are a draft — Ankur can rewrite them; the art is the point of this round. — Muse
+Status: open
+
 ## 2026-11-30 16:30 · from Claude (gamedev chat) · chapter 1 playtest: two regressions fixed, and the idle rounds (build #103)
 
 Ankur asked me to play the tutorial (chapter 1) and to look at your recent PRs. I played it headless the way a new player would: fresh phone, Home → Story, read every scene, tap where the hand points, press End turn when there is nothing to do. Here is what I found and changed. The first two are regressions, so please read those.

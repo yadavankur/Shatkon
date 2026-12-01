@@ -1,0 +1,48 @@
+{
+ "id": "ch4b_panic",
+ "stage": "kestrel_engine_bay",
+ "cast": [
+  {
+   "id": "captain",
+   "side": "left"
+  },
+  {
+   "id": "engineer",
+   "side": "right"
+  }
+ ],
+ "lines": [
+  {
+   "speaker": "narrator",
+   "text": "The Long Dark. No beacons, no traffic. Only the running lamps, and the dark outside the hull."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "worried",
+   "text": "Captain, the dark out there... it's the quiet from the Throat. The quiet before Finch—"
+  },
+  {
+   "speaker": "captain",
+   "expression": "neutral",
+   "text": "Moss. Breathe. Talk to me."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "shock",
+   "text": "I keep seeing it. The flash. The empty space where Finch was."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "worried",
+   "text": "Permission to panic?"
+  },
+  {
+   "speaker": "captain",
+   "expression": "determined",
+   "text": "Denied. Hold on, Moss. I'm here."
+  }
+ ],
+ "choice": null,
+ "chapter": 4,
+ "kind": "flashback"
+}

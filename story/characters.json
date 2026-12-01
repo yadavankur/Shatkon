@@ -79,6 +79,17 @@
   },
   "bio": "Youngest escort captain in the flotilla; Finch is the first command. Nervous, meticulous, logs everything. Killed in ch1_finch_down."
  },
+ "finch_student": {
+  "name": "Priya \"Nanda\" Nandakumar",
+  "short": "Nanda",
+  "title": "Trainee, Kestrel engineering bay (memory)",
+  "color": "#9fb4ff",
+  "portraits": {
+   "neutral": "img/portraits/finch_student_neutral.webp",
+   "smile": "img/portraits/finch_student_smile.webp"
+  },
+  "bio": "Moss's memory of Nanda as her student in the training bay, before Finch. Only neutral and smile portraits exist; ch4b_training uses smile."
+ },
  "wren_pilot": {
   "name": "Sefa Lowe",
   "short": "Sefa",

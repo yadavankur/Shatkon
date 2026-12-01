@@ -1,0 +1,60 @@
+{
+ "id": "ch4b_training",
+ "stage": "kestrel_engine_bay",
+ "cast": [
+  {
+   "id": "engineer",
+   "side": "left"
+  },
+  {
+   "id": "finch_student",
+   "side": "right"
+  }
+ ],
+ "lines": [
+  {
+   "speaker": "narrator",
+   "text": "A line lights on the console, soft gold. Not an alarm. An invitation."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "worried",
+   "text": "A training world. Here? Now?"
+  }
+ ],
+ "choice": {
+  "prompt": "Open the training world?",
+  "options": [
+   {
+    "id": "enter",
+    "label": "Enter the training world",
+    "then": [
+     {
+      "stage": "training_bay"
+     },
+     {
+      "speaker": "narrator",
+      "text": "The bay smells of oil and hot metal. A voice from the doorway, young and careful."
+     },
+     {
+      "speaker": "finch_student",
+      "expression": "smile",
+      "text": "Engineer Okafor? My welds. Are my welds right?"
+     },
+     {
+      "speaker": "engineer",
+      "expression": "smile",
+      "text": "Your welds are perfect, Nanda. They were perfect the last four times you asked."
+     },
+     {
+      "speaker": "finch_student",
+      "expression": "smile",
+      "text": "Right. Good. Great. ...Permission to panic?"
+     }
+    ]
+   }
+  ]
+ },
+ "chapter": 4,
+ "kind": "flashback"
+}
