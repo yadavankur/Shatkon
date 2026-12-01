@@ -1,0 +1,37 @@
+{
+ "id": "ch4b_ores",
+ "stage": "training_bay",
+ "cast": [
+  {
+   "id": "engineer",
+   "side": "left"
+  },
+  {
+   "id": "ores",
+   "side": "right"
+  }
+ ],
+ "lines": [
+  {
+   "speaker": "narrator",
+   "text": "Moss steps back from the console. The wall display hums, its hexes lit."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "smile",
+   "text": "Your turn, ORES. Nanda learns faster from you than from me."
+  },
+  {
+   "speaker": "ores",
+   "expression": "neutral",
+   "text": "Understood, Engineer Okafor. Nanda. The sim is ready. Watch the wall."
+  },
+  {
+   "speaker": "narrator",
+   "text": "Behind them, the sim lights up, hex by hex."
+  }
+ ],
+ "choice": null,
+ "chapter": 4,
+ "kind": "flashback"
+}

@@ -124,8 +124,8 @@ console.log('v2 chapter-1 rules');
   for (const id of idx) {
     const sc = J(`scenes/${id}.json`); const all = [...(sc.lines || [])]; for (const o of sc.choice?.options || []) all.push(...(o.then || []));
     if (/^ch1_/.test(id)) walk(all, (ln) => { if (ln.show_ship === 'sparrow') err(`${id} shows Sparrow (not in the ch1 battle)`); if (ln.speaker === 'sparrow_pilot' && ln.via === 'comms' && id !== 'ch1_salvage') err(`${id}: Teo is at Kestrel's helm in ch1, not on comms`); });
-    // Memory/flashback scenes (ch4b_*) may cast the ch1 escorts: they speak as memory, not as a return.
-    else if (!/^ch4b_/.test(id)) { walk(all, (ln) => { if (['finch_pilot', 'wren_pilot', 'kite_pilot'].includes(ln.speaker)) err(`${id}: ${ln.speaker} speaks after ch1 (killed in ch1)`); if (['finch', 'wren', 'kite'].includes(ln.show_ship)) err(`${id} shows ${ln.show_ship} after ch1`); }); for (const c of sc.cast || []) if (['finch_pilot', 'wren_pilot', 'kite_pilot'].includes(c.id)) err(`${id} casts ${c.id} after ch1`); }
+    // Memory/flashback scenes (kind 'flashback') may cast the ch1 escorts: they speak as memory, not as a return. Present-day scenes keep the rule.
+    else if (sc.kind !== 'flashback') { walk(all, (ln) => { if (['finch_pilot', 'wren_pilot', 'kite_pilot'].includes(ln.speaker)) err(`${id}: ${ln.speaker} speaks after ch1 (killed in ch1)`); if (['finch', 'wren', 'kite'].includes(ln.show_ship)) err(`${id} shows ${ln.show_ship} after ch1`); }); for (const c of sc.cast || []) if (['finch_pilot', 'wren_pilot', 'kite_pilot'].includes(c.id)) err(`${id} casts ${c.id} after ch1`); }
     walk(all, (ln) => { if (/med bay|punch out|pod's away|alive!/i.test(ln.text || '') && /nanda|finch/i.test(JSON.stringify(sc))) err(`${id}: leftover 'Nanda survives' line: ${ln.text}`); });
   }
   ok('ch1 order, Sparrow absent from ch1, escorts silent after ch1');

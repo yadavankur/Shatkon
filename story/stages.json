@@ -20,6 +20,13 @@
    0.5
   ]
  },
+ "memory_fragments": {
+  "img": "img/stages/memory_fragments.webp",
+  "focus": [
+   0.5,
+   0.5
+  ]
+ },
  "halcyon_bridge": {
   "img": "img/stages/halcyon_bridge.webp",
   "focus": [

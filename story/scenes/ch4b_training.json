@@ -5,10 +5,6 @@
   {
    "id": "engineer",
    "side": "left"
-  },
-  {
-   "id": "finch_student",
-   "side": "right"
   }
  ],
  "lines": [
@@ -19,15 +15,15 @@
   {
    "speaker": "engineer",
    "expression": "worried",
-   "text": "A training world. Here? Now?"
+   "text": "A sim. Here? Now?"
   }
  ],
  "choice": {
-  "prompt": "Open the training world?",
+  "prompt": "Open the sim?",
   "options": [
    {
     "id": "enter",
-    "label": "Enter the training world",
+    "label": "Enter the sim",
     "then": [
      {
       "stage": "training_bay"
@@ -48,8 +44,18 @@
      },
      {
       "speaker": "finch_student",
+      "expression": "neutral",
+      "text": "I'm panicking a little."
+     },
+     {
+      "speaker": "engineer",
       "expression": "smile",
-      "text": "Right. Good. Great. ...Permission to panic?"
+      "text": "That's fine, everyone does."
+     },
+     {
+      "speaker": "engineer",
+      "expression": "smile",
+      "text": "I know how you get past it. Instead of hands-on, let's try it in the sim."
      }
     ]
    }

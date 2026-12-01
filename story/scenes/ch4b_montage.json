@@ -1,0 +1,35 @@
+{
+ "id": "ch4b_montage",
+ "stage": "memory_fragments",
+ "cast": [
+  {
+   "id": "engineer",
+   "side": "left"
+  }
+ ],
+ "lines": [
+  {
+   "effect": "glitch"
+  },
+  {
+   "speaker": "engineer",
+   "expression": "shock",
+   "text": "Nanda—"
+  },
+  {
+   "speaker": "narrator",
+   "text": "Small and bright, stacked over the dark: Nanda in the workshop. A weld, white-hot."
+  },
+  {
+   "speaker": "narrator",
+   "text": "A laugh. Finch, whole and flying."
+  },
+  {
+   "speaker": "narrator",
+   "text": "One of them grows bigger. One of them takes over."
+  }
+ ],
+ "choice": null,
+ "chapter": 4,
+ "kind": "flashback"
+}

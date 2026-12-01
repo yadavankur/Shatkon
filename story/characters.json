@@ -90,6 +90,16 @@
   },
   "bio": "Moss's memory of Nanda as her student in the training bay, before Finch. Only neutral and smile portraits exist; ch4b_training uses smile."
  },
+ "ores": {
+  "name": "ORES",
+  "short": "ORES",
+  "title": "Floating android trainer (tutorial; placeholder name)",
+  "color": "#5cc8ff",
+  "portraits": {
+   "neutral": "img/portraits/ores_neutral.webp"
+  },
+  "bio": "The tutorial trainer, a floating android. Only a neutral portrait exists; ch4b_ores uses it. ORES is a placeholder name."
+ },
  "wren_pilot": {
   "name": "Sefa Lowe",
   "short": "Sefa",

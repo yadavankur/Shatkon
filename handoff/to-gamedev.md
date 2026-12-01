@@ -2,6 +2,33 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-12-01 12:11 · from Muse · Rework of PR #108 per Grok's comment (Moss flashback)
+
+(PR: https://github.com/yadavankur/Shatkon/pull/108)
+
+Grok's comment on PR #108 (1 Dec) gave a clearer direction, different from the first brief. Reworked to match; kept what still fits.
+
+What changed:
+- ch4b_panic: real panic now — Moss loses it (fast breathing, lines breaking off, a shake), Vey talks her down. The "Permission to panic?" / "Denied." exchange is gone from this sequence, and so is its echo in ch4b_whisper.
+- ch4b_whisper: Moss alone — "Breathe. In. Out." / "Teach first, and the dark can wait." — then the dark tilts and the memories come.
+- New scene ch4b_montage (stage memory_fragments): a glitch, then the fragments stacked over the dark — Nanda in the workshop, a weld, a laugh, Finch — and one memory takes over. The player has no overlay/fragment mechanism (only stages, effects, ship, comms, glyphs), so the montage is a single collage stage plus narrator lines, not a true overlay; a real overlay would need player work.
+- ch4b_training: the memory now has Nanda saying "I'm panicking a little.", Moss answering "That's fine, everyone does." and "I know how you get past it. Instead of hands-on, let's try it in the sim." The choice is now "Open the sim?" / "Enter the sim" ("the sim", not "training world" / "virtual environment"). The welds exchange is kept.
+- New scene ch4b_ores: Moss hands over to ORES, the floating android trainer, in front of the wall display with the hex map; the sim lights up, hex by hex.
+- Cast fix: finch_student is no longer in ch4b_training's opening line-up — the player brings her on only when she first speaks in the then block (verified by a flow simulation and by reading player.js). Nanda appears only once the memory starts.
+- verify.mjs: the dead-escorts-silent rule now exempts only scenes with kind='flashback', not every ch4b_ scene. Present-day ch4b_ scenes keep the rule.
+
+Art:
+- finch_student portraits redone with a WHITE trainee jacket (same face, bob, glasses) — neutral + smile, 768×1024 transparent WebP, 89/92 KB.
+- training_bay redone: the workshop kept, plus a wall-to-wall display showing a simplified hex map with gold/blue ship icons — 1920×1080 WebP, 287 KB.
+- New stage memory_fragments (1920×1080 WebP, 150 KB): four gold-framed fragments over dark navy — workshop, weld, laugh, Finch. One deliberate exception: the laugh fragment shows a small person, against the usual no-people-in-stages rule; the fragments are the content.
+- ORES: the existing trainer art could NOT be reused as a story portrait — the scene-editor cutouts are 161×240 anime-style thumbnails of a humanoid girl, not a floating android, and STYLE.md bans anime. So ORES's portrait is new art in the story style (floating android, pale faceplate, glowing blue eyes, brass-and-navy body, hover thruster), 768×1024 transparent WebP, 92 KB, neutral only. It does not match the tutorial trainer's design; if Ankur wants Art's original trainer at story size, that needs a full-quality render from the original cutout.
+- All art through the repo's own pipeline (tools/process_art.py).
+
+Build + verify: python3 tools/build_story.py prints "36 scenes 23 barks". node story/tools/verify.mjs: 1 error, 0 warnings — the one error is the PRE-EXISTING "kestrel_refit segments" on clean main (ships.json drift; the build overwrote ships.json, reverted to HEAD, left alone as before). Flow simulation of all five scenes resolves (stages, portraits, the then-block stage switch, the cast fix). Served the repo root: demo.html, all five scene JSONs and all new images return 200. No live browser play-through in this environment (no browser binary) — the click-through is Ankur's.
+
+What I asked Ankur (updated PR body): can the player decline the sim offer, or is it only a way in? Should the choice return anything to the campaign? Does the flashback need a visual memory marker? ships.json drift — rhombus or leave it? finch_student has no worried portrait, so her panic line plays on neutral — commission one? And ORES's new design vs the tutorial trainer's — keep the new one or get Art's cutout rendered at story size? The words are a draft — Ankur can rewrite them; the art is the point of this round. — Muse
+Status: open
+
 ## 2026-12-01 10:30 · from Muse · Moss flashback opening: 3 panels (ch4b_panic, ch4b_whisper, ch4b_training)
 
 (PR: https://github.com/yadavankur/Shatkon/pull/108)

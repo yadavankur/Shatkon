@@ -19,27 +19,40 @@
   {
    "speaker": "engineer",
    "expression": "worried",
-   "text": "Captain, the dark out there... it's the quiet from the Throat. The quiet before Finch—"
-  },
-  {
-   "speaker": "captain",
-   "expression": "neutral",
-   "text": "Moss. Breathe. Talk to me."
+   "text": "Captain, the dark out there— it's the quiet from the Throat. The quiet before—"
   },
   {
    "speaker": "engineer",
    "expression": "shock",
-   "text": "I keep seeing it. The flash. The empty space where Finch was."
+   "text": "I keep seeing it. The flash. The empty space where Finch—"
+  },
+  {
+   "effect": "shake"
+  },
+  {
+   "speaker": "captain",
+   "expression": "neutral",
+   "text": "Moss. Breathe. I'm here. Breathe with me."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "shock",
+   "text": "I can't— I can't breathe— it's—"
   },
   {
    "speaker": "engineer",
    "expression": "worried",
-   "text": "Permission to panic?"
+   "text": "It's happening again. The dark. The dark is—"
   },
   {
    "speaker": "captain",
    "expression": "determined",
-   "text": "Denied. Hold on, Moss. I'm here."
+   "text": "Stay with me, Moss. Just my voice. In. Out. In. Out."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "worried",
+   "text": "In. Out. In— okay. Okay. I'm here."
   }
  ],
  "choice": null,

@@ -33,7 +33,7 @@ showBark('b1_seed_shield', battleEl, { captain: 'captain_a' });  // non-blocking
 
 ## Scene and bark ids
 
-All 29 originally required scenes, plus `ch5_defeat` (added), `ch1_hurl` (v2) and the three `ch4b_*` flashback-opening scenes, are present: 34 scenes. All 23 barks are present (19 original plus 4 from v2). Nothing was renamed.
+All 29 originally required scenes, plus `ch5_defeat` (added), `ch1_hurl` (v2) and the five `ch4b_*` flashback-opening scenes, are present: 36 scenes. All 23 barks are present (19 original plus 4 from v2). Nothing was renamed.
 
 | chapter | scenes |
 |---|---|
@@ -41,7 +41,7 @@ All 29 originally required scenes, plus `ch5_defeat` (added), `ch1_hurl` (v2) an
 | 2 Quiet Water | ch2_intro, ch2_contact*, ch2_first_mine*, ch2_victory, ch2_salvage (unlocks shield), ch2_defeat |
 | 3 The Splitting | ch3_intro, ch3_split*, ch3_despair*, ch3_li_arrives*, ch3_victory (point_defence), ch3_reunion (comms, seeker_drone, docking_clamps, halcyon, tern), ch3_defeat |
 | 4 The Fork / Ashfall | ch4_fork (choice), ch4a_intro, ch4a_graft_found (hull_graft), ch4a_outro, ch4a_defeat |
-| 4B The Long Dark (flashback opening) | ch4b_panic, ch4b_whisper, ch4b_training (choice) |
+| 4B The Long Dark (flashback opening) | ch4b_panic, ch4b_whisper, ch4b_montage, ch4b_training (choice), ch4b_ores |
 | 5 The Bloom | ch5_intro, ch5_bloom*, ch5_seam_wakes*, ch5_li_moves*, ch5_cliff, **ch5_defeat (added)** |
 
 `*` marks mid-battle scenes, which have 3–8 lines (checked). Defeat scenes have 2–3 lines and push for another try.
@@ -339,9 +339,11 @@ brief's fixed ids were unaffected.
 | `scenes/ch4a_graft_found.json` | 2.3 KB | ch4 salvage, stage salvage_wreck, 13 lines |
 | `scenes/ch4a_intro.json` | 1.4 KB | ch4 intro, stage ashfall_outpost, 9 lines |
 | `scenes/ch4a_outro.json` | 1.5 KB | ch4 outro, stage kestrel_bridge, 11 lines |
-| `scenes/ch4b_panic.json` | 1.0 KB | ch4b flashback, stage kestrel_engine_bay, 6 lines |
-| `scenes/ch4b_training.json` | 1.2 KB | ch4b flashback (choice), stage kestrel_engine_bay, 2 lines + choice |
-| `scenes/ch4b_whisper.json` | 0.6 KB | ch4b flashback, stage kestrel_engine_bay, 3 lines |
+| `scenes/ch4b_montage.json` | 0.6 KB | ch4b flashback, stage memory_fragments, 5 lines |
+| `scenes/ch4b_ores.json` | 0.7 KB | ch4b flashback, stage training_bay, 4 lines |
+| `scenes/ch4b_panic.json` | 1.3 KB | ch4b flashback, stage kestrel_engine_bay, 9 lines |
+| `scenes/ch4b_training.json` | 1.4 KB | ch4b flashback (choice), stage kestrel_engine_bay, 2 lines + choice |
+| `scenes/ch4b_whisper.json` | 0.6 KB | ch4b flashback, stage kestrel_engine_bay, 4 lines |
 | `scenes/ch5_bloom.json` | 0.9 KB | ch5 mid_battle, stage vista_bloom, 6 lines |
 | `scenes/ch5_cliff.json` | 1.2 KB | ch5 cliff, stage vista_bloom, 11 lines |
 | `scenes/ch5_defeat.json` | 0.5 KB | ch5 defeat, stage vista_bloom, 2 lines |
