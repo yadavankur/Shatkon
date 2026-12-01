@@ -28,5 +28,7 @@ campaign:
   # "Signal lost" and asks again). ch4b stays locked on the map until chapter 5 is completed
   # (unlock_after: ch5), so the fork still cannot take that path.
   # After the chapter 5 cliffhanger (ch5_cliff, "End of Chapter Five"), the game starts ch4b
-  # automatically (auto: true) and plays Moss's panic and the training flashback. There is no
-  # battle yet: the opening ends to_be_continued after the ORES handover.
+  # automatically (auto: true) and plays Moss's panic and the training flashback. This also
+  # happens on a replay of chapter 5, even if ch4b is already completed. There is no battle
+  # yet: the opening ends to_be_continued after the ORES handover. Once unlocked, The Long
+  # Dark can also be replayed from the campaign map on its own.

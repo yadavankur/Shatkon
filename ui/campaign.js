@@ -104,9 +104,9 @@ function drawMap() {
     if (!n.at) continue;
     const st = nodeState(n);
     const b = h('button', { class: 'cm-node ' + st, style: `left:${n.at[0] * 100}%;top:${n.at[1] * 100}%`, disabled: st !== 'open' && st !== 'done',
-      'aria-label': n.title + ' (' + ({ done: 'completed', open: 'ready to play', locked: n.locked_text || 'locked', later: 'not yet' }[st]) + ')',
+      'aria-label': n.title + ' (' + ({ done: n.auto ? 'completed, replay flashback' : 'completed', open: n.auto ? 'flashback, ready to play' : 'ready to play', locked: n.locked_text || 'locked', later: 'not yet' }[st]) + ')',
       onclick: () => (st === 'open' || st === 'done') && pickNode(n) },
-    h('span', { class: 'dot' }), h('span', { class: 'lbl' }, n.title, st === 'locked' ? h('small', null, n.locked_text || 'Locked') : st === 'done' ? h('small', null, 'Replay') : null));
+    h('span', { class: 'dot' }), h('span', { class: 'lbl' }, n.title, st === 'locked' ? h('small', null, n.locked_text || 'Locked') : st === 'done' ? h('small', null, n.auto ? 'Replay flashback' : 'Replay') : st === 'open' && n.auto ? h('small', null, 'Flashback') : null));
     art.appendChild(b);
   }
   const s = settings();
@@ -200,18 +200,16 @@ export function storyEvents(game) {
   pump();
 }
 
-// If the finished chapter lists an auto node that is now open, start it instead of the end card.
-// A test run does not write progress, so it looks only at the graph (and starts the next
-// chapter as another test, leaving the campaign save alone).
+// If the finished chapter lists an auto node, start it instead of the end card.
+// This must still fire on a replay, when the auto chapter is already completed:
+// nextNodes hides finished chapters, which is why a second run of chapter 5
+// stopped at "To be continued" instead of playing The Long Dark again.
+// A test run does not write progress, so it skips the lock check (and starts
+// the next chapter as another test, leaving the campaign save alone).
 function autoChapter(fromId, test) {
-  const C = data && data.campaign && data.campaign.campaign;
-  if (!C) return null;
-  const node = C.nodes.find((n) => n.id === fromId);
-  const open = test ? null : new Set(E.nextNodes(data.campaign, progress).map((n) => n.id));
-  return (node && node.next || []).find((id) => {
-    const n = C.nodes.find((x) => x.id === id);
-    return n && n.auto && data.chapters[id] && (test || open.has(id));
-  }) || null;
+  if (!data) return null;
+  const id = E.autoNext(data.campaign, progress, fromId, test);
+  return id && data.chapters[id] ? id : null;
 }
 
 async function pump() {

@@ -870,8 +870,9 @@ export function startStoryGame(chRules, title) {
   undoStack = []; curtain = null; aiSteps = 0; report = null; pendingFx = null; moveAnims = [];
   say(title + '. Tap a ship with a white rim to give it orders. Double-tap it to zoom in, and again to zoom back out.');
   winNowShown = false;
-  save(); render();
-  storyEvents(game);
+  save();
+  storyEvents(game);   // queue opening scenes first: a chapter that ends at start must not paint the end card underneath them
+  render();
 }
 
 function act(action, quiet, byAI) {
