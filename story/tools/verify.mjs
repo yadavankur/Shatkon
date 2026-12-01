@@ -41,7 +41,7 @@ const nP = Object.values(chars).reduce((n, c) => n + Object.keys(c.portraits).le
 
 console.log('stages.json'); const stages = J('stages.json');
 for (const s of REQ_STAGES) { if (!stages[s]) err(`missing stage ${s}`); }
-for (const [id, s] of Object.entries(stages)) { checkImg(s.img, { w: 1920, h: 1080, maxKB: 350 }); if (!Array.isArray(s.focus) || s.focus.length !== 2 || s.focus.some((v) => v < 0 || v > 1)) err(`${id} bad focus`); }
+for (const [id, s] of Object.entries(stages)) { if (s.map) { if (s.img) err(`${id} is a code-drawn map stage and must have no img`); continue; } checkImg(s.img, { w: 1920, h: 1080, maxKB: 350 }); if (!Array.isArray(s.focus) || s.focus.length !== 2 || s.focus.some((v) => v < 0 || v > 1)) err(`${id} bad focus`); }
 const spots = stages.campaign_map?.spots || {}; for (const [k, v] of Object.entries({ ch1: [0.5, 0.9], ch2: [0.5, 0.72], ch3: [0.5, 0.55], ch4a: [0.3, 0.38], ch4b: [0.72, 0.38], ch5: [0.5, 0.2] })) if (JSON.stringify(spots[k]) !== JSON.stringify(v)) err(`campaign_map spot ${k} mismatch`);
 ok(`${Object.keys(stages).length} stages checked`);
 
@@ -80,6 +80,12 @@ function checkLines(sid, lines, ctx) {
     if (ln.effect !== undefined) { if (!EFFECTS.has(ln.effect)) err(`${where} bad effect ${ln.effect}`); continue; }
     if (ln.show_ship !== undefined) { if (!ships[ln.show_ship]) err(`${where} unknown ship ${ln.show_ship}`); if (/^ch[12]_/.test(sid) && /^kestrel_(refit|grafted)$/.test(ln.show_ship)) err(`${where} shows ${ln.show_ship} before ch3 (campaign-v1: Kestrel is 3 hexes in ch1-2)`); if (sid === 'ch4a_intro' && ln.show_ship === 'husk') err(`${where} should use husk_2`); continue; }
     if (ln.hide_ship !== undefined) continue;
+    if (ln.overlay !== undefined) { const f = path.join(ROOT, ln.overlay); if (!fs.existsSync(f)) err(`${where} missing overlay image ${ln.overlay}`); else { const i = webpInfo(f); if (!i) err(`${where} overlay is not a WebP: ${ln.overlay}`); } if (![1, 2, 3, 4, 5, 6].includes(ln.slot)) err(`${where} overlay slot must be 1-6`); if (ln.mode !== undefined && !['fly', 'stick'].includes(ln.mode)) err(`${where} overlay mode must be fly or stick`); continue; }
+    if (ln.hide_overlays !== undefined) continue;
+    if (ln.blur !== undefined) { if (typeof ln.blur !== 'boolean') err(`${where} blur must be true/false`); continue; }
+    if (ln.flip !== undefined) { const f = ln.flip; if (!chars[f.character]) err(`${where} flip to unknown character ${f.character}`); else if (!chars[f.character]?.portraits[f.expression || 'smile']) err(`${where} flip character ${f.character} lacks expression ${f.expression || 'smile'}`); if (!stages[f.stage]) err(`${where} flip to unknown stage ${f.stage}`); if (typeof f.cue !== 'string' || !f.cue.trim()) err(`${where} flip needs a time cue`); continue; }
+    if (ln.teacher !== undefined) { if (!chars[ln.teacher]) err(`${where} unknown teacher ${ln.teacher}`); else { const ex = ln.expression || 'neutral'; const p = chars[ln.teacher]?.portraits?.[ex]; if (!p) err(`${where} teacher ${ln.teacher} has no ${ex} portrait`); else if (!fs.existsSync(path.join(ROOT, p))) err(`${where} missing image ${p}`); } continue; }
+    if (ln.hide_teacher !== undefined) continue;
     if (!ln.speaker) { err(`${where} has no speaker/stage/effect/show_ship (${keys})`); continue; }
     if (!speakers.has(ln.speaker)) err(`${where} unknown speaker ${ln.speaker}`);
     if (typeof ln.text !== 'string' || !ln.text.trim()) err(`${where} empty text`);
@@ -124,7 +130,8 @@ console.log('v2 chapter-1 rules');
   for (const id of idx) {
     const sc = J(`scenes/${id}.json`); const all = [...(sc.lines || [])]; for (const o of sc.choice?.options || []) all.push(...(o.then || []));
     if (/^ch1_/.test(id)) walk(all, (ln) => { if (ln.show_ship === 'sparrow') err(`${id} shows Sparrow (not in the ch1 battle)`); if (ln.speaker === 'sparrow_pilot' && ln.via === 'comms' && id !== 'ch1_salvage') err(`${id}: Teo is at Kestrel's helm in ch1, not on comms`); });
-    else { walk(all, (ln) => { if (['finch_pilot', 'wren_pilot', 'kite_pilot'].includes(ln.speaker)) err(`${id}: ${ln.speaker} speaks after ch1 (killed in ch1)`); if (['finch', 'wren', 'kite'].includes(ln.show_ship)) err(`${id} shows ${ln.show_ship} after ch1`); }); for (const c of sc.cast || []) if (['finch_pilot', 'wren_pilot', 'kite_pilot'].includes(c.id)) err(`${id} casts ${c.id} after ch1`); }
+    // Memory/flashback scenes (kind 'flashback') may cast the ch1 escorts: they speak as memory, not as a return. Present-day scenes keep the rule.
+    else if (sc.kind !== 'flashback') { walk(all, (ln) => { if (['finch_pilot', 'wren_pilot', 'kite_pilot'].includes(ln.speaker)) err(`${id}: ${ln.speaker} speaks after ch1 (killed in ch1)`); if (['finch', 'wren', 'kite'].includes(ln.show_ship)) err(`${id} shows ${ln.show_ship} after ch1`); }); for (const c of sc.cast || []) if (['finch_pilot', 'wren_pilot', 'kite_pilot'].includes(c.id)) err(`${id} casts ${c.id} after ch1`); }
     walk(all, (ln) => { if (/med bay|punch out|pod's away|alive!/i.test(ln.text || '') && /nanda|finch/i.test(JSON.stringify(sc))) err(`${id}: leftover 'Nanda survives' line: ${ln.text}`); });
   }
   ok('ch1 order, Sparrow absent from ch1, escorts silent after ch1');

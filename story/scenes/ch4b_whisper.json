@@ -1,0 +1,33 @@
+{
+ "id": "ch4b_whisper",
+ "stage": "kestrel_engine_bay",
+ "cast": [
+  {
+   "id": "engineer",
+   "side": "left"
+  }
+ ],
+ "lines": [
+  {
+   "speaker": "narrator",
+   "text": "Alone in the engine bay, Moss talks to the dark."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "worried",
+   "text": "Right. Fine. Breathe. In. Out. In—"
+  },
+  {
+   "speaker": "engineer",
+   "expression": "hurt",
+   "text": "Teach first. That's the rule, Moss. Teach first, and the dark can wait."
+  },
+  {
+   "speaker": "narrator",
+   "text": "The dark tilts. The memories come all at once."
+  }
+ ],
+ "choice": null,
+ "chapter": 4,
+ "kind": "intro"
+}
