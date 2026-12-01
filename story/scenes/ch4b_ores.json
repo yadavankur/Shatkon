@@ -1,20 +1,16 @@
 {
  "id": "ch4b_ores",
- "stage": "training_bay",
+ "stage": "sim_map",
  "cast": [
   {
    "id": "engineer",
    "side": "left"
-  },
-  {
-   "id": "ores",
-   "side": "right"
   }
  ],
  "lines": [
   {
    "speaker": "narrator",
-   "text": "Moss steps back from the console. The wall display hums, its hexes lit."
+   "text": "The sim lights up, hex by hex — the engine's own map, zoomed in close."
   },
   {
    "speaker": "engineer",
@@ -22,13 +18,45 @@
    "text": "Your turn, ORES. Nanda learns faster from you than from me."
   },
   {
+   "teacher": "ores"
+  },
+  {
    "speaker": "ores",
    "expression": "neutral",
-   "text": "Understood, Engineer Okafor. Nanda. The sim is ready. Watch the wall."
+   "text": "Understood, Engineer Okafor. Nanda. The sim is ready. Watch the map."
+  },
+  {
+   "speaker": "finch_student",
+   "expression": "neutral",
+   "text": "…That one? That floating— is that supposed to be my teacher?"
+  },
+  {
+   "speaker": "finch_student",
+   "expression": "neutral",
+   "text": "Can I have a real teacher? Please?"
+  },
+  {
+   "effect": "flash"
+  },
+  {
+   "speaker": "engineer",
+   "expression": "smile",
+   "text": "Oh, she likes cute characters, just like her mother."
+  },
+  {
+   "hide_teacher": true
+  },
+  {
+   "teacher": "ores_trainer"
+  },
+  {
+   "speaker": "ores_trainer",
+   "expression": "neutral",
+   "text": "Hi, Nanda. I'm ORES. Let's run the sim together."
   },
   {
    "speaker": "narrator",
-   "text": "Behind them, the sim lights up, hex by hex."
+   "text": "The map waits, hex by hex. The lesson starts."
   }
  ],
  "choice": null,

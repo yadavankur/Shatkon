@@ -27,6 +27,14 @@
    0.5
   ]
  },
+ "sim_map": {
+  "img": null,
+  "map": true,
+  "focus": [
+   0.5,
+   0.5
+  ]
+ },
  "halcyon_bridge": {
   "img": "img/stages/halcyon_bridge.webp",
   "focus": [

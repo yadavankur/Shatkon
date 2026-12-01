@@ -23,7 +23,7 @@
   },
   {
    "speaker": "engineer",
-   "expression": "shock",
+   "expression": "panic",
    "text": "I keep seeing it. The flash. The empty space where Finch—"
   },
   {
@@ -36,12 +36,12 @@
   },
   {
    "speaker": "engineer",
-   "expression": "shock",
+   "expression": "panic",
    "text": "I can't— I can't breathe— it's—"
   },
   {
    "speaker": "engineer",
-   "expression": "worried",
+   "expression": "panic",
    "text": "It's happening again. The dark. The dark is—"
   },
   {
@@ -57,5 +57,5 @@
  ],
  "choice": null,
  "chapter": 4,
- "kind": "flashback"
+ "kind": "intro"
 }

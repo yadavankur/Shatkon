@@ -2,7 +2,7 @@
 // export loadStory(baseUrl = "story/"), playScene(sceneId, mountEl, opts), preloadScenes(ids)
 import {
   state, loadStory as coreLoad, ensureLoaded, getScene, charId, character, portraitUrl, displayName,
-  stageUrl, stageFocus, shipInfo, preloadImage, prefersReducedMotion, sleep, resolveUrl, injectCss,
+  stageUrl, stageFocus, stageIsMap, shipInfo, preloadImage, prefersReducedMotion, sleep, resolveUrl, injectCss,
 } from './core.js';
 
 export function loadStory(baseUrl = 'story/') { return coreLoad(baseUrl); }
@@ -47,6 +47,8 @@ function collectUrls(scene) {
   const addStage = (id) => { const u = stageUrl(id); if (u) urls.add(u); };
   const addLine = (ln) => {
     if (ln.stage) addStage(ln.stage);
+    if (ln.overlay) urls.add(resolveUrl(ln.overlay));
+    if (ln.teacher) { const u = portraitUrl(ln.teacher, 'neutral'); if (u) urls.add(u); }
     if (ln.show_ship) urls.add(shipInfo(ln.show_ship).img);
     if (ln.speaker && ln.speaker !== 'narrator') {
       const ids = ln.speaker === 'captain' ? ['captain_a', 'captain_b'] : [ln.speaker];
@@ -90,6 +92,10 @@ export async function playScene(sceneId, mountEl, opts = {}) {
   const stage = el('div', 'sk-stage', root);
   const bgA = el('div', 'sk-bg', stage), bgB = el('div', 'sk-bg', stage);
   el('div', 'sk-vignette', stage);
+  const mapgrid = el('div', 'sk-mapgrid', root);
+  const overlaysEl = el('div', 'sk-overlays', root);
+  const teacherEl = el('div', 'sk-teacher', root); const teacherImg = el('img', '', teacherEl, { alt: '' });
+  const timecueEl = el('div', 'sk-timecue', root);
   const ship = el('figure', 'sk-ship', root); const shipImg = el('img', '', ship, { alt: '' }); const shipCap = el('figcaption', '', ship);
   const castEl = el('div', 'sk-cast', root);
   const comms = el('div', 'sk-comms', root); comms.style.backgroundImage = `url("${stageUrl('comms_screen')}")`;
@@ -127,7 +133,96 @@ export async function playScene(sceneId, mountEl, opts = {}) {
   }
   for (const c of scene.cast || []) putOnSide(c.side || 'left', charId(c.id, o.captain), 'neutral');
 
+  // --- overlays and the floating teacher (new in build 108, for the ch4b montage/sim) ---
+  let activeTeacher = null;
+  const overlayTimers = new Set();
+  function showOverlay(img, slot, mode) {
+    const n = Math.max(1, Math.min(6, slot || 1));
+    let d = overlaysEl.querySelector(`.sk-ov-${n}`);
+    if (!d) {
+      d = el('div', `sk-ov sk-ov-${n}`, overlaysEl); el('img', '', d, { alt: '' });
+      // A stuck fragment can be tapped to look closer; tapping it must not advance the scene.
+      d.addEventListener('click', (e) => { e.stopPropagation(); d.classList.toggle('sk-focus'); });
+    }
+    const im = d.querySelector('img');
+    const u = resolveUrl(img);
+    if (im.getAttribute('src') !== u) im.src = u;
+    d.classList.remove('sk-gone', 'sk-fly', 'sk-stick');
+    if (mode === 'fly') {
+      d.classList.add('sk-fly');
+      const t = setTimeout(() => { d.classList.add('sk-gone'); overlayTimers.delete(t); }, 2600);
+      overlayTimers.add(t);
+    } else d.classList.add('sk-stick');
+    d.classList.add('sk-shown');
+  }
+  function hideOverlays() { for (const t of overlayTimers) clearTimeout(t); overlayTimers.clear(); overlaysEl.querySelectorAll('.sk-ov').forEach((d) => d.classList.remove('sk-shown', 'sk-focus')); }
+  function showTeacher(id) {
+    activeTeacher = id;
+    const u = portraitUrl(id, 'neutral');
+    if (u) teacherImg.src = u;
+    teacherImg.alt = displayName(id);
+    teacherEl.classList.add('sk-shown');
+  }
+  function hideTeacher() { activeTeacher = null; teacherEl.classList.remove('sk-shown'); }
+  function setBlur(on) { root.classList.toggle('sk-panic', !!on); }
+
+  // The montage-to-memory flip: the stuck Nanda fragment is the one she remembers.
+  // The blur and shake do NOT snap off: the root gains .sk-settle, so for about a
+  // second the tremble decays and the blur fades (CSS transition) while the stage
+  // crossfades, Nanda comes on live and the time cue shows. Only then are the panic
+  // classes removed, so the live scene is steady and calm by contrast.
+  async function doFlip(f) {
+    root.classList.add('sk-settle');
+    const settleTimer = setTimeout(() => root.classList.remove('sk-panic', 'sk-settle'), 1100);
+    hideOverlays();
+    if (f.stage) setStage(f.stage);
+    if (f.character) putOnSide(f.side || 'right', charId(f.character, o.captain), f.expression || 'smile');
+    if (f.cue) {
+      timecueEl.textContent = f.cue;
+      timecueEl.classList.add('sk-shown');
+      await pause(2000);
+      timecueEl.classList.remove('sk-shown');
+    }
+    clearTimeout(settleTimer);
+    root.classList.remove('sk-panic', 'sk-settle');
+    await pause(500);
+  }
+
+  // The sim map is drawn live from the engine's own hex geometry (pointy-top axial,
+  // x = S*sqrt(3)*(q + r/2), y = 1.5*S*r — the same math as tools/make_programmatic_art.py).
+  // Zoomed in: big hexes, only a few across. Ships are single hex hulls: teal/blue ours,
+  // purple/pink the enemy. No artwork file is involved.
+  let mapDrawn = false;
+  function drawMapGrid() {
+    if (mapDrawn) return; mapDrawn = true;
+    const S = 46, W = 800, H = 520;
+    const corner = (cx, cy, i) => { const a = (Math.PI / 180) * (60 * i - 30); return [cx + S * Math.cos(a), cy + S * Math.sin(a)]; };
+    const hexPts = (cx, cy) => [0, 1, 2, 3, 4, 5].map((i) => corner(cx, cy, i).map((v) => v.toFixed(1)).join(',')).join(' ');
+    let cells = '';
+    for (let r = -3; r <= 3; r++) for (let q = -6; q <= 6; q++) {
+      const cx = W / 2 + S * Math.sqrt(3) * (q + r / 2), cy = H / 2 + 1.5 * S * r;
+      if (cx < -S || cx > W + S || cy < -S || cy > H + S) continue;
+      cells += `<polygon points="${hexPts(cx, cy)}" fill="#101830" stroke="#25325a" stroke-width="2"/>`;
+    }
+    const ship = (q, r, fill, stroke) => {
+      const cx = W / 2 + S * Math.sqrt(3) * (q + r / 2), cy = H / 2 + 1.5 * S * r;
+      return `<polygon points="${hexPts(cx, cy)}" fill="${fill}" stroke="${stroke}" stroke-width="3" style="filter:drop-shadow(0 0 8px ${stroke})"/>`;
+    };
+    const ours = [[-4, 0], [-3, 1], [-3, -1]].map(([q, r]) => ship(q, r, '#0e2a4a', '#5cc8ff')).join('');
+    const foe = [[3, -1], [4, 0], [3, 1]].map(([q, r]) => ship(q, r, '#2a0e33', '#ff5a8a')).join('');
+    mapgrid.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cells}${ours}${foe}</svg>`;
+  }
+
   function setStage(id) {
+    if (stageIsMap(id)) {
+      curStage = id;
+      root.classList.add('sk-map');
+      frontBg.classList.remove('sk-on'); (frontBg === bgA ? bgB : bgA).classList.remove('sk-on');
+      drawMapGrid(); mapgrid.classList.add('sk-shown');
+      root.classList.remove('sk-fx-fade');
+      return;
+    }
+    root.classList.remove('sk-map'); mapgrid.classList.remove('sk-shown');
     const u = stageUrl(id); if (!u) return;
     curStage = id;
     const [fx_, fy] = stageFocus(id);
@@ -150,7 +245,7 @@ export async function playScene(sceneId, mountEl, opts = {}) {
   };
   const onPointer = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
-    if (e.target.closest('.sk-skip,.sk-choice')) return;
+    if (e.target.closest('.sk-skip,.sk-choice,.sk-ov')) return; // a stuck fragment's own click focuses it
     advance();
   };
   const onKey = (e) => {
@@ -237,7 +332,10 @@ export async function playScene(sceneId, mountEl, opts = {}) {
       comms.classList.toggle('sk-mimic', id === 'mimic');
       comms.classList.add('sk-shown');
     } else {
-      // on stage: find the speaker's slot, or bring them on
+      // on stage: find the speaker's slot, or bring them on — unless they are
+      // currently floating as the teacher, in which case no side portrait at all.
+      if (activeTeacher === id) { highlight(null); }
+      else {
       let side = [...slots.entries()].find(([, s]) => s.id === id)?.[0];
       if (!side) {
         const free = ['left', 'right'].find((sd) => !slots.has(sd) || !slots.get(sd).id);
@@ -249,6 +347,7 @@ export async function playScene(sceneId, mountEl, opts = {}) {
       }
       putOnSide(side, id, ln.expression);
       highlight(id);
+      }
     }
     announce(who, ln.text || '');
     if (typeof o.onLine === 'function') { try { o.onLine(ln); } catch (e) { console.error(e); } }
@@ -265,6 +364,16 @@ export async function playScene(sceneId, mountEl, opts = {}) {
       const spoken = !!(ln.speaker || ln.show_ship || ln.text);
       box.classList.toggle('sk-quiet', !spoken);
       if (ln.stage) { setStage(ln.stage); hideShip(); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
+      if (ln.overlay) { showOverlay(ln.overlay, ln.slot, ln.mode); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
+      if (ln.hide_overlays) { hideOverlays(); continue; }
+      if (ln.blur !== undefined) { setBlur(ln.blur); continue; }
+      if (ln.flip) { if (typeof o.onLine === 'function') o.onLine(ln); await doFlip(ln.flip); continue; }
+      if (ln.teacher) { showTeacher(ln.teacher); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
+      if (ln.hide_teacher) { hideTeacher(); continue; }
+      if (ln.overlay) { showOverlay(ln.overlay, ln.slot); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
+      if (ln.hide_overlays) { hideOverlays(); continue; }
+      if (ln.teacher) { showTeacher(ln.teacher); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
+      if (ln.hide_teacher) { hideTeacher(); continue; }
       if (ln.effect) { if (typeof o.onLine === 'function') o.onLine(ln); await effect(ln.effect); continue; }
       if (ln.show_ship) {
         const info = shipInfo(ln.show_ship);

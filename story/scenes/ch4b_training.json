@@ -1,66 +1,48 @@
 {
  "id": "ch4b_training",
- "stage": "kestrel_engine_bay",
+ "stage": "training_bay",
  "cast": [
   {
    "id": "engineer",
    "side": "left"
+  },
+  {
+   "id": "finch_student",
+   "side": "right"
   }
  ],
  "lines": [
   {
    "speaker": "narrator",
-   "text": "A line lights on the console, soft gold. Not an alarm. An invitation."
+   "text": "The bay smells of oil and hot metal. A voice from the doorway, young and careful."
+  },
+  {
+   "speaker": "finch_student",
+   "expression": "smile",
+   "text": "Engineer Okafor? My welds. Are my welds right?"
   },
   {
    "speaker": "engineer",
-   "expression": "worried",
-   "text": "A sim. Here? Now?"
+   "expression": "smile",
+   "text": "Your welds are perfect, Nanda. They were perfect the last four times you asked."
+  },
+  {
+   "speaker": "finch_student",
+   "expression": "neutral",
+   "text": "I'm panicking a little."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "smile",
+   "text": "That's fine, everyone does."
+  },
+  {
+   "speaker": "engineer",
+   "expression": "smile",
+   "text": "I know how you get past it. Instead of hands-on, let's try it in the sim."
   }
  ],
- "choice": {
-  "prompt": "Open the sim?",
-  "options": [
-   {
-    "id": "enter",
-    "label": "Enter the sim",
-    "then": [
-     {
-      "stage": "training_bay"
-     },
-     {
-      "speaker": "narrator",
-      "text": "The bay smells of oil and hot metal. A voice from the doorway, young and careful."
-     },
-     {
-      "speaker": "finch_student",
-      "expression": "smile",
-      "text": "Engineer Okafor? My welds. Are my welds right?"
-     },
-     {
-      "speaker": "engineer",
-      "expression": "smile",
-      "text": "Your welds are perfect, Nanda. They were perfect the last four times you asked."
-     },
-     {
-      "speaker": "finch_student",
-      "expression": "neutral",
-      "text": "I'm panicking a little."
-     },
-     {
-      "speaker": "engineer",
-      "expression": "smile",
-      "text": "That's fine, everyone does."
-     },
-     {
-      "speaker": "engineer",
-      "expression": "smile",
-      "text": "I know how you get past it. Instead of hands-on, let's try it in the sim."
-     }
-    ]
-   }
-  ]
- },
+ "choice": null,
  "chapter": 4,
  "kind": "flashback"
 }

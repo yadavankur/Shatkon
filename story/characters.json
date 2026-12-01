@@ -48,8 +48,10 @@
    "worried": "img/portraits/engineer_worried.webp",
    "smile": "img/portraits/engineer_smile.webp",
    "shock": "img/portraits/engineer_shock.webp",
-   "hurt": "img/portraits/engineer_hurt.webp"
-  }
+   "hurt": "img/portraits/engineer_hurt.webp",
+   "panic": "img/portraits/engineer_panic.webp"
+  },
+  "bio": "Chief engineer. The panic expression is a seventh portrait, added for the Long Dark flashback (ch4b_panic); the six standard expressions are unchanged."
  },
  "sparrow_pilot": {
   "name": "Teo Marsh",
@@ -98,7 +100,17 @@
   "portraits": {
    "neutral": "img/portraits/ores_neutral.webp"
   },
-  "bio": "The tutorial trainer, a floating android. Only a neutral portrait exists; ch4b_ores uses it. ORES is a placeholder name."
+  "bio": "The tutorial trainer as a floating android robot — Muse's new art for the joke in ch4b_ores. It appears first; Nanda complains; Moss flips a switch and the real ORES replaces it. Only a neutral portrait exists."
+ },
+ "ores_trainer": {
+  "name": "ORES",
+  "short": "ORES",
+  "title": "Tutorial trainer (the real one)",
+  "color": "#5cc8ff",
+  "portraits": {
+   "neutral": "img/portraits/ores_trainer_neutral.webp"
+  },
+  "bio": "The real ORES: the young woman in the black bodysuit from the tutorial trainer art (scene-editor pose 17, thumbs-up wink). Only the 161x240 thumbnail exists in the repo, upscaled to 768x1024 for the story player — soft, low quality, to be replaced with a full-quality render later. Only a neutral portrait exists; ch4b_ores shows her as a floating teacher overlay, never as a side portrait."
  },
  "wren_pilot": {
   "name": "Sefa Lowe",

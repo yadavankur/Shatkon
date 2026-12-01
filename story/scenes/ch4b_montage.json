@@ -13,20 +13,65 @@
   },
   {
    "speaker": "engineer",
-   "expression": "shock",
+   "expression": "panic",
    "text": "Nanda—"
   },
   {
-   "speaker": "narrator",
-   "text": "Small and bright, stacked over the dark: Nanda in the workshop. A weld, white-hot."
+   "blur": true
+  },
+  {
+   "overlay": "img/fragments/fragment_nanda.webp",
+   "slot": 1,
+   "mode": "stick"
   },
   {
    "speaker": "narrator",
-   "text": "A laugh. Finch, whole and flying."
+   "text": "Small and bright, stacked over the dark: Nanda in the workshop, glasses on, the same bob."
+  },
+  {
+   "overlay": "img/fragments/fragment_finch.webp",
+   "slot": 2,
+   "mode": "stick"
   },
   {
    "speaker": "narrator",
-   "text": "One of them grows bigger. One of them takes over."
+   "text": "A weld, white-hot. A laugh. Finch, whole and flying."
+  },
+  {
+   "overlay": "img/fragments/gallery_black.webp",
+   "slot": 3,
+   "mode": "fly"
+  },
+  {
+   "overlay": "img/fragments/gallery_90s.webp",
+   "slot": 4,
+   "mode": "fly"
+  },
+  {
+   "overlay": "img/fragments/gallery_mother.webp",
+   "slot": 5,
+   "mode": "fly"
+  },
+  {
+   "overlay": "img/fragments/gallery_alien.webp",
+   "slot": 6,
+   "mode": "fly"
+  },
+  {
+   "speaker": "narrator",
+   "text": "And more faces, flying past: the ones who came before, and the ones still to come."
+  },
+  {
+   "speaker": "narrator",
+   "text": "One face stays on the wall. Nanda, in white. Moss reaches for it—"
+  },
+  {
+   "flip": {
+    "character": "finch_student",
+    "expression": "smile",
+    "stage": "training_bay",
+    "cue": "6 months ago"
+   }
   }
  ],
  "choice": null,

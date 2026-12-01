@@ -85,7 +85,11 @@ export function displayName(id) {
 
 export function stageUrl(id) {
   const s = state.stages && state.stages[id];
-  return s ? resolveUrl(s.img) : null;
+  return s && s.img ? resolveUrl(s.img) : null;
+}
+export function stageIsMap(id) {
+  const s = state.stages && state.stages[id];
+  return !!(s && s.map);
 }
 export function stageFocus(id) {
   const s = state.stages && state.stages[id];
@@ -126,7 +130,7 @@ const CSS = `
 .sk-story *,.sk-story *::before,.sk-story *::after{box-sizing:border-box}
 .sk-story.sk-story-root{position:absolute;inset:0;overflow:hidden;background:var(--sk-bg);user-select:none;-webkit-user-select:none;
  container-type:size;container-name:skstory;outline:none;cursor:pointer;z-index:1}
-.sk-story .sk-stage{position:absolute;inset:0}
+.sk-story .sk-stage{position:absolute;inset:0;transition:filter 1.1s ease}
 .sk-story .sk-bg{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .45s ease}
 .sk-story .sk-bg.sk-on{opacity:1}
 .sk-story .sk-vignette{position:absolute;inset:0;pointer-events:none;
@@ -146,6 +150,54 @@ const CSS = `
  .sk-story .sk-por{height:min(62cqh,110cqw)}
  .sk-story .sk-por.sk-left{left:-16cqw}.sk-story .sk-por.sk-right{right:-16cqw}
 }
+/* overlays: small fragment images layered over the live scene (montage).
+   They sit above the portraits (z 4) so a portrait can never cover a fragment. */
+.sk-story .sk-overlays{position:absolute;inset:0;pointer-events:none;z-index:4}
+.sk-story .sk-ov{position:absolute;opacity:0;transition:opacity .4s ease}
+.sk-story .sk-ov.sk-shown{opacity:1}
+.sk-story .sk-ov img{width:100%;height:100%;object-fit:cover;display:block;border:2px solid var(--sk-gold);border-radius:6px;
+ box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 0 1px rgba(92,200,255,.35)}
+/* fly-in fragments: they swoop in from the side, hang for a breath, then fade away. */
+.sk-story .sk-ov.sk-fly.sk-shown{animation:sk-flyin .55s ease-out}
+.sk-story .sk-ov.sk-gone{opacity:0;pointer-events:none}
+/* stuck fragments: they stay on the wall, and the player can tap one to look closer. */
+.sk-story .sk-ov.sk-stick{pointer-events:auto;cursor:pointer}
+.sk-story .sk-ov.sk-focus{transform:scale(1.45) rotate(0deg)!important;z-index:9;transition:transform .3s ease,opacity .4s ease}
+.sk-story .sk-ov.sk-focus img{border-width:3px;box-shadow:0 14px 44px rgba(0,0,0,.75),0 0 0 2px var(--sk-gold)}
+@keyframes sk-flyin{0%{opacity:0;transform:translate(18cqw,-10cqh) rotate(9deg) scale(.7)}60%{opacity:1}100%{opacity:1;transform:translate(0,0) rotate(var(--sk-rot,0deg)) scale(1)}}
+/* panic: the stage blurs and trembles while Moss is losing it. Cleared by the flip. */
+.sk-story.sk-panic .sk-stage{filter:blur(2px) saturate(.75);animation:sk-panshake 1.1s ease-in-out infinite}
+.sk-story.sk-panic .sk-cast{animation:sk-panshake 1.1s ease-in-out infinite}
+@keyframes sk-panshake{0%,100%{transform:translate(0,0)}25%{transform:translate(-.4%,.3%)}50%{transform:translate(.35%,-.25%)}75%{transform:translate(-.25%,-.3%)}}
+/* settling: the flip does not snap the panic off. For about a second the tremble decays
+   and the blur fades while the memory takes over, so the live scene arrives calm. */
+.sk-story.sk-panic.sk-settle .sk-stage{filter:blur(0) saturate(1);animation:sk-settle 1.1s ease-out}
+.sk-story.sk-panic.sk-settle .sk-cast{animation:sk-settle 1.1s ease-out}
+@keyframes sk-settle{0%{transform:translate(-.35%,.25%)}100%{transform:translate(0,0)}}
+/* time cue: the caption that says we have switched back in time. */
+.sk-story .sk-timecue{position:absolute;left:50%;top:36cqh;transform:translateX(-50%);z-index:6;pointer-events:none;
+ font:700 clamp(18px,2.2cqw,34px)/1.2 system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--sk-gold);
+ text-shadow:0 2px 18px rgba(0,0,0,.9);opacity:0;transition:opacity .5s ease;white-space:nowrap}
+.sk-story .sk-timecue.sk-shown{opacity:1}
+.sk-story .sk-ov-1{--sk-rot:-3deg;left:5%;top:5%;width:27cqw;aspect-ratio:4/3;transform:rotate(var(--sk-rot))}
+.sk-story .sk-ov-2{--sk-rot:2deg;left:37%;top:3%;width:29cqw;aspect-ratio:4/3;transform:rotate(var(--sk-rot))}
+.sk-story .sk-ov-3{--sk-rot:3deg;right:4%;top:7%;width:25cqw;aspect-ratio:4/3;transform:rotate(var(--sk-rot))}
+.sk-story .sk-ov-4{--sk-rot:2deg;left:8%;top:33%;width:27cqw;aspect-ratio:4/3;transform:rotate(var(--sk-rot))}
+.sk-story .sk-ov-5{--sk-rot:-2deg;left:39%;top:35%;width:28cqw;aspect-ratio:4/3;transform:rotate(var(--sk-rot))}
+.sk-story .sk-ov-6{--sk-rot:-3deg;right:5%;top:31%;width:26cqw;aspect-ratio:4/3;transform:rotate(var(--sk-rot))}
+/* floating teacher: one portrait, centred over the scene or the sim map, gently bobbing.
+   It is not a side portrait — it floats, and the dialogue box stays below it. */
+.sk-story .sk-teacher{position:absolute;left:50%;top:4cqh;height:min(52cqh,62cqw);aspect-ratio:3/4;transform:translateX(-50%);
+ opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:4}
+.sk-story .sk-teacher.sk-shown{opacity:1}
+.sk-story .sk-teacher img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;
+ filter:drop-shadow(0 0 22px rgba(92,200,255,.35));animation:sk-float 5s ease-in-out infinite}
+/* sim map: no artwork. The player draws the engine's own hex map live (SVG, pointy-top
+   axial hexes, zoomed in) when the scene's stage has map:true. */
+.sk-story .sk-mapgrid{position:absolute;inset:0;z-index:0;display:none;background:#070b16}
+.sk-story .sk-mapgrid.sk-shown{display:block}
+.sk-story .sk-mapgrid svg{width:100%;height:100%;display:block}
+.sk-story.sk-map .sk-bg{opacity:0}
 /* ship display */
 .sk-story .sk-ship{position:absolute;left:50%;top:8cqh;width:min(64cqw,560px);transform:translateX(-50%) scale(.92);opacity:0;transition:opacity .35s ease,transform .35s ease;pointer-events:none;text-align:center;z-index:3}
 .sk-story .sk-ship.sk-shown{opacity:1;transform:translateX(-50%) scale(1)}
@@ -254,6 +306,8 @@ const CSS = `
 }
 @media (prefers-reduced-motion: reduce){
  .sk-story .sk-bg,.sk-story .sk-por,.sk-story .sk-ship,.sk-story .sk-comms,.sk-story .sk-bark{transition:none}
+ .sk-story.sk-panic .sk-stage,.sk-story.sk-panic .sk-cast,.sk-story.sk-panic.sk-settle .sk-stage,.sk-story.sk-panic.sk-settle .sk-cast,.sk-story .sk-ov.sk-fly.sk-shown{animation:none}
+ .sk-story.sk-panic .sk-stage{filter:blur(1px)}
  .sk-story .sk-ship img,.sk-story .sk-glyphs .sk-g,.sk-story .sk-glyphs .sk-weave,.sk-story .sk-comms .sk-screen::after,.sk-story .sk-box.sk-done .sk-next,.sk-story .sk-comms.sk-mimic .sk-screen img{animation:none}
  .sk-story.sk-fx-shake .sk-stage,.sk-story.sk-fx-shake .sk-cast,.sk-story.sk-fx-shake .sk-ship,.sk-story.sk-fx-glitch .sk-stage,.sk-story.sk-fx-glitch .sk-cast{animation:none}
  .sk-story.sk-fx-flash .sk-fx{animation:sk-flash-soft .3s linear}
