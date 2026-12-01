@@ -3,7 +3,7 @@
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { guideView, start, apply, attempt, buildChapter, applyResult, newCampaign, nextNodes, isLocked, campaignMove, importGame, exportGame, cannotLose, skipChapterGuides, takeChapterWin, noteGuideUi, gap } from '../engine/index.js';
+import { guideView, start, apply, attempt, buildChapter, applyResult, newCampaign, nextNodes, isLocked, autoNext, campaignMove, importGame, exportGame, cannotLose, skipChapterGuides, takeChapterWin, noteGuideUi, gap } from '../engine/index.js';
 import { applyHits } from '../engine/damage.js';
 import { shippedFiles } from './helpers.js';
 import { camp } from '../campaign/tools/lib.mjs';
@@ -297,6 +297,22 @@ test('The Weave: ch4b stays locked at the fork and opens after chapter 5', () =>
   const scenes = g.events.filter((e) => e.t === 'scene').map((e) => e.id);
   assert.deepEqual(scenes, ['ch4b_panic', 'ch4b_whisper', 'ch4b_montage', 'ch4b_training', 'ch4b_ores']);
 });
+
+test('autoNext still returns ch4b after it has been completed, so a replay of chapter 5 continues', () => {
+  const campaignDoc = camp('campaign.yaml');
+  let p = newCampaign(campaignDoc);
+  p.completed = ['ch1', 'ch2', 'ch3'];
+  assert.equal(autoNext(campaignDoc, p, 'ch5'), null);          // ch4b still locked (unlock_after is ch5)
+  assert.equal(autoNext(campaignDoc, p, 'ch5', true), 'ch4b');  // a test run skips the lock
+  p.completed = ['ch1', 'ch2', 'ch3', 'ch4a', 'ch5'];
+  assert.equal(autoNext(campaignDoc, p, 'ch5'), 'ch4b');
+  assert.deepEqual(nextNodes(campaignDoc, p).map((n) => n.id), ['ch4b']);
+  p.completed = ['ch1', 'ch2', 'ch3', 'ch4a', 'ch5', 'ch4b'];
+  assert.deepEqual(nextNodes(campaignDoc, p).map((n) => n.id), []);
+  assert.equal(autoNext(campaignDoc, p, 'ch5'), 'ch4b');        // still, on a replay
+  assert.equal(autoNext(campaignDoc, p, 'ch3'), null);          // the fork must not auto-start ch4b
+});
+
 
 test('the computer follows its profile and its choices are repeatable', () => {
   const ch = chapter({ enemy: { ships: ['seed'], deployment: [{ ship: 'seed', at: [0, -7] }], ai: { default: 'sitter' } } });

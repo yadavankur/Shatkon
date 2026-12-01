@@ -42,6 +42,23 @@ export function nextNodes(campaignDoc, progress) {
   return (C.nodes || []).filter((n) => open.has(n.id) && !done.has(n.id) && !isLocked(n, progress));
 }
 
+// A chapter listed in `next` with auto: true should play straight after this one,
+// even if it has already been completed (a replay). nextNodes omits finished
+// chapters, so it must not be used for this. Test runs skip the lock check
+// because they do not write progress.
+export function autoNext(campaignDoc, progress, fromId, test) {
+  const C = inner(campaignDoc, 'campaign');
+  const node = (C.nodes || []).find((n) => n.id === fromId);
+  // A fork (chapter 3) lists ch4b in next, but that path is chosen on the map, never auto-started.
+  if (!node || node.fork_scene) return null;
+  return (node.next || []).find((id) => {
+    const n = (C.nodes || []).find((x) => x.id === id);
+    if (!n || !n.auto) return false;
+    if (test) return true;
+    return !isLocked(n, progress);
+  }) || null;
+}
+
 // Pick a ship's hull for this chapter: "<id>@<chapter>" beats a carried-over hull (a graft
 // made in an earlier battle), which beats the newest earlier "<id>@<chapter>", then "<id>".
 function hullFor(shipsDoc, id, chapterId, order, progress) {
