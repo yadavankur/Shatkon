@@ -201,14 +201,16 @@ export function storyEvents(game) {
 }
 
 // If the finished chapter lists an auto node that is now open, start it instead of the end card.
-function autoChapter(fromId) {
+// A test run does not write progress, so it looks only at the graph (and starts the next
+// chapter as another test, leaving the campaign save alone).
+function autoChapter(fromId, test) {
   const C = data && data.campaign && data.campaign.campaign;
   if (!C) return null;
   const node = C.nodes.find((n) => n.id === fromId);
-  const open = new Set(E.nextNodes(data.campaign, progress).map((n) => n.id));
+  const open = test ? null : new Set(E.nextNodes(data.campaign, progress).map((n) => n.id));
   return (node && node.next || []).find((id) => {
     const n = C.nodes.find((x) => x.id === id);
-    return n && n.auto && open.has(id) && data.chapters[id];
+    return n && n.auto && data.chapters[id] && (test || open.has(id));
   }) || null;
 }
 
@@ -222,8 +224,9 @@ async function pump() {
       const result = item.end.script && item.end.script.result;
       if (result === 'win' || result === 'to_be_continued') {
         const fromId = store.get(KEY + '.playing') || (item.end.rules.campaign && item.end.rules.campaign.id);
-        const nxt = autoChapter(fromId);
-        if (nxt) startChapter(nxt, store.get(KEY + '.test') === '1');
+        const test = store.get(KEY + '.test') === '1';
+        const nxt = autoChapter(fromId, test);
+        if (nxt) startChapter(nxt, test);
       }
     }
     else if (item && item.bark) bark(item.bark);
