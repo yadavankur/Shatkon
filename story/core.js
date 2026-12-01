@@ -141,7 +141,7 @@ const CSS = `
  filter:brightness(.42) saturate(.55);transform:translateY(2%)}
 .sk-story .sk-por.sk-shown{opacity:1}
 /* Nobody on stage is speaking (narrator, comms, glyphs): a little less dim than a non-speaker. */
-.sk-story.sk-no-speaker .sk-por{filter:brightness(.54) saturate(.65)}
+.sk-story.sk-no-speaker .sk-por{filter:brightness(.60) saturate(.72)}
 .sk-story .sk-por.sk-speaking{filter:none;transform:translateY(0) scale(1.02);z-index:2}
 .sk-story .sk-por img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block}
 .sk-story .sk-por.sk-left{left:max(-6cqw,-60px)}
