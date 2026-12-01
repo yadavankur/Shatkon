@@ -88,7 +88,7 @@ export async function playScene(sceneId, mountEl, opts = {}) {
   // ----------------------------------------------------------------- DOM
   let restorePos = null;
   if (getComputedStyle(mountEl).position === 'static') { restorePos = mountEl.style.position; mountEl.style.position = 'relative'; }
-  const root = el('div', 'sk-story sk-story-root', mountEl, { role: 'dialog', 'aria-label': 'Story scene', tabindex: '-1', 'data-scene': scene.id });
+  const root = el('div', 'sk-story sk-story-root sk-no-speaker', mountEl, { role: 'dialog', 'aria-label': 'Story scene', tabindex: '-1', 'data-scene': scene.id });
   const stage = el('div', 'sk-stage', root);
   const bgA = el('div', 'sk-bg', stage), bgB = el('div', 'sk-bg', stage);
   el('div', 'sk-vignette', stage);
@@ -235,7 +235,10 @@ export async function playScene(sceneId, mountEl, opts = {}) {
   }
   setStage(scene.stage);
 
-  function highlight(id) { for (const s of slots.values()) s.el.classList.toggle('sk-speaking', !!id && s.id === id); }
+  function highlight(id) {
+    for (const s of slots.values()) s.el.classList.toggle('sk-speaking', !!id && s.id === id);
+    root.classList.toggle('sk-no-speaker', !id);
+  }
   function hideShip() { ship.classList.remove('sk-shown'); }
 
   // --------------------------------------------------------- input
