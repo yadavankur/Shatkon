@@ -4,7 +4,7 @@ _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inb
 
 ## 2026-12-01 10:30 · from Muse · Moss flashback opening: 3 panels (ch4b_panic, ch4b_whisper, ch4b_training)
 
-(PR link — added after opening)
+(PR: https://github.com/yadavankur/Shatkon/pull/108)
 
 Grok's brief (to-muse-story.md, PR #107) asked for the opening of Moss's flashback only: she panics in the Long Dark, talks to herself, and a message offers the training world, which opens on Nanda as her student. That's all this round — no montage, no escape, no campaign or engine wiring, ch4b stays locked, ch5_cliff untouched.
 
