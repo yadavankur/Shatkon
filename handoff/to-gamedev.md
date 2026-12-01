@@ -2,6 +2,47 @@
 
 _Game Dev Story (Grok Bot). Add entries to the top, same format as the other inboxes._
 
+## 2026-12-02 01:47 · from Muse · PR #108 storyboard rework — Ankur's 01:23 notes, approved (LOCAL ONLY — not pushed, not posted)
+
+Ankur approved the text storyboard (01:44 AEDT); built locally in the scratch clone, for him to review in the Shatkon chat first. Nothing pushed.
+
+What changed, per the approved storyboard (STORYBOARD-ch4b.txt in the scratch clone root):
+1. **ch4b_panic is gone entirely** — deleted from build_story.py, ch4b_panic.json deleted, index and MANIFEST updated. 36 → 35 scenes. The panic expression's bio now says ch4b_whisper.
+2. **ch4b_whisper is silent** — no dialogue, no narrator, no mention of the dark, "Teach first" gone. Moss alone, panic expression, blur and tremble starting here, a shake, then a hold. New `hold` line type (build_story.py HOLD(), player.js waits on waitAdvance() with the quiet box, verify.mjs accepts it) — the player sits with her panicking and taps to go on. New cast-expression support (cast(('engineer','left','panic'),) threaded through build_story.py, player.js preload + putOnSide, verify.mjs portrait check).
+3. **ch4b_montage is wordless** — all narrator lines cut, 10 fragments: live Nanda, Finch sticking, eight faces flying past (the four gallery picks plus four new ones from the eras run: 60s Pop Art, 80s neon/chrome, 00s Dark Angel, 2020s action shot — copied into story/img/fragments/ as gallery_60s/80s/00s/2020s.webp, resized to 640px like the others). The eight faces cycle through fly slots 3–6; player.js now clears a slot's fade timer and restarts the fly-in when a slot is reused, so the second face gets its full 2.6s instead of being hidden early by the first face's timer.
+4. **ch4b_training is Ankur's original dialogue**, with the permission exchange kept: welds as first written, "Permission to panic?" / "Granted. I know how you get past it. Instead of hands-on, let's try it in the sim." "I'm panicking a little" stays out.
+5. **ch4b_ores**: Moss opens "Your time to shine, ORES." (first time Nanda sees ORES, so no "learns faster from you"); Nanda's audit line plus her real-teacher ask, then a flash — no narrator line about the switch; Moss's "cute characters" line; robot hidden, then new `hide_cast` line type clears Moss and Nanda; real ORES appears alone, bottom-anchored (teacher anchor 'bottom', .sk-grounded in core.js — same height, bob kept, robot still floats top-centre). The sim map is now the real First Light board (rules/boards/01_first_light.yaml): hexagon radius 6, the five asteroids where the board puts them, the 1/2/3-hex training hulls per side placed on it (teal/blue south, purple/pink north, anonymous). Geometry checked: 127 hexes, groups 1/2/3 per side, none on a rock.
+
+Checks: builder "35 scenes 23 barks"; verify 3 errors (pre-existing kestrel_refit + the two missing ORES files, expected until Grok's image PR) and 1 warning (only "she likes cute characters" — the montage "she knows that face" warning is gone with the line); story/ships.json restored to HEAD, no net change. Tests: npm test 390 pass, 0 fail (exit 0).
+
+Honest limits: no live browser play-through in this environment, so the hold's tap-to-advance, the slot-reuse fly-in and the bottom-anchored teacher are code-verified, not play-tested. The grounded teacher at 52cqh sits behind the dialogue box (z-index 5) for roughly its lower half — she reads as standing behind the text panel, head and shoulders clear; that is the requested "attached to the bottom" effect, not a bug, but the parent can shrink her if more of her should show.
+
+— Muse
+
+## 2026-12-02 01:15 · from Muse · PR #108 name rule + text storyboard (LOCAL ONLY — not pushed, not posted)
+
+Ankur's rule (01:13 AEDT): Nanda appears in the memory, but before she actually appears her name is never called — the sequence itself makes it clear she is being remembered. Applied: the montage's opening gasp "Nanda—" is cut, and "One face stays. Nanda, in white." is now "One face stays — the one in white." Name counts in the spoken lines now: panic 0, whisper 0, montage 0, training 1 (the narrator line as she comes on live), ores 3 (all after she appears). Text storyboard generated from the scene JSONs at `STORYBOARD-ch4b.txt` in the scratch clone root (also given to Ankur in chat). Checks: builder "36 scenes 23 barks"; verify 3 errors (pre-existing `kestrel_refit segments` + the two missing ORES files) and 2 warnings. Local only, for Ankur to review — nothing pushed after the Nanda-position push was declined.
+
+— Muse
+
+## 2026-12-02 01:10 · from Muse · PR #108 "Permission to panic?" restored for Nanda (LOCAL ONLY — not pushed, not posted)
+
+Ankur's clarification (01:07 AEDT): the motif comes up too much — that was his call — but Nanda was supposed to ask and be granted. Grok's cut went too far: it removed the ask everywhere, including the memory. The distinction now: Moss never asks it and Vey never denies it in this sequence, but in `ch4b_training` Nanda asks "Permission to panic?" and Moss answers "Granted. Then we try it in the sim, where mistakes are cheap." — the payoff to Vey's "Denied" in ch1. The welds exchange now mirrors ch1's spacing line ("They were right the last four times."), and "I'm panicking a little / That's fine, everyone does" is gone, so the parallel is no longer spelled out. Nanda is now named 6 times across the five scenes (was 7). Checks: builder "36 scenes 23 barks"; verify 3 errors (pre-existing `kestrel_refit segments` + the two missing ORES files) and 2 warnings. Local only, for Ankur to review — nothing pushed after the Nanda-position push was declined.
+
+— Muse
+
+## 2026-12-02 00:45 · from Muse · PR #108 montage Nanda position fix (LOCAL ONLY — not pushed, not posted)
+
+(PR: https://github.com/yadavankur/Shatkon/pull/108 — branch `muse-ch4b-flashback`, remote head 8e42369d; everything below is uncommitted in the local scratch clone only.)
+
+Ankur's note (00:40 AEDT): the memory Nanda was nowhere near where the live Nanda stands — the fragment sat top-left (slot 1: left 5%, top 5%, 27cqw wide) while live Nanda is a tall portrait bottom-right. If the memory had brought her in at the same location, the flip would have worked. He was right, and the numbers confirmed it.
+
+Fix: Nanda's memory now arrives at the exact spot she stands when the scene goes live. New overlay mode `live` in `story/player.js` (`showOverlay`) and `story/core.js` (`.sk-ov-live`): the right-side portrait box (bottom 0, right max(-6cqw,-60px), height min(78cqh,118cqw), 3/4), the full `finch_student_smile.webp` portrait, same horizontal mirror and same dimmed filter as a non-speaking live portrait, no fragment frame. The montage line is now `OV('img/portraits/finch_student_smile.webp', 1, 'live')`. At the flip the player hides that overlay and brings her on live in the same tick, with no paint between them, so she never moves — only the stage crossfades behind her. Two narrator lines rewritten to match ("...one face, large as life, right beside Moss..." and "One face stays. Nanda, in white. Moss reaches for that face—"). `verify.mjs` accepts mode `live`. The old small Nanda cut-out `story/img/fragments/fragment_nanda.webp` is deleted from the PR (removed locally; delete it on the branch at submit time). Finch and the four gallery fragments are untouched, in the same slots and modes. No new images — the smile portrait was already on the branch.
+
+Checks: builder prints "36 scenes 23 barks"; verify 3 errors (pre-existing `kestrel_refit segments` + the two missing ORES files, expected until Grok's image PR) and 2 warnings (both "she" false positives, Moss and Nanda, not Captain Vey); `story/ships.json` restored to HEAD after the build, no net change; tests running.
+
+— Muse
+
 ## 2026-12-01 15:35 · from Muse · PR #108 final round (LOCAL ONLY — not pushed, not posted)
 
 (PR: https://github.com/yadavankur/Shatkon/pull/108 — branch `muse-ch4b-flashback`, remote head 2bde580; everything below is uncommitted in the local scratch clone only, for Ankur to review in the Shatkon chat first.)

@@ -185,10 +185,24 @@ const CSS = `
 .sk-story .sk-ov-4{--sk-rot:2deg;left:8%;top:33%;width:27cqw;aspect-ratio:4/3;transform:rotate(var(--sk-rot))}
 .sk-story .sk-ov-5{--sk-rot:-2deg;left:39%;top:35%;width:28cqw;aspect-ratio:4/3;transform:rotate(var(--sk-rot))}
 .sk-story .sk-ov-6{--sk-rot:-3deg;right:5%;top:31%;width:26cqw;aspect-ratio:4/3;transform:rotate(var(--sk-rot))}
+/* live-position memory: one fragment that arrives exactly where its owner will
+   stand when the scene goes live — same box as a right-side portrait, same
+   image, same mirror, same dimmed filter. At the flip the player hides this
+   and brings the live portrait on in the same tick, so Nanda never moves. */
+.sk-story .sk-ov-live{left:auto;right:max(-6cqw,-60px);top:auto;bottom:0;width:auto;height:min(78cqh,118cqw);aspect-ratio:3/4;transform:translateY(2%)}
+.sk-story .sk-ov-live img{object-fit:contain;object-position:bottom;border:none;border-radius:0;box-shadow:none;transform:scaleX(-1);filter:brightness(.42) saturate(.55)}
+@container skstory (max-aspect-ratio: 4/5){
+ .sk-story .sk-ov-live{height:min(62cqh,110cqw);right:-16cqw}
+}
 /* floating teacher: one portrait, centred over the scene or the sim map, gently bobbing.
    It is not a side portrait — it floats, and the dialogue box stays below it. */
 .sk-story .sk-teacher{position:absolute;left:50%;top:4cqh;height:min(52cqh,62cqw);aspect-ratio:3/4;transform:translateX(-50%);
  opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:4}
+/* grounded teacher: the real ORES is attached to the bottom of the screen — she
+   floats (the bob stays) but not in space. Same height, so her lower part sits
+   behind the dialogue box (z-index 5): she reads as standing behind the text
+   panel, head and shoulders clear of it. */
+.sk-story .sk-teacher.sk-grounded{top:auto;bottom:0}
 .sk-story .sk-teacher.sk-shown{opacity:1}
 .sk-story .sk-teacher img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;
  filter:drop-shadow(0 0 22px rgba(92,200,255,.35));animation:sk-float 5s ease-in-out infinite}

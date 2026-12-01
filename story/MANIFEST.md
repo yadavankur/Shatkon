@@ -33,7 +33,7 @@ showBark('b1_seed_shield', battleEl, { captain: 'captain_a' });  // non-blocking
 
 ## Scene and bark ids
 
-All 29 originally required scenes, plus `ch5_defeat` (added), `ch1_hurl` (v2) and the five `ch4b_*` flashback-opening scenes, are present: 36 scenes. All 23 barks are present (19 original plus 4 from v2). Nothing was renamed.
+All 29 originally required scenes, plus `ch5_defeat` (added), `ch1_hurl` (v2) and the four `ch4b_*` flashback-opening scenes, are present: 35 scenes. All 23 barks are present (19 original plus 4 from v2). Nothing was renamed.
 
 | chapter | scenes |
 |---|---|
@@ -41,7 +41,7 @@ All 29 originally required scenes, plus `ch5_defeat` (added), `ch1_hurl` (v2) an
 | 2 Quiet Water | ch2_intro, ch2_contact*, ch2_first_mine*, ch2_victory, ch2_salvage (unlocks shield), ch2_defeat |
 | 3 The Splitting | ch3_intro, ch3_split*, ch3_despair*, ch3_li_arrives*, ch3_victory (point_defence), ch3_reunion (comms, seeker_drone, docking_clamps, halcyon, tern), ch3_defeat |
 | 4 The Fork / Ashfall | ch4_fork (choice), ch4a_intro, ch4a_graft_found (hull_graft), ch4a_outro, ch4a_defeat |
-| 4B The Long Dark (flashback opening) | ch4b_panic, ch4b_whisper (present day), ch4b_montage, ch4b_training, ch4b_ores (flashback) |
+| 4B The Long Dark (flashback opening) | ch4b_whisper (present day, silent), ch4b_montage, ch4b_training, ch4b_ores (flashback) |
 | 5 The Bloom | ch5_intro, ch5_bloom*, ch5_seam_wakes*, ch5_li_moves*, ch5_cliff, **ch5_defeat (added)** |
 
 `*` marks mid-battle scenes, which have 3–8 lines (checked). Defeat scenes have 2–3 lines and push for another try.
@@ -105,7 +105,7 @@ b5_li_coming. **v2:** b1_weapons_gone, b1_hurl_wren, b1_hurl_kite, b2_dead_in_wa
    * Script: `finch_down` → `b1_weapons_gone` (both escorts' weapons destroyed, with a round fallback) → `b1_hurl_wren` + `b1_hurl_kite` → scene `ch1_hurl`. Then remove wren and kite and strip the Seed's shield (or ram both end cells).
    * `roster_remove: [finch, wren, kite]`.
    * ch2: a mine hit sets the Seed's thrust to 0. Fire `b2_dead_in_water`.
-6. `ch4_fork` returns `{choice:'ch4a'}` (ch4b locks itself after its talk-down). Route it to node `ch4a`.
+6. `ch4_fork` returns `{choice:'ch4a'}` (ch4b locks itself after it plays). Route it to node `ch4a`.
 7. **Hull → ship-image lookup** (campaign hull key → `ships.json` id):
 
 | campaign hull | story ship id |
@@ -164,7 +164,7 @@ brief's fixed ids were unaffected.
 * The right-hand portrait is mirrored so faces turn inward.
 * A speaker not in the cast takes a free side, or replaces the non-captain side.
 * The Skip button ends the lines but still shows ch4_fork's choice. Choosing ch4b plays its
-  talk-down, locks it ("Signal lost") and shows the choice again. Only ch4a resolves.
+  flashback opening, locks it ("Signal lost") and shows the choice again. Only ch4a resolves.
 * Ch5 ends on Li turning Halcyon toward Kestrel ("See you at Meridian, Vey.", then a fade and
   "End of Chapter Five."). Li's sacrifice is not written.
 * Replay tells:
@@ -179,17 +179,21 @@ brief's fixed ids were unaffected.
   Pillow. They are not generated images, so every hex matches its segments exactly.
 * **Overlays (ch4b):** `overlay` lines stack fragment images over the live scene (slots 1–6,
   above the portraits, so Moss never covers a fragment); `mode: fly` fades away after a
-  beat, `mode: stick` stays and can be tapped to look closer. `blur` turns the panic blur
+  beat, `mode: stick` stays and can be tapped to look closer. A slot reused for a later
+  face restarts the fly-in and gets a fresh fade timer. `blur` turns the panic blur
   and shake on/off; `flip` eases them out over about a second while the stage crossfades,
   the remembered character comes on live, and a time cue ("6 months ago") says we have
-  gone back in time. `teacher` floats a teacher portrait over the scene — used over the
-  code-drawn hex map in `ch4b_ores`, where the sim map is drawn live from the engine's
-  pointy-top hex geometry, not an artwork file. `teacher` lines take an optional
-  expression (default neutral); a speaker line by the floating teacher changes
-  the floating portrait to that line's expression, so ORES smiles for the
-  greeting and goes neutral for the sim. The sim map shows a 1-hex, a 2-hex
-  pair and a 3-hex line on each side — simple generic training hulls, never a
-  named ship.
+  gone back in time. `hold` is a silent beat: the quiet dialogue box waits for the
+  player's tap. `hide_cast` clears the side portraits. `teacher` floats a teacher portrait
+  over the scene — used over the sim map in `ch4b_ores`, where the map is the First Light
+  board (rules/boards/01_first_light.yaml) drawn live from the engine's pointy-top hex
+  geometry, not an artwork file. `teacher` lines take an optional expression (default
+  neutral); a speaker line by the floating teacher changes the floating portrait to that
+  line's expression, so ORES smiles for the greeting and goes neutral for the sim. A
+  teacher line can anchor her to the bottom of the screen (`anchor: 'bottom'`) instead
+  of floating top-centre — the real ORES is grounded, not floating in space. The sim map
+  shows a 1-hex, a 2-hex pair and a 3-hex line on each side — simple generic training
+  hulls, never a named ship.
 * **Delivery:** a zip with `story/` at its root. v2 is delivered as a zip only; nothing was pushed to GitHub. `story/tools/` holds the authoring and check scripts. The raw art sources (`src/`) are not shipped.
 
 ## Verification
@@ -352,11 +356,10 @@ brief's fixed ids were unaffected.
 | `scenes/ch4a_graft_found.json` | 2.3 KB | ch4 salvage, stage salvage_wreck, 13 lines |
 | `scenes/ch4a_intro.json` | 1.4 KB | ch4 intro, stage ashfall_outpost, 9 lines |
 | `scenes/ch4a_outro.json` | 1.5 KB | ch4 outro, stage kestrel_bridge, 11 lines |
-| `scenes/ch4b_montage.json` | 1.5 KB | ch4b flashback, stage kestrel_engine_bay (live panic scene), 14 lines (6 overlays, blur, flip to live Nanda) |
-| `scenes/ch4b_ores.json` | 1.4 KB | ch4b flashback, stage sim_map (code-drawn hex grid), 14 lines (robot ORES, Moss flips a switch, then real ORES as floating teacher — smile for the greeting, neutral for the sim) |
-| `scenes/ch4b_panic.json` | 1.3 KB | ch4b present day, stage kestrel_engine_bay, 9 lines (new `panic` expression) |
-| `scenes/ch4b_training.json` | 1.0 KB | ch4b flashback, stage training_bay, 6 lines (no choice — the memory takes over straight from the montage) |
-| `scenes/ch4b_whisper.json` | 0.6 KB | ch4b present day, stage kestrel_engine_bay, 4 lines |
+| `scenes/ch4b_montage.json` | 1.7 KB | ch4b flashback, stage kestrel_engine_bay (live panic scene), 13 lines, wordless (glitch, blur, 10 overlays — live Nanda, Finch, 8 flying faces — flip to live Nanda) |
+| `scenes/ch4b_ores.json` | 1.5 KB | ch4b flashback, stage sim_map (First Light board, drawn live), 14 lines (robot ORES, audit joke + real-teacher ask, flash, then real ORES alone, bottom-anchored — smile for the greeting, neutral for the sim) |
+| `scenes/ch4b_training.json` | 1.0 KB | ch4b flashback, stage training_bay, 5 lines (Ankur's original dialogue + "Permission to panic?" / "Granted" — the memory takes over straight from the montage) |
+| `scenes/ch4b_whisper.json` | 0.4 KB | ch4b present day, stage kestrel_engine_bay, 3 lines, silent (blur, shake, hold — Moss alone, panic expression) |
 | `scenes/ch5_bloom.json` | 0.9 KB | ch5 mid_battle, stage vista_bloom, 6 lines |
 | `scenes/ch5_cliff.json` | 1.2 KB | ch5 cliff, stage vista_bloom, 11 lines |
 | `scenes/ch5_defeat.json` | 0.5 KB | ch5 defeat, stage vista_bloom, 2 lines |
