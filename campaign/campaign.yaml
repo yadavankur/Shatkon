@@ -21,10 +21,12 @@ campaign:
     - { id: ch2,  title: "Quiet Water",   file: chapters/ch2_quiet_water.yaml,   at: [0.50, 0.72], next: [ch3] }
     - { id: ch3,  title: "The Splitting", file: chapters/ch3_splitting.yaml,     at: [0.50, 0.55], next: [ch4a, ch4b], fork_scene: ch4_fork }
     - { id: ch4a, title: "Ashfall",       file: chapters/ch4a_ashfall.yaml,      at: [0.30, 0.38], next: [ch5] }
-    - { id: ch4b, title: "The Long Dark", locked: true, locked_text: "Signal lost", at: [0.72, 0.38], next: [] }
-    - { id: ch5,  title: "The Bloom",     file: chapters/ch5_bloom.yaml,         at: [0.50, 0.20], next: [] }
+    - { id: ch4b, title: "The Long Dark", file: chapters/ch4b_long_dark.yaml, locked: true, locked_text: "Signal lost", unlock_after: ch5, auto: true, at: [0.72, 0.38], next: [] }
+    - { id: ch5,  title: "The Bloom",     file: chapters/ch5_bloom.yaml,         at: [0.50, 0.20], next: [ch4b] }
   # The fork (ch3 -> ch4a | ch4b): after ch3 is won, scene ch4_fork plays on the campaign map.
   # Its choice resolves to "ch4a" (picking ch4b plays the crew's objection, greys ch4b out as
-  # "Signal lost" and asks again). ch4b stays locked on the map for a later chapter.
-  # ch5 ends with result to_be_continued: the campaign screen shows "To be continued" and
-  # saves the state (the engine marks ch5 completed; its rewards are empty).
+  # "Signal lost" and asks again). ch4b stays locked on the map until chapter 5 is completed
+  # (unlock_after: ch5), so the fork still cannot take that path.
+  # After the chapter 5 cliffhanger (ch5_cliff, "End of Chapter Five"), the game starts ch4b
+  # automatically (auto: true) and plays Moss's panic and the training flashback. There is no
+  # battle yet: the opening ends to_be_continued after the ORES handover.

@@ -26,12 +26,20 @@ export function newCampaign(campaignDoc) {
   };
 }
 
+// A locked map node stays closed until the chapter named in unlock_after is completed.
+export function isLocked(node, progress) {
+  if (!node || !node.locked) return false;
+  const after = node.unlock_after;
+  if (after && (progress && progress.completed || []).includes(after)) return false;
+  return true;
+}
+
 // Which chapters can be played now: the start node, and anything a completed node leads to.
 export function nextNodes(campaignDoc, progress) {
   const C = inner(campaignDoc, 'campaign'), done = new Set(progress.completed);
   const open = new Set(done.size ? [] : [C.start]);
   for (const n of C.nodes || []) if (done.has(n.id)) for (const x of n.next || []) open.add(x);
-  return (C.nodes || []).filter((n) => open.has(n.id) && !done.has(n.id) && !n.locked);
+  return (C.nodes || []).filter((n) => open.has(n.id) && !done.has(n.id) && !isLocked(n, progress));
 }
 
 // Pick a ship's hull for this chapter: "<id>@<chapter>" beats a carried-over hull (a graft

@@ -1,0 +1,50 @@
+# ============================================================
+#  CHAPTER 4B  -  THE LONG DARK
+#  Story opening only: after the chapter 5 cliffhanger the game comes here automatically.
+#  Moss panics in the engine bay, the memories take over, and ORES takes the sim. There is
+#  no battle yet, so the script ends to_be_continued after the handover.
+#
+#  The map and the reserve flagship exist only so the chapter can load. Nothing is spawned,
+#  and the board is never played.
+# ============================================================
+
+chapter:
+  id: ch4b
+  title: "The Long Dark"
+  world: world_v0.4.yaml
+  world_overrides:
+    "turns.turn_limit": 2
+  map: maps/ch4b_long_dark.yaml
+
+  player:
+    ships: [kestrel]                     # hull kestrel@ch4a, or the grafted hull carried out of ch5
+    deployment:
+      - { ship: kestrel, at: [0, 5] }    # fits the 4-cell ch4a hull and the 6-cell grafted hull
+
+  enemy:
+    ships: []
+    deployment: []
+
+  groups:
+    # Never spawned. A chapter fleet needs a flagship; this one stays in reserve.
+    later:
+      side: enemy
+      ships: [seed]
+      zone: later_entry
+      at:
+        seed: [0, -5]
+
+  script:
+    - id: opening
+      when: start
+      do:
+        - scene: ch4b_whisper
+        - scene: ch4b_montage
+        - scene: ch4b_training
+        - scene: ch4b_ores
+        - end: { result: to_be_continued }
+
+  win:  []
+  lose: []
+  scenes: { intro: ch4b_panic, win: [], lose: [] }
+  rewards: {}
