@@ -1,6 +1,6 @@
 {
  "id": "ch4b_montage",
- "stage": "memory_fragments",
+ "stage": "kestrel_engine_bay",
  "cast": [
   {
    "id": "engineer",
@@ -26,7 +26,7 @@
   },
   {
    "speaker": "narrator",
-   "text": "Small and bright, stacked over the dark: Nanda in the workshop, glasses on, the same bob."
+   "text": "Small and bright, stacked over the dark. Moss’s chest loosens, just a fraction — she knows that face."
   },
   {
    "overlay": "img/fragments/fragment_finch.webp",
@@ -35,7 +35,7 @@
   },
   {
    "speaker": "narrator",
-   "text": "A weld, white-hot. A laugh. Finch, whole and flying."
+   "text": "Finch, whole and flying."
   },
   {
    "overlay": "img/fragments/gallery_black.webp",

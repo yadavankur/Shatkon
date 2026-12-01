@@ -84,7 +84,7 @@ function checkLines(sid, lines, ctx) {
     if (ln.hide_overlays !== undefined) continue;
     if (ln.blur !== undefined) { if (typeof ln.blur !== 'boolean') err(`${where} blur must be true/false`); continue; }
     if (ln.flip !== undefined) { const f = ln.flip; if (!chars[f.character]) err(`${where} flip to unknown character ${f.character}`); else if (!chars[f.character]?.portraits[f.expression || 'smile']) err(`${where} flip character ${f.character} lacks expression ${f.expression || 'smile'}`); if (!stages[f.stage]) err(`${where} flip to unknown stage ${f.stage}`); if (typeof f.cue !== 'string' || !f.cue.trim()) err(`${where} flip needs a time cue`); continue; }
-    if (ln.teacher !== undefined) { if (!chars[ln.teacher]) err(`${where} unknown teacher ${ln.teacher}`); else if (!chars[ln.teacher]?.portraits?.neutral) err(`${where} teacher ${ln.teacher} has no neutral portrait`); continue; }
+    if (ln.teacher !== undefined) { if (!chars[ln.teacher]) err(`${where} unknown teacher ${ln.teacher}`); else { const ex = ln.expression || 'neutral'; const p = chars[ln.teacher]?.portraits?.[ex]; if (!p) err(`${where} teacher ${ln.teacher} has no ${ex} portrait`); else if (!fs.existsSync(path.join(ROOT, p))) err(`${where} missing image ${p}`); } continue; }
     if (ln.hide_teacher !== undefined) continue;
     if (!ln.speaker) { err(`${where} has no speaker/stage/effect/show_ship (${keys})`); continue; }
     if (!speakers.has(ln.speaker)) err(`${where} unknown speaker ${ln.speaker}`);

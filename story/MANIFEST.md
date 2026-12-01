@@ -184,7 +184,12 @@ brief's fixed ids were unaffected.
   the remembered character comes on live, and a time cue ("6 months ago") says we have
   gone back in time. `teacher` floats a teacher portrait over the scene — used over the
   code-drawn hex map in `ch4b_ores`, where the sim map is drawn live from the engine's
-  pointy-top hex geometry, not an artwork file.
+  pointy-top hex geometry, not an artwork file. `teacher` lines take an optional
+  expression (default neutral); a speaker line by the floating teacher changes
+  the floating portrait to that line's expression, so ORES smiles for the
+  greeting and goes neutral for the sim. The sim map shows a 1-hex, a 2-hex
+  pair and a 3-hex line on each side — simple generic training hulls, never a
+  named ship.
 * **Delivery:** a zip with `story/` at its root. v2 is delivered as a zip only; nothing was pushed to GitHub. `story/tools/` holds the authoring and check scripts. The raw art sources (`src/`) are not shipped.
 
 ## Verification
@@ -347,8 +352,8 @@ brief's fixed ids were unaffected.
 | `scenes/ch4a_graft_found.json` | 2.3 KB | ch4 salvage, stage salvage_wreck, 13 lines |
 | `scenes/ch4a_intro.json` | 1.4 KB | ch4 intro, stage ashfall_outpost, 9 lines |
 | `scenes/ch4a_outro.json` | 1.5 KB | ch4 outro, stage kestrel_bridge, 11 lines |
-| `scenes/ch4b_montage.json` | 1.5 KB | ch4b flashback, stage memory_fragments, 14 lines (6 overlays, blur, flip to live Nanda) |
-| `scenes/ch4b_ores.json` | 1.3 KB | ch4b flashback, stage sim_map (code-drawn hex grid), 12 lines (robot ORES, then real ORES as floating teacher) |
+| `scenes/ch4b_montage.json` | 1.5 KB | ch4b flashback, stage kestrel_engine_bay (live panic scene), 14 lines (6 overlays, blur, flip to live Nanda) |
+| `scenes/ch4b_ores.json` | 1.4 KB | ch4b flashback, stage sim_map (code-drawn hex grid), 14 lines (robot ORES, Moss flips a switch, then real ORES as floating teacher — smile for the greeting, neutral for the sim) |
 | `scenes/ch4b_panic.json` | 1.3 KB | ch4b present day, stage kestrel_engine_bay, 9 lines (new `panic` expression) |
 | `scenes/ch4b_training.json` | 1.0 KB | ch4b flashback, stage training_bay, 6 lines (no choice — the memory takes over straight from the montage) |
 | `scenes/ch4b_whisper.json` | 0.6 KB | ch4b present day, stage kestrel_engine_bay, 4 lines |

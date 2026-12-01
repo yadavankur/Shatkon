@@ -108,9 +108,10 @@
   "title": "Tutorial trainer (the real one)",
   "color": "#5cc8ff",
   "portraits": {
-   "neutral": "img/portraits/ores_trainer_neutral.webp"
+   "neutral": "img/portraits/ores_trainer_neutral.webp",
+   "smile": "img/portraits/ores_trainer_smile.webp"
   },
-  "bio": "The real ORES: the young woman in the black bodysuit from the tutorial trainer art (scene-editor pose 17, thumbs-up wink). Only the 161x240 thumbnail exists in the repo, upscaled to 768x1024 for the story player — soft, low quality, to be replaced with a full-quality render later. Only a neutral portrait exists; ch4b_ores shows her as a floating teacher overlay, never as a side portrait."
+  "bio": "The real ORES: the young woman in the black bodysuit from the tutorial trainer art. Two full-size pictures (neutral: serious, pointing, for the sim; smile: thumbs-up wink, for the reveal) are coming in a separate image PR from Grok after this one is final — until then ores_trainer_neutral.webp and ores_trainer_smile.webp do not exist and the checker reports them missing. ch4b_ores shows her as a floating teacher overlay, never as a side portrait."
  },
  "wren_pilot": {
   "name": "Sefa Lowe",

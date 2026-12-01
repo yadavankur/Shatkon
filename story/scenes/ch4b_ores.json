@@ -39,6 +39,10 @@
    "effect": "flash"
   },
   {
+   "speaker": "narrator",
+   "text": "Moss flips a switch."
+  },
+  {
    "speaker": "engineer",
    "expression": "smile",
    "text": "Oh, she likes cute characters, just like her mother."
@@ -47,12 +51,17 @@
    "hide_teacher": true
   },
   {
-   "teacher": "ores_trainer"
+   "teacher": "ores_trainer",
+   "expression": "smile"
   },
   {
    "speaker": "ores_trainer",
-   "expression": "neutral",
+   "expression": "smile",
    "text": "Hi, Nanda. I'm ORES. Let's run the sim together."
+  },
+  {
+   "teacher": "ores_trainer",
+   "expression": "neutral"
   },
   {
    "speaker": "narrator",

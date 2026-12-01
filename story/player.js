@@ -48,7 +48,7 @@ function collectUrls(scene) {
   const addLine = (ln) => {
     if (ln.stage) addStage(ln.stage);
     if (ln.overlay) urls.add(resolveUrl(ln.overlay));
-    if (ln.teacher) { const u = portraitUrl(ln.teacher, 'neutral'); if (u) urls.add(u); }
+    if (ln.teacher) { const u = portraitUrl(ln.teacher, ln.expression || 'neutral'); if (u) urls.add(u); }
     if (ln.show_ship) urls.add(shipInfo(ln.show_ship).img);
     if (ln.speaker && ln.speaker !== 'narrator') {
       const ids = ln.speaker === 'captain' ? ['captain_a', 'captain_b'] : [ln.speaker];
@@ -156,9 +156,9 @@ export async function playScene(sceneId, mountEl, opts = {}) {
     d.classList.add('sk-shown');
   }
   function hideOverlays() { for (const t of overlayTimers) clearTimeout(t); overlayTimers.clear(); overlaysEl.querySelectorAll('.sk-ov').forEach((d) => d.classList.remove('sk-shown', 'sk-focus')); }
-  function showTeacher(id) {
+  function showTeacher(id, expression) {
     activeTeacher = id;
-    const u = portraitUrl(id, 'neutral');
+    const u = portraitUrl(id, expression || 'neutral');
     if (u) teacherImg.src = u;
     teacherImg.alt = displayName(id);
     teacherEl.classList.add('sk-shown');
@@ -190,8 +190,9 @@ export async function playScene(sceneId, mountEl, opts = {}) {
 
   // The sim map is drawn live from the engine's own hex geometry (pointy-top axial,
   // x = S*sqrt(3)*(q + r/2), y = 1.5*S*r — the same math as tools/make_programmatic_art.py).
-  // Zoomed in: big hexes, only a few across. Ships are single hex hulls: teal/blue ours,
-  // purple/pink the enemy. No artwork file is involved.
+  // Zoomed in: big hexes, only a few across. Ships are simple generic training
+  // hulls, anonymous — never a named ship: a 1-hex, a 2-hex pair and a 3-hex line
+  // on each side, teal/blue ours, purple/pink the enemy. No artwork file is involved.
   let mapDrawn = false;
   function drawMapGrid() {
     if (mapDrawn) return; mapDrawn = true;
@@ -208,8 +209,8 @@ export async function playScene(sceneId, mountEl, opts = {}) {
       const cx = W / 2 + S * Math.sqrt(3) * (q + r / 2), cy = H / 2 + 1.5 * S * r;
       return `<polygon points="${hexPts(cx, cy)}" fill="${fill}" stroke="${stroke}" stroke-width="3" style="filter:drop-shadow(0 0 8px ${stroke})"/>`;
     };
-    const ours = [[-4, 0], [-3, 1], [-3, -1]].map(([q, r]) => ship(q, r, '#0e2a4a', '#5cc8ff')).join('');
-    const foe = [[3, -1], [4, 0], [3, 1]].map(([q, r]) => ship(q, r, '#2a0e33', '#ff5a8a')).join('');
+    const ours = [[-4, 0], [-3, 0], [-2, 0], [-4, 2], [-3, 2], [-2, -2]].map(([q, r]) => ship(q, r, '#0e2a4a', '#5cc8ff')).join('');
+    const foe = [[4, 0], [3, 0], [2, 0], [4, -2], [3, -2], [2, 2]].map(([q, r]) => ship(q, r, '#2a0e33', '#ff5a8a')).join('');
     mapgrid.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cells}${ours}${foe}</svg>`;
   }
 
@@ -333,8 +334,13 @@ export async function playScene(sceneId, mountEl, opts = {}) {
       comms.classList.add('sk-shown');
     } else {
       // on stage: find the speaker's slot, or bring them on — unless they are
-      // currently floating as the teacher, in which case no side portrait at all.
-      if (activeTeacher === id) { highlight(null); }
+      // currently floating as the teacher, in which case no side portrait at all:
+      // the floating portrait itself takes the line's expression instead.
+      if (activeTeacher === id) {
+        highlight(null);
+        const u = portraitUrl(id, ln.expression || 'neutral');
+        if (u && teacherImg.getAttribute('src') !== u) teacherImg.src = u;
+      }
       else {
       let side = [...slots.entries()].find(([, s]) => s.id === id)?.[0];
       if (!side) {
@@ -368,11 +374,7 @@ export async function playScene(sceneId, mountEl, opts = {}) {
       if (ln.hide_overlays) { hideOverlays(); continue; }
       if (ln.blur !== undefined) { setBlur(ln.blur); continue; }
       if (ln.flip) { if (typeof o.onLine === 'function') o.onLine(ln); await doFlip(ln.flip); continue; }
-      if (ln.teacher) { showTeacher(ln.teacher); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
-      if (ln.hide_teacher) { hideTeacher(); continue; }
-      if (ln.overlay) { showOverlay(ln.overlay, ln.slot); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
-      if (ln.hide_overlays) { hideOverlays(); continue; }
-      if (ln.teacher) { showTeacher(ln.teacher); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
+      if (ln.teacher) { showTeacher(ln.teacher, ln.expression); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
       if (ln.hide_teacher) { hideTeacher(); continue; }
       if (ln.effect) { if (typeof o.onLine === 'function') o.onLine(ln); await effect(ln.effect); continue; }
       if (ln.show_ship) {
