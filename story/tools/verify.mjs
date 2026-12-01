@@ -80,11 +80,13 @@ function checkLines(sid, lines, ctx) {
     if (ln.effect !== undefined) { if (!EFFECTS.has(ln.effect)) err(`${where} bad effect ${ln.effect}`); continue; }
     if (ln.show_ship !== undefined) { if (!ships[ln.show_ship]) err(`${where} unknown ship ${ln.show_ship}`); if (/^ch[12]_/.test(sid) && /^kestrel_(refit|grafted)$/.test(ln.show_ship)) err(`${where} shows ${ln.show_ship} before ch3 (campaign-v1: Kestrel is 3 hexes in ch1-2)`); if (sid === 'ch4a_intro' && ln.show_ship === 'husk') err(`${where} should use husk_2`); continue; }
     if (ln.hide_ship !== undefined) continue;
-    if (ln.overlay !== undefined) { const f = path.join(ROOT, ln.overlay); if (!fs.existsSync(f)) err(`${where} missing overlay image ${ln.overlay}`); else { const i = webpInfo(f); if (!i) err(`${where} overlay is not a WebP: ${ln.overlay}`); } if (![1, 2, 3, 4, 5, 6].includes(ln.slot)) err(`${where} overlay slot must be 1-6`); if (ln.mode !== undefined && !['fly', 'stick'].includes(ln.mode)) err(`${where} overlay mode must be fly or stick`); continue; }
+    if (ln.overlay !== undefined) { const f = path.join(ROOT, ln.overlay); if (!fs.existsSync(f)) err(`${where} missing overlay image ${ln.overlay}`); else { const i = webpInfo(f); if (!i) err(`${where} overlay is not a WebP: ${ln.overlay}`); } if (![1, 2, 3, 4, 5, 6].includes(ln.slot)) err(`${where} overlay slot must be 1-6`); if (ln.mode !== undefined && !['fly', 'stick', 'live'].includes(ln.mode)) err(`${where} overlay mode must be fly, stick or live`); continue; }
     if (ln.hide_overlays !== undefined) continue;
+    if (ln.hold !== undefined) { if (typeof ln.hold !== 'boolean') err(`${where} hold must be true/false`); continue; }
+    if (ln.hide_cast !== undefined) continue;
     if (ln.blur !== undefined) { if (typeof ln.blur !== 'boolean') err(`${where} blur must be true/false`); continue; }
     if (ln.flip !== undefined) { const f = ln.flip; if (!chars[f.character]) err(`${where} flip to unknown character ${f.character}`); else if (!chars[f.character]?.portraits[f.expression || 'smile']) err(`${where} flip character ${f.character} lacks expression ${f.expression || 'smile'}`); if (!stages[f.stage]) err(`${where} flip to unknown stage ${f.stage}`); if (typeof f.cue !== 'string' || !f.cue.trim()) err(`${where} flip needs a time cue`); continue; }
-    if (ln.teacher !== undefined) { if (!chars[ln.teacher]) err(`${where} unknown teacher ${ln.teacher}`); else { const ex = ln.expression || 'neutral'; const p = chars[ln.teacher]?.portraits?.[ex]; if (!p) err(`${where} teacher ${ln.teacher} has no ${ex} portrait`); else if (!fs.existsSync(path.join(ROOT, p))) err(`${where} missing image ${p}`); } continue; }
+    if (ln.teacher !== undefined) { if (!chars[ln.teacher]) err(`${where} unknown teacher ${ln.teacher}`); else { const ex = ln.expression || 'neutral'; const p = chars[ln.teacher]?.portraits?.[ex]; if (!p) err(`${where} teacher ${ln.teacher} has no ${ex} portrait`); else if (!fs.existsSync(path.join(ROOT, p))) err(`${where} missing image ${p}`); } if (ln.anchor !== undefined && ln.anchor !== 'bottom') err(`${where} bad teacher anchor ${ln.anchor}`); continue; }
     if (ln.hide_teacher !== undefined) continue;
     if (!ln.speaker) { err(`${where} has no speaker/stage/effect/show_ship (${keys})`); continue; }
     if (!speakers.has(ln.speaker)) err(`${where} unknown speaker ${ln.speaker}`);
@@ -106,7 +108,7 @@ for (const f of files) {
   const s = J('scenes/' + f), id = f.slice(0, -5);
   if (s.id !== id) err(`${f} id mismatch (${s.id})`);
   if (!stages[s.stage]) err(`${id} unknown start stage`);
-  for (const c of s.cast || []) { if (!speakers.has(c.id)) err(`${id} cast ${c.id}`); if (!['left', 'right', 'center'].includes(c.side)) err(`${id} cast side ${c.side}`); }
+  for (const c of s.cast || []) { if (!speakers.has(c.id)) err(`${id} cast ${c.id}`); if (!['left', 'right', 'center'].includes(c.side)) err(`${id} cast side ${c.side}`); if (c.expression !== undefined) { const ids = c.id === 'captain' ? ['captain_a', 'captain_b'] : [c.id]; for (const cid of ids) if (!chars[cid]?.portraits[c.expression]) err(`${id} cast ${c.id} has no expression "${c.expression}"`); } }
   const n = checkLines(id, s.lines, '');
   if (MID.has(id) && (n < 3 || n > 8)) err(`${id} mid-battle scene has ${n} dialogue lines (want 3-8)`);
   if (/_defeat$/.test(id) && n > 4) warn(`${id} defeat scene has ${n} lines`);

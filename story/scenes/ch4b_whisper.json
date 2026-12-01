@@ -4,27 +4,19 @@
  "cast": [
   {
    "id": "engineer",
-   "side": "left"
+   "side": "left",
+   "expression": "panic"
   }
  ],
  "lines": [
   {
-   "speaker": "narrator",
-   "text": "Alone in the engine bay, Moss talks to the dark."
+   "blur": true
   },
   {
-   "speaker": "engineer",
-   "expression": "worried",
-   "text": "Right. Fine. Breathe. In. Out. In—"
+   "effect": "shake"
   },
   {
-   "speaker": "engineer",
-   "expression": "hurt",
-   "text": "Teach first. That's the rule, Moss. Teach first, and the dark can wait."
-  },
-  {
-   "speaker": "narrator",
-   "text": "The dark tilts. The memories come all at once."
+   "hold": true
   }
  ],
  "choice": null,

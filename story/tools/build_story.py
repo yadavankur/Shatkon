@@ -13,14 +13,14 @@ characters={
  'captain_b':{'name':'Captain Vey','title':'Captain, survey cutter Kestrel','color':'#e8c15a','portraits':P('captain_b')},
  'li':{'name':'Li','title':'Pilot, courier-gunship Halcyon','color':'#6fd3c8','portraits':P('li')},
  'engineer':{'name':'Moss Okafor','title':'Chief engineer, Kestrel','color':'#f08a4b','portraits':P('engineer',EXPR+['panic']),
-   'bio':'Chief engineer. The panic expression is a seventh portrait, added for the Long Dark flashback (ch4b_panic); the six standard expressions are unchanged.'},
+   'bio':'Chief engineer. The panic expression is a seventh portrait, added for the Long Dark flashback (ch4b_whisper); the six standard expressions are unchanged.'},
  'sparrow_pilot':{'name':'Teo Marsh','title':'Scout pilot, Sparrow (Kestrel\'s helm in ch1)','color':'#5cc8ff','portraits':P('sparrow_pilot')},
  'finch_pilot':{'name':'Priya "Nanda" Nandakumar','short':'Nanda','title':'Captain, escort Finch (newly appointed)','color':'#9fb4ff','portraits':P('finch_pilot'),
    'bio':'Youngest escort captain in the flotilla; Finch is the first command. Nervous, meticulous, logs everything. Killed in ch1_finch_down.'},
  'finch_student':{'name':'Priya "Nanda" Nandakumar','short':'Nanda','title':'Trainee, Kestrel engineering bay (memory)','color':'#9fb4ff','portraits':P('finch_student',['neutral','smile']),
    'bio':'Moss\'s memory of Nanda as her student in the training bay, before Finch. Only neutral and smile portraits exist; ch4b_training uses smile.'},
  'ores':{'name':'ORES','short':'ORES','title':'Floating android trainer (tutorial; placeholder name)','color':'#5cc8ff','portraits':P('ores',['neutral']),
-   'bio':'The tutorial trainer as a floating android robot — Muse\'s new art for the joke in ch4b_ores. It appears first; Nanda complains; Moss flips a switch and the real ORES replaces it. Only a neutral portrait exists.'},
+   'bio':'The tutorial trainer as a floating android robot — Muse\'s new art for the joke in ch4b_ores. It appears first; Nanda complains; Moss switches it off and the real ORES replaces it. Only a neutral portrait exists.'},
  'ores_trainer':{'name':'ORES','short':'ORES','title':'Tutorial trainer (the real one)','color':'#5cc8ff','portraits':P('ores_trainer',['neutral','smile']),
    'bio':'The real ORES: the young woman in the black bodysuit from the tutorial trainer art. Two full-size pictures (neutral: serious, pointing, for the sim; smile: thumbs-up wink, for the reveal) are coming in a separate image PR from Grok after this one is final — until then ores_trainer_neutral.webp and ores_trainer_smile.webp do not exist and the checker reports them missing. ch4b_ores shows her as a floating teacher overlay, never as a side portrait.'},
  'wren_pilot':{'name':'Sefa Lowe','short':'Sefa','title':'Pilot, escort Wren','color':'#d4a373','portraits':P('wren_pilot'),
@@ -85,13 +85,22 @@ def HS(): return {'hide_ship':True}
 def OV(img,slot,mode='stick'): return {'overlay':img,'slot':slot,'mode':mode}  # a fragment image layered over the live scene (player.js); 'fly' fades away, 'stick' stays and can be tapped to look closer
 def HO(): return {'hide_overlays':True}
 def BL(on): return {'blur':on}  # panic blur + shake on/off (player.js); the flip eases it out, it never snaps off
+def HOLD(): return {'hold':True}  # a silent beat: the quiet dialogue box waits for the player's tap (player.js); the whisper is built on this
+def HC(): return {'hide_cast':True}  # clear the side portraits (player.js); the real ORES appears alone
 def FLIP(character,expression,stage,cue): return {'flip':{'character':character,'expression':expression,'stage':stage,'cue':cue}}
-def TE(cid, expr=None):  # float a teacher portrait over the scene/map (player.js); expr overrides the default neutral
+def TE(cid, expr=None, anchor=None):  # float a teacher portrait over the scene/map (player.js); expr overrides the default neutral, anchor 'bottom' grounds her at the bottom of the screen instead of floating top-centre
     d = {'teacher': cid}
     if expr: d['expression'] = expr
+    if anchor: d['anchor'] = anchor
     return d
 def HT(): return {'hide_teacher':True}
-def cast(*pairs): return [{'id':i,'side':s} for i,s in pairs]
+def cast(*pairs):  # (id, side) or (id, side, expression): the cast comes on in that expression, not neutral (player.js)
+    out = []
+    for p in pairs:
+        d = {'id': p[0], 'side': p[1]}
+        if len(p) > 2: d['expression'] = p[2]
+        out.append(d)
+    return out
 CAP='captain'
 
 scenes={}
@@ -408,81 +417,91 @@ scene('ch4a_defeat','ashfall_outpost',cast((CAP,'left'),('engineer','right')),[
 
 # ================= CHAPTER 4B: THE LONG DARK (flashback opening) =================
 # Present-day panels are kind='intro' (only the memory scenes are kind='flashback').
-scene('ch4b_panic','kestrel_engine_bay',cast((CAP,'left'),('engineer','right')),[
- N('The Long Dark. No beacons, no traffic. Only the running lamps, and the dark outside the hull.'),
- L('engineer','worried','Captain, the dark out there— it\'s the quiet from the Throat. The quiet before—'),
- L('engineer','panic','I keep seeing it. The flash. The empty space where Finch—'),
+# The sequence opens on the whisper, silent: no dialogue, no narrator, no mention
+# of the dark — Moss alone, panicking, the blur and tremble starting here. The
+# panic scene (ch4b_panic, Vey talking her down) is dropped entirely.
+scene('ch4b_whisper','kestrel_engine_bay',cast(('engineer','left','panic'),),[
+ BL(True),
  FX('shake'),
- L(CAP,'neutral','Moss. Breathe. I\'m here. Breathe with me.'),
- L('engineer','panic','I can\'t— I can\'t breathe— it\'s—'),
- L('engineer','panic','It\'s happening again. The dark. The dark is—'),
- L(CAP,'determined','Stay with me, Moss. Just my voice. In. Out. In. Out.'),
- L('engineer','worried','In. Out. In— okay. Okay. I\'m here.'),
-], chapter=4, kind='intro')
-
-scene('ch4b_whisper','kestrel_engine_bay',cast(('engineer','left'),),[
- N('Alone in the engine bay, Moss talks to the dark.'),
- L('engineer','worried','Right. Fine. Breathe. In. Out. In—'),
- L('engineer','hurt','Teach first. That\'s the rule, Moss. Teach first, and the dark can wait.'),
- N('The dark tilts. The memories come all at once.'),
+ HOLD(),
 ], chapter=4, kind='intro')
 # The montage: the stage stays the live panic scene (kestrel_engine_bay), and
 # fragments stack over it as overlays (player.js layers them above the
-# portraits, so Moss never covers a fragment). Kept from the first montage:
-# Nanda cut-out (existing finch_student portrait, glasses and same bob — no
-# new Nanda art) and Finch (docs/story ship image, hexagonal hull). Added by
-# Ankur: the four gallery picks, in order. The blur and shake run while Moss
-# panics and thinks. The Nanda fragment and Finch stick on the wall and can be
-# tapped to look closer; the gallery faces fly in and fade away. One face
-# stays: Nanda in white. The flip eases the blur and shake out over about a
-# second while the stage crossfades, Nanda comes on live, and a "6 months ago"
-# cue says we have gone back in time — calm after panic, not just a different
-# picture. The live scene after the flip is steady: no blur, no shake.
+# portraits, so Moss never covers a fragment). It is wordless — no narrator, no
+# talk of faces: her life plays before her, she is not thinking. Finch sticks
+# on the wall and can be tapped to look closer; the gallery faces fly in and
+# fade away, cycling through slots 3-6 (eight faces, four slots — the player
+# clears each slot's fade timer when it is reused). Nanda is different: her
+# memory arrives at the exact spot she will stand when the scene goes live — a
+# 'live' overlay in the right-side portrait box, the full finch_student smile
+# portrait, same mirror and dimmed filter as the live portrait. At the flip the
+# player hides that overlay and brings her on live in the same tick, so she
+# never moves; the stage crossfades behind her. The old small Nanda cut-out
+# (fragment_nanda.webp) is gone from the PR. Her name is never spoken before
+# she appears — the sequence itself makes it clear she is being remembered.
+# The flip eases the blur and shake out over about a second while the stage
+# crossfades, and a "6 months ago" cue says we have gone back in time — calm
+# after panic, not just a different picture. The live scene after the flip is
+# steady: no blur, no shake.
 scene('ch4b_montage','kestrel_engine_bay',cast(('engineer','left'),),[
  FX('glitch'),
- L('engineer','panic','Nanda—'),
  BL(True),
- OV('img/fragments/fragment_nanda.webp',1,'stick'),
- N('Small and bright, stacked over the dark. Moss\u2019s chest loosens, just a fraction \u2014 she knows that face.'),
+ OV('img/portraits/finch_student_smile.webp',1,'live'),
  OV('img/fragments/fragment_finch.webp',2,'stick'),
- N('Finch, whole and flying.'),
  OV('img/fragments/gallery_black.webp',3,'fly'),
  OV('img/fragments/gallery_90s.webp',4,'fly'),
  OV('img/fragments/gallery_mother.webp',5,'fly'),
  OV('img/fragments/gallery_alien.webp',6,'fly'),
- N('And more faces, flying past: the ones who came before, and the ones still to come.'),
- N('One face stays on the wall. Nanda, in white. Moss reaches for it—'),
+ OV('img/fragments/gallery_60s.webp',3,'fly'),
+ OV('img/fragments/gallery_80s.webp',4,'fly'),
+ OV('img/fragments/gallery_00s.webp',5,'fly'),
+ OV('img/fragments/gallery_2020s.webp',6,'fly'),
  FLIP('finch_student','smile','training_bay','6 months ago'),
 ], chapter=4, kind='flashback')
 
 # No doorway panel: the memory takes over straight from the montage. Nanda is
 # only in the cast here, in the memory — never in the present-day engine bay.
+# Training is Ankur's original dialogue, restored: the welds exchange as first
+# written ("Your welds are perfect, Nanda. They were perfect the last four
+# times you asked." — the ch1 spacing line, "Your spacing is perfect, Nanda.
+# It was perfect the last four times you asked."), and Moss's sim line as first
+# written ("I know how you get past it. Instead of hands-on, let's try it in
+# the sim."). "I'm panicking a little / That's fine, everyone does" stays out.
+# The "Permission to panic?" motif was overused (Ankur: it comes up too much),
+# so Moss never asks it and Vey never denies it in this sequence — but Nanda
+# asking it in the memory, and Moss granting it, is the payoff and stays:
+# Vey said "Denied" in ch1, Moss says "Granted" here.
 scene('ch4b_training','training_bay',cast(('engineer','left'),('finch_student','right')),[
  N('The bay smells of oil and hot metal. Nanda, young and careful, is already there \u2014 smiling.'),
- L('finch_student','smile','Engineer Okafor? My welds. Are my welds right?'),
+ L('finch_student','smile','Engineer Okafor? Are my welds right?'),
  L('engineer','smile','Your welds are perfect, Nanda. They were perfect the last four times you asked.'),
- L('finch_student','neutral','I\'m panicking a little.'),
- L('engineer','smile','That\'s fine, everyone does.'),
- L('engineer','smile','I know how you get past it. Instead of hands-on, let\'s try it in the sim.'),
+ L('finch_student','neutral','Permission to panic?'),
+ L('engineer','smile','Granted. I know how you get past it. Instead of hands-on, let\'s try it in the sim.'),
 ], chapter=4, kind='flashback')
 
-# The sim map is no artwork: stage 'sim_map' is the engine's own hex map, drawn
-# live by the player from the engine's hex geometry and zoomed in (player.js).
-# ORES floats over it as a teacher overlay. Order matters: the robot appears
-# first, Nanda complains, and only then does Moss flip the switch and the real
-# ORES (the tutorial trainer) replace it.
+# The sim map is a real map from the game: First Light (rules/boards/01_first_light.yaml),
+# the first board, rendered live by the player from the board's own hex layout — hexagon
+# radius 6, the five asteroids where the board puts them, the 1/2/3-hex generic training
+# hulls on it (teal/blue ours, purple/pink enemy, anonymous, never a named ship).
+# ORES is grounded, not floating in space: the real ORES is anchored to the bottom of
+# the screen (teacher anchor 'bottom'), while the robot floats top-centre as before.
+# Order matters: the robot appears first, Nanda asks whether it will teach her or audit
+# her and asks for a real teacher, Moss flips the switch (shown by the flash, never
+# narrated), and only then does the real ORES replace it — alone on screen, Moss and
+# Nanda hidden (hide_cast). This is the first time Nanda is seeing ORES, so Moss
+# cannot say she learns faster from ORES: "Your time to shine, ORES."
 scene('ch4b_ores','sim_map',cast(('engineer','left'),),[
- N('The sim lights up, hex by hex — the engine\'s own map, zoomed in close.'),
- L('engineer','smile','Your turn, ORES. Nanda learns faster from you than from me.'),
+ N('The sim lights up, hex by hex \u2014 the engine\'s own map, zoomed in close.'),
+ L('engineer','smile','Your time to shine, ORES.'),
  TE('ores'),
  L('ores','neutral','Understood, Engineer Okafor. Nanda. The sim is ready. Watch the map.'),
- L('finch_student','neutral','…That one? That floating— is that supposed to be my teacher?'),
+ L('finch_student','neutral','Is it going to teach me, or audit me?'),
  L('finch_student','neutral','Can I have a real teacher? Please?'),
  FX('flash'),
- N('Moss flips a switch.'),
  L('engineer','smile','Oh, she likes cute characters, just like her mother.'),
  HT(),
- TE('ores_trainer','smile'),
+ HC(),
+ TE('ores_trainer','smile','bottom'),
  L('ores_trainer','smile','Hi, Nanda. I\'m ORES. Let\'s run the sim together.'),
  TE('ores_trainer','neutral'),
  N('The map waits, hex by hex. The lesson starts.'),

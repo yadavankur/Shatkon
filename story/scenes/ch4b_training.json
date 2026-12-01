@@ -19,7 +19,7 @@
   {
    "speaker": "finch_student",
    "expression": "smile",
-   "text": "Engineer Okafor? My welds. Are my welds right?"
+   "text": "Engineer Okafor? Are my welds right?"
   },
   {
    "speaker": "engineer",
@@ -29,17 +29,12 @@
   {
    "speaker": "finch_student",
    "expression": "neutral",
-   "text": "I'm panicking a little."
+   "text": "Permission to panic?"
   },
   {
    "speaker": "engineer",
    "expression": "smile",
-   "text": "That's fine, everyone does."
-  },
-  {
-   "speaker": "engineer",
-   "expression": "smile",
-   "text": "I know how you get past it. Instead of hands-on, let's try it in the sim."
+   "text": "Granted. I know how you get past it. Instead of hands-on, let's try it in the sim."
   }
  ],
  "choice": null,
