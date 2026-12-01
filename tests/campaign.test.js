@@ -3,9 +3,10 @@
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { guideView, start, apply, attempt, buildChapter, applyResult, newCampaign, nextNodes, campaignMove, importGame, exportGame, cannotLose, skipChapterGuides, takeChapterWin, noteGuideUi, gap } from '../engine/index.js';
+import { guideView, start, apply, attempt, buildChapter, applyResult, newCampaign, nextNodes, isLocked, campaignMove, importGame, exportGame, cannotLose, skipChapterGuides, takeChapterWin, noteGuideUi, gap } from '../engine/index.js';
 import { applyHits } from '../engine/damage.js';
 import { shippedFiles } from './helpers.js';
+import { camp } from '../campaign/tools/lib.mjs';
 
 const { world } = shippedFiles();
 
@@ -257,6 +258,44 @@ test('campaign graph: start node first, forks open after, locked nodes never', (
   assert.deepEqual(nextNodes(campaign, p).map((n) => n.id), ['ch1']);
   p.completed = ['ch1', 'ch2'];
   assert.deepEqual(nextNodes(campaign, p).map((n) => n.id), ['ch3a']);
+});
+
+test('locked nodes can open after unlock_after is completed', () => {
+  const graph = { campaign: { id: 't', start: 'ch1', start_state: { roster: ['kestrel'], capabilities: [] },
+    nodes: [
+      { id: 'ch1', next: ['ch2'] },
+      { id: 'ch2', next: ['ch3'] },
+      { id: 'ch3', locked: true, unlock_after: 'ch2', next: [] },
+    ] } };
+  let p = newCampaign(graph);
+  p.completed = ['ch1'];
+  assert.equal(isLocked(graph.campaign.nodes[2], p), true);
+  assert.deepEqual(nextNodes(graph, p).map((n) => n.id), ['ch2']);
+  p.completed = ['ch1', 'ch2'];
+  assert.equal(isLocked(graph.campaign.nodes[2], p), false);
+  assert.deepEqual(nextNodes(graph, p).map((n) => n.id), ['ch3']);
+});
+
+test('The Weave: ch4b stays locked at the fork and opens after chapter 5', () => {
+  const campaignDoc = camp('campaign.yaml'), shipsDoc = camp('ships.yaml');
+  let p = newCampaign(campaignDoc);
+  p.completed = ['ch1', 'ch2', 'ch3'];
+  assert.deepEqual(nextNodes(campaignDoc, p).map((n) => n.id), ['ch4a']);
+  p.completed = ['ch1', 'ch2', 'ch3', 'ch4a'];
+  assert.deepEqual(nextNodes(campaignDoc, p).map((n) => n.id), ['ch5']);
+  p.completed = ['ch1', 'ch2', 'ch3', 'ch4a', 'ch5'];
+  assert.deepEqual(nextNodes(campaignDoc, p).map((n) => n.id), ['ch4b']);
+  // starting ch4b plays the flashback in order and ends to_be_continued, with no battle
+  const chDoc = camp('chapters/ch4b_long_dark.yaml');
+  const { rules, problems } = buildChapter({
+    world, map: camp('maps/ch4b_long_dark.yaml'), ships: shipsDoc, chapter: chDoc, campaign: campaignDoc, progress: p,
+  });
+  assert.deepEqual(problems, []);
+  const g = start(rules, 1);
+  assert.equal(g.phase, 'over');
+  assert.equal(g.script.result, 'to_be_continued');
+  const scenes = g.events.filter((e) => e.t === 'scene').map((e) => e.id);
+  assert.deepEqual(scenes, ['ch4b_panic', 'ch4b_whisper', 'ch4b_montage', 'ch4b_training', 'ch4b_ores']);
 });
 
 test('the computer follows its profile and its choices are repeatable', () => {

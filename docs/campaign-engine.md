@@ -56,6 +56,13 @@ orders), and `disable: { ship, parts, until }` re-enables the parts when `until`
 - `end: { result }` with `win`, `lose` or `to_be_continued`. Scenes: `scenes.win` (list),
   `scenes.lose`, `scenes.tbc`.
 
+## Campaign map graph
+
+A node with `locked: true` is not playable, except once the chapter named in `unlock_after`
+is in `progress.completed`. `auto: true` means the play screen starts that chapter as soon
+as a finished chapter lists it in `next` (used so the chapter 5 cliffhanger flows into
+The Long Dark).
+
 ## Results
 
 Without `win` / `lose` lists a chapter is won when every enemy flagship is destroyed (one still

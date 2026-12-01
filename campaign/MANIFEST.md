@@ -112,7 +112,7 @@ ch1 game (rams wren->seed:seg0 and kite->seed:seg1, 40/40).
 
 ## Notes for the story developer
 
-- **Every shared id is used**: all 31 scenes and all 23 barks of story pack v2 (7f90ce7), checked by `check.mjs`. ch5's lose scene is now `ch5_defeat` (new in the pack).
+- **Every shared id is used**: all 36 scenes and all 23 barks of story pack v2, plus the ch4b opening, checked by `check.mjs`. ch5's lose scene is now `ch5_defeat` (new in the pack).
   - Intro scenes play from `scenes.intro`.
   - Win scenes: ch1_victory + ch1_salvage, ch2_victory + ch2_salvage, ch3_victory +
     ch3_reunion.
@@ -125,9 +125,12 @@ ch1 game (rams wren->seed:seg0 and kite->seed:seg1, 40/40).
   - ch4a_graft_found, ch4a_outro (played just before `end: win`; `scenes.win` is empty)
   - ch5_bloom, ch5_seam_wakes, ch5_li_moves
   - ch5_cliff, which comes from `scenes.tbc` when the script ends `to_be_continued`.
+  - ch4b_panic (intro), then ch4b_whisper, ch4b_montage, ch4b_training, ch4b_ores (script),
+    after which ch4b ends `to_be_continued`. There is no battle yet.
 - **ch4_fork** is the campaign-map scene after ch3. Picking ch4b plays the crew's objection
-  and leaves it locked ("Signal lost"); ch4a is the only playable branch. The campaign screen
-  needs to implement this; PR #2 only marks ch4b `locked`.
+  and leaves it locked ("Signal lost"); ch4a is the only playable branch at the fork.
+  After chapter 5 is completed, ch4b unlocks (`unlock_after: ch5`) and the play screen
+  starts it automatically so Moss's panic follows the cliffhanger.
 - **Objectives** are `objective:` strings in the scripts, in the player's voice. Rewrite
   them freely. Instructions to the player are **guides** (GUIDE_PROPOSAL.md: ch1 `crippled`,
   ch2 `a_dead` / `b_dead`, ch3 `twin_a_adrift`, ch4A `rails` and `gift`); no guided beat has

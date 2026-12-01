@@ -1,0 +1,29 @@
+# ============================================================
+#  CAMPAIGN MAP  -  "The Long Dark"   (Shatkon: The Weave, chapter 4B)
+#  Empty space around Kestrel. There is no battle in this opening: the chapter plays
+#  Moss's panic and the training flashback, then ends. The board is only here because
+#  a chapter still needs a map to load.
+#  Coordinates are [q, r] hex coordinates; [0, 0] is the centre; r grows to the south.
+# ============================================================
+
+map:
+  name: "The Long Dark"
+  world: world_v0.4.yaml
+
+  board:
+    shape: hexagon
+    radius: 6
+
+  zones:
+    player_1_home:  { edge: south, depth: 3 }
+    player_2_home:  { edge: north, depth: 3 }
+    no_mans_land:   { everything_else: true }
+    later_entry: [[-1, -4], [0, -5], [0, -6], [1, -5], [1, -6]]
+
+  setup:
+    secret: true
+    ships: own_home_zone
+    drones: own_home_zone
+    mines: { own_home_zone: true, rows_into_no_mans_land: 0 }
+
+  terrain: []

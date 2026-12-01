@@ -74,7 +74,17 @@ function drawMap() {
   const open = new Set(E.nextNodes(data.campaign, progress).map((n) => n.id)), done = new Set(progress.completed);
   const chosen = progress.choices && progress.choices.fork;
   const forkKids = new Set(C.nodes.filter((p) => p.fork_scene).flatMap((p) => p.next || []));   // only the fork's own branches lock
-  const nodeState = (n) => done.has(n.id) ? 'done' : n.locked || (chosen && forkKids.has(n.id) && n.id !== chosen && open.has(n.id)) ? 'locked' : open.has(n.id) ? 'open' : 'later';
+  const nodeState = (n) => {
+    if (done.has(n.id)) return 'done';
+    if (E.isLocked(n, progress)) return 'locked';
+    if (!open.has(n.id)) return 'later';
+    // A fork's unchosen sibling stays grey, unless a later chapter (not the fork) has opened it.
+    if (chosen && forkKids.has(n.id) && n.id !== chosen) {
+      const openedLater = C.nodes.some((p) => done.has(p.id) && !p.fork_scene && (p.next || []).includes(n.id));
+      if (!openedLater) return 'locked';
+    }
+    return 'open';
+  };
   const art = h('div', { class: 'cm-art' });
   const bg = STORY_DIR + 'img/stages/' + (C.map_art || 'campaign_map') + '.webp';
   art.style.backgroundImage = 'url(' + bg + '), radial-gradient(ellipse at 50% 60%, #1a2550 0%, #070b18 70%)';
@@ -190,12 +200,35 @@ export function storyEvents(game) {
   pump();
 }
 
+// If the finished chapter lists an auto node that is now open, start it instead of the end card.
+// A test run does not write progress, so it looks only at the graph (and starts the next
+// chapter as another test, leaving the campaign save alone).
+function autoChapter(fromId, test) {
+  const C = data && data.campaign && data.campaign.campaign;
+  if (!C) return null;
+  const node = C.nodes.find((n) => n.id === fromId);
+  const open = test ? null : new Set(E.nextNodes(data.campaign, progress).map((n) => n.id));
+  return (node && node.next || []).find((id) => {
+    const n = C.nodes.find((x) => x.id === id);
+    return n && n.auto && data.chapters[id] && (test || open.has(id));
+  }) || null;
+}
+
 async function pump() {
   if (busy || !queue.length) return;
   busy = true;
   while (queue.length) {
     const item = queue.shift();
-    if (item && item.end) await chapterOver(item.end);
+    if (item && item.end) {
+      await chapterOver(item.end);
+      const result = item.end.script && item.end.script.result;
+      if (result === 'win' || result === 'to_be_continued') {
+        const fromId = store.get(KEY + '.playing') || (item.end.rules.campaign && item.end.rules.campaign.id);
+        const test = store.get(KEY + '.test') === '1';
+        const nxt = autoChapter(fromId, test);
+        if (nxt) startChapter(nxt, test);
+      }
+    }
     else if (item && item.bark) bark(item.bark);
     else await playScenes([item]);
   }
@@ -342,7 +375,7 @@ function testStart(id) {
   if (progress.before && progress.before[id]) return { progress: progress.before[id], from: 'your save' };
   let p = E.newCampaign(data.campaign);
   for (let i = 0; i < 12 && !E.nextNodes(data.campaign, p).some((n) => n.id === id); i++) {
-    const n = E.nextNodes(data.campaign, p).find((x) => !x.locked && data.chapters[x.id]);
+    const n = E.nextNodes(data.campaign, p).find((x) => data.chapters[x.id]);
     if (!n) break;
     p = E.applyResult(p, data.chapters[n.id], { script: { result: 'win', flags: {} }, ships: [], winner: 0 });
   }
