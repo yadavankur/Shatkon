@@ -15,7 +15,7 @@
   {
    "speaker": "engineer",
    "expression": "smile",
-   "text": "Your turn, ORES. Nanda learns faster from you than from me."
+   "text": "Your time to shine, ORES."
   },
   {
    "teacher": "ores"
@@ -28,7 +28,7 @@
   {
    "speaker": "finch_student",
    "expression": "neutral",
-   "text": "…That one? That floating— is that supposed to be my teacher?"
+   "text": "Is it going to teach me, or audit me?"
   },
   {
    "speaker": "finch_student",
@@ -39,10 +39,6 @@
    "effect": "flash"
   },
   {
-   "speaker": "narrator",
-   "text": "Moss flips a switch."
-  },
-  {
    "speaker": "engineer",
    "expression": "smile",
    "text": "Oh, she likes cute characters, just like her mother."
@@ -51,8 +47,12 @@
    "hide_teacher": true
   },
   {
+   "hide_cast": true
+  },
+  {
    "teacher": "ores_trainer",
-   "expression": "smile"
+   "expression": "smile",
+   "anchor": "bottom"
   },
   {
    "speaker": "ores_trainer",
