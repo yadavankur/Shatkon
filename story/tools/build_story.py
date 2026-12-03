@@ -84,6 +84,12 @@ def SH(s): return {'show_ship':s}
 def HS(): return {'hide_ship':True}
 def OV(img,slot,mode='stick'): return {'overlay':img,'slot':slot,'mode':mode}  # a fragment image layered over the live scene (player.js); 'fly' fades away, 'stick' stays and can be tapped to look closer
 def HO(): return {'hide_overlays':True}
+def MEM(img,ms,shake=False):  # one memory of the life-flash montage (player.js): blurs in, is sharp for a moment, blurs out over the left and centre while the next arrives; ms is its beat, so shorter beats speed the montage up; shake for the chaotic, present-day ones
+    d={'memory':img,'ms':ms}
+    if shake: d['shake']=True
+    return d
+def REVEAL(img,focus,ms): return {'anchor_reveal':{'img':img,'focus':focus,'ms':ms}}  # the anchor (player.js): this portrait in the right-side portrait box, opening from a soft oval at focus [x, y] (fractions of the box, as displayed, i.e. mirrored) to the full figure over ms; it does not wait
+def BEAT(ms): return {'anchor_beat':ms}  # everything but the anchor fades away for ms before the flip (player.js)
 def BL(on): return {'blur':on}  # panic blur + shake on/off (player.js); the flip eases it out, it never snaps off
 def HOLD(): return {'hold':True}  # a silent beat: the quiet dialogue box waits for the player's tap (player.js); the whisper is built on this
 def HC(): return {'hide_cast':True}  # clear the side portraits (player.js); the real ORES appears alone
@@ -425,37 +431,39 @@ scene('ch4b_whisper','kestrel_engine_bay',cast(('engineer','left','panic'),),[
  FX('shake'),
  HOLD(),
 ], chapter=4, kind='intro')
-# The montage: the stage stays the live panic scene (kestrel_engine_bay), and
-# fragments stack over it as overlays (player.js layers them above the
-# portraits, so Moss never covers a fragment). It is wordless — no narrator, no
-# talk of faces: her life plays before her, she is not thinking. Finch sticks
-# on the wall and can be tapped to look closer; the gallery faces fly in and
-# fade away, cycling through slots 3-6 (eight faces, four slots — the player
-# clears each slot's fade timer when it is reused). Nanda is different: her
-# memory arrives at the exact spot she will stand when the scene goes live — a
-# 'live' overlay in the right-side portrait box, the full finch_student smile
-# portrait, same mirror and dimmed filter as the live portrait. At the flip the
-# player hides that overlay and brings her on live in the same tick, so she
-# never moves; the stage crossfades behind her. The old small Nanda cut-out
-# (fragment_nanda.webp) is gone from the PR. Her name is never spoken before
-# she appears — the sequence itself makes it clear she is being remembered.
-# The flip eases the blur and shake out over about a second while the stage
-# crossfades, and a "6 months ago" cue says we have gone back in time — calm
-# after panic, not just a different picture. The live scene after the flip is
-# steady: no blur, no shake.
-scene('ch4b_montage','kestrel_engine_bay',cast(('engineer','left'),),[
+# The montage (build 114, Grok, replacing Muse's gallery montage at Ankur's
+# request): Moss's life flashes before her eyes. Six memories of her own life
+# blur in and out over the left and centre of the screen, from the present-day
+# chaos back to the calm of her childhood: the grafted seam waking (ch5), Finch
+# breaking up under the Weave beam (ch1), Rosalind the alien launcher, "only
+# slightly on fire" (ch2), her finger on the chart lane she named the Throat
+# (ch1), herself as a young apprentice welding hull plates, and herself as a
+# little girl on her mother's lap at a station window, watching a ship leave.
+# Each beat is shorter than the last, so the pace speeds up; the two
+# present-day memories tremble. It is wordless.
+# Nanda is the anchor. From the first frame she is in the exact right-side box
+# her live portrait will use, the same finch_student smile picture: she starts
+# as a soft oval around her face and opens out to her whole figure while the
+# memories run. Nothing ever crosses her box, and the stage and Moss sink into
+# blur, so she is the only steady, sharp thing. Then a one-second beat: the
+# last memory finishes blurring away, everything but Nanda fades to dark, and
+# she eases down to the idle portrait's light. The flip swaps her memory for
+# her live portrait in one tick (identical pixels) and the training bay fades
+# up behind her with the "6 months ago" cue. Calm after chaos.
+# The images are new (story/img/memories/), drawn for this scene: no real-world
+# logos, the Weave in crimson and violet, ours in teal and blue, every hull
+# built from hexagons.
+scene('ch4b_montage','kestrel_engine_bay',cast(('engineer','left','panic'),),[
  FX('glitch'),
  BL(True),
- OV('img/portraits/finch_student_smile.webp',1,'live'),
- OV('img/fragments/fragment_finch.webp',2,'stick'),
- OV('img/fragments/gallery_black.webp',3,'fly'),
- OV('img/fragments/gallery_90s.webp',4,'fly'),
- OV('img/fragments/gallery_mother.webp',5,'fly'),
- OV('img/fragments/gallery_alien.webp',6,'fly'),
- OV('img/fragments/gallery_60s.webp',3,'fly'),
- OV('img/fragments/gallery_80s.webp',4,'fly'),
- OV('img/fragments/gallery_00s.webp',5,'fly'),
- OV('img/fragments/gallery_2020s.webp',6,'fly'),
+ REVEAL('img/portraits/finch_student_smile.webp',[0.42,0.28],5800),
+ MEM('img/memories/mem_seam.webp',1500,True),
+ MEM('img/memories/mem_finch.webp',1250,True),
+ MEM('img/memories/mem_rosalind.webp',1050),
+ MEM('img/memories/mem_throat.webp',850),
+ MEM('img/memories/mem_apprentice.webp',700),
+ MEM('img/memories/mem_childhood.webp',650),
+ BEAT(1100),
  FLIP('finch_student','smile','training_bay','6 months ago'),
 ], chapter=4, kind='flashback')
 
@@ -471,7 +479,7 @@ scene('ch4b_montage','kestrel_engine_bay',cast(('engineer','left'),),[
 # so Moss never asks it and Vey never denies it in this sequence — but Nanda
 # asking it in the memory, and Moss granting it, is the payoff and stays:
 # Vey said "Denied" in ch1, Moss says "Granted" here.
-scene('ch4b_training','training_bay',cast(('engineer','left'),('finch_student','right')),[
+scene('ch4b_training','training_bay',cast(('engineer','left'),('finch_student','right','smile')),[
  N('The bay smells of oil and hot metal. Nanda, young and careful, is already there \u2014 smiling.'),
  L('finch_student','smile','Engineer Okafor? Are my welds right?'),
  L('engineer','smile','Your welds are perfect, Nanda. They were perfect the last four times you asked.'),

@@ -168,6 +168,8 @@ const CSS = `
 /* panic: the stage blurs and trembles while Moss is losing it. Cleared by the flip. */
 .sk-story.sk-panic .sk-stage{filter:blur(2px) saturate(.75);animation:sk-panshake 1.1s ease-in-out infinite}
 .sk-story.sk-panic .sk-cast{animation:sk-panshake 1.1s ease-in-out infinite}
+/* Moss is the whole scene while she panics: her portrait is fully lit, not dimmed like an idle one. */
+.sk-story.sk-panic .sk-por.sk-shown{filter:none}
 @keyframes sk-panshake{0%,100%{transform:translate(0,0)}25%{transform:translate(-.4%,.3%)}50%{transform:translate(.35%,-.25%)}75%{transform:translate(-.25%,-.3%)}}
 /* settling: the flip does not snap the panic off. For about a second the tremble decays
    and the blur fades while the memory takes over, so the live scene arrives calm. */
@@ -193,6 +195,40 @@ const CSS = `
 .sk-story .sk-ov-live img{object-fit:contain;object-position:bottom;border:none;border-radius:0;box-shadow:none;transform:scaleX(-1);filter:brightness(.42) saturate(.55)}
 @container skstory (max-aspect-ratio: 4/5){
  .sk-story .sk-ov-live{height:min(62cqh,110cqw);right:-16cqw}
+}
+/* life-flash montage (build 114): Moss's memories blur in and out over the
+   left and centre of the screen, never over the right-side portrait box where
+   Nanda, the anchor, is revealed. Each memory arrives blurred and bright,
+   is sharp for a moment, then blurs away while the next one is arriving; the
+   player shortens each one, so the pace speeds up. The stage and Moss sink into
+   blur behind them, so Nanda is the only steady, sharp thing on screen. */
+.sk-story .sk-memories{position:absolute;inset:0;pointer-events:none;z-index:3}
+.sk-story .sk-mem{position:absolute;left:3cqw;top:5cqh;width:62cqw;aspect-ratio:16/9;opacity:0;will-change:opacity,filter,transform;
+ -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 100%);
+ animation:sk-mem var(--sk-mem-d,1.6s) ease-in-out forwards}
+.sk-story .sk-mem img{width:100%;height:100%;object-fit:cover;display:block}
+.sk-story .sk-mem.sk-chaos img{animation:sk-panshake .35s linear infinite}
+@keyframes sk-mem{0%{opacity:0;filter:blur(18px) brightness(1.7);transform:translate(var(--sk-mx,0),var(--sk-my,0)) scale(1.12)}
+ 32%{opacity:1;filter:blur(0) brightness(1.05);transform:translate(var(--sk-mx,0),var(--sk-my,0)) scale(1.03)}
+ 60%{opacity:1;filter:blur(0) brightness(1);transform:translate(var(--sk-mx,0),var(--sk-my,0)) scale(1)}
+ 100%{opacity:0;filter:blur(16px) brightness(.8);transform:translate(var(--sk-mx,0),var(--sk-my,0)) scale(.96)}}
+.sk-story.sk-memory .sk-stage{filter:blur(8px) brightness(.5) saturate(.6);transition:filter .6s ease,opacity .9s ease}
+.sk-story.sk-memory .sk-cast{filter:blur(6px);opacity:.3;transition:filter .6s ease,opacity .6s ease}
+/* the anchor: Nanda's memory in the exact box her live portrait will use. It is
+   brighter than the idle portrait while the memories run, then eases down to the
+   idle portrait's light during the beat, so the frame before the flip and the
+   frame after it match pixel for pixel. */
+.sk-story .sk-ov-live.sk-anchor img{filter:brightness(.9) saturate(.95);transition:filter .9s ease}
+.sk-story.sk-anchoronly .sk-ov-live.sk-anchor img{filter:brightness(.42) saturate(.55)}
+/* the beat: everything but Nanda fades away for about a second before the flip. */
+.sk-story.sk-anchoronly .sk-stage{opacity:.12;filter:blur(14px) brightness(.4);animation:none}
+.sk-story.sk-anchoronly .sk-cast{opacity:0;animation:none}
+.sk-story.sk-anchoronly .sk-vignette{opacity:.6}
+/* the flip after the beat: the world (the new stage) fades up behind the anchor. */
+.sk-story.sk-calm .sk-stage{transition:opacity 1.2s ease,filter 1.2s ease}
+.sk-story.sk-calm .sk-vignette{transition:opacity 1.2s ease}
+@container skstory (max-aspect-ratio: 4/5){
+ .sk-story .sk-mem{left:4cqw;top:6cqh;width:92cqw}
 }
 /* floating teacher: one portrait, centred over the scene or the sim map, gently bobbing.
    It is not a side portrait — it floats, and the dialogue box stays below it. */
@@ -322,6 +358,8 @@ const CSS = `
  .sk-story .sk-bg,.sk-story .sk-por,.sk-story .sk-ship,.sk-story .sk-comms,.sk-story .sk-bark{transition:none}
  .sk-story.sk-panic .sk-stage,.sk-story.sk-panic .sk-cast,.sk-story.sk-panic.sk-settle .sk-stage,.sk-story.sk-panic.sk-settle .sk-cast,.sk-story .sk-ov.sk-fly.sk-shown{animation:none}
  .sk-story.sk-panic .sk-stage{filter:blur(1px)}
+ .sk-story .sk-mem,.sk-story .sk-mem.sk-chaos img{animation:none;opacity:1;transition:opacity .4s ease}
+ .sk-story .sk-mem.sk-mem-out{opacity:0}
  .sk-story .sk-ship img,.sk-story .sk-glyphs .sk-g,.sk-story .sk-glyphs .sk-weave,.sk-story .sk-comms .sk-screen::after,.sk-story .sk-box.sk-done .sk-next,.sk-story .sk-comms.sk-mimic .sk-screen img{animation:none}
  .sk-story.sk-fx-shake .sk-stage,.sk-story.sk-fx-shake .sk-cast,.sk-story.sk-fx-shake .sk-ship,.sk-story.sk-fx-glitch .sk-stage,.sk-story.sk-fx-glitch .sk-cast{animation:none}
  .sk-story.sk-fx-flash .sk-fx{animation:sk-flash-soft .3s linear}

@@ -295,7 +295,7 @@ test('The Weave: ch4b stays locked at the fork and opens after chapter 5', () =>
   assert.equal(g.phase, 'over');
   assert.equal(g.script.result, 'to_be_continued');
   const scenes = g.events.filter((e) => e.t === 'scene').map((e) => e.id);
-  assert.deepEqual(scenes, ['ch4b_panic', 'ch4b_whisper', 'ch4b_montage', 'ch4b_training', 'ch4b_ores']);
+  assert.deepEqual(scenes, ['ch4b_whisper', 'ch4b_montage', 'ch4b_training', 'ch4b_ores']);
 });
 
 test('autoNext still returns ch4b after it has been completed, so a replay of chapter 5 continues', () => {

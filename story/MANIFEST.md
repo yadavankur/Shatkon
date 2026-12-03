@@ -177,6 +177,13 @@ brief's fixed ids were unaffected.
 * **Portraits** were generated on flat green and chroma-keyed. Hair edges carry a faint despill.
 * **Programmatic art:** ships, Weave portraits and the campaign-map overlay are drawn with
   Pillow. They are not generated images, so every hex matches its segments exactly.
+* **Life-flash montage (ch4b, build 114):** `memory` lines blur one of Moss's memories
+  (`img/memories/*.webp`, 1280×720) in and out over the left and centre of the screen; `ms`
+  is its beat, so shorter beats speed the montage up, and `shake` makes it tremble.
+  `anchor_reveal` puts a portrait in the right-side portrait box, opening from a soft oval
+  at `focus` to the full figure over `ms` (Nanda, the anchor); `anchor_beat` fades
+  everything but the anchor for about a second. A `flip` after the beat swaps the anchor
+  for the live portrait in one tick with identical pixels, so she never moves.
 * **Overlays (ch4b):** `overlay` lines stack fragment images over the live scene (slots 1–6,
   above the portraits, so Moss never covers a fragment); `mode: fly` fades away after a
   beat, `mode: stick` stays and can be tapped to look closer. A slot reused for a later
@@ -356,7 +363,7 @@ brief's fixed ids were unaffected.
 | `scenes/ch4a_graft_found.json` | 2.3 KB | ch4 salvage, stage salvage_wreck, 13 lines |
 | `scenes/ch4a_intro.json` | 1.4 KB | ch4 intro, stage ashfall_outpost, 9 lines |
 | `scenes/ch4a_outro.json` | 1.5 KB | ch4 outro, stage kestrel_bridge, 11 lines |
-| `scenes/ch4b_montage.json` | 1.7 KB | ch4b flashback, stage kestrel_engine_bay (live panic scene), 13 lines, wordless (glitch, blur, 10 overlays — live Nanda, Finch, 8 flying faces — flip to live Nanda) |
+| `scenes/ch4b_montage.json` | 1.1 KB | ch4b flashback, stage kestrel_engine_bay (live panic scene), 10 lines, wordless (glitch, blur, Nanda's anchor reveal, 6 memories speeding up from the seam to Moss's childhood, a one-second beat on Nanda alone, flip to live Nanda) |
 | `scenes/ch4b_ores.json` | 1.5 KB | ch4b flashback, stage sim_map (First Light board, drawn live), 14 lines (robot ORES, audit joke + real-teacher ask, flash, then real ORES alone, bottom-anchored — smile for the greeting, neutral for the sim) |
 | `scenes/ch4b_training.json` | 1.0 KB | ch4b flashback, stage training_bay, 5 lines (Ankur's original dialogue + "Permission to panic?" / "Granted" — the memory takes over straight from the montage) |
 | `scenes/ch4b_whisper.json` | 0.4 KB | ch4b present day, stage kestrel_engine_bay, 3 lines, silent (blur, shake, hold — Moss alone, panic expression) |

@@ -46,5 +46,5 @@ chapter:
 
   win:  []
   lose: []
-  scenes: { intro: ch4b_panic, win: [], lose: [] }
+  scenes: { win: [], lose: [] }
   rewards: {}
