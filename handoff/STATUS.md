@@ -8,6 +8,10 @@
 - **Move-marker polish** — the mint `#6dffc0` is off the palette, and the chips may need to be larger on a phone now the board is bigger.
 - **Handoff ownership table** — still no row for the controls work, and it still names old branches. Ankur to say how it should read (BACKLOG.md).
 
+## Latest (4 Dec, gamedev chat): framed memories on the ch4b montage (PR #115, build #115)
+
+- Ankur asked to bring in pictures from Muse's first montage wall. Four of the wall's memories are now in the life-flash (workshop, weld, a laughing woman, and Finch whole and flying — Finch was redrawn as a hexagonal hull). Gold frames on some memories only: those four, plus Moss as an apprentice and as a child on her mother's lap. The seam, Finch breaking up, Rosalind and the Throat stay loose. Nanda stays the unframed anchor. — Grok
+
 ## Latest (3 Dec, gamedev chat): Grok takes over the ch4b flashback (PR #114, build #114)
 
 - Ankur wasn't happy with the #113 montage and asked Grok to take over. New life-flash montage: six new memory images (`story/img/memories/`) blur in and out on the left and centre, speeding up, from the seam waking back to Moss's childhood. Nanda is the anchor in the live portrait box: she opens from a face oval to her full figure, then a one-second beat leaves only her, and the flip to the training bay swaps her for the live portrait with identical pixels (checked in headless Chrome).

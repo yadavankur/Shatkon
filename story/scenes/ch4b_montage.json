@@ -22,34 +22,56 @@
      0.42,
      0.28
     ],
-    "ms": 5800
+    "ms": 6800
    }
   },
   {
    "memory": "img/memories/mem_seam.webp",
-   "ms": 1500,
+   "ms": 1100,
    "shake": true
   },
   {
    "memory": "img/memories/mem_finch.webp",
-   "ms": 1250,
+   "ms": 950,
    "shake": true
   },
   {
    "memory": "img/memories/mem_rosalind.webp",
-   "ms": 1050
+   "ms": 800
   },
   {
    "memory": "img/memories/mem_throat.webp",
-   "ms": 850
+   "ms": 680
+  },
+  {
+   "memory": "img/memories/mem_finch_whole.webp",
+   "ms": 600,
+   "frame": true
+  },
+  {
+   "memory": "img/memories/mem_workshop.webp",
+   "ms": 540,
+   "frame": true
+  },
+  {
+   "memory": "img/memories/mem_weld.webp",
+   "ms": 480,
+   "frame": true
+  },
+  {
+   "memory": "img/memories/mem_laugh.webp",
+   "ms": 430,
+   "frame": true
   },
   {
    "memory": "img/memories/mem_apprentice.webp",
-   "ms": 700
+   "ms": 390,
+   "frame": true
   },
   {
    "memory": "img/memories/mem_childhood.webp",
-   "ms": 650
+   "ms": 360,
+   "frame": true
   },
   {
    "anchor_beat": 1100
