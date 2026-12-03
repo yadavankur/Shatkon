@@ -84,9 +84,10 @@ def SH(s): return {'show_ship':s}
 def HS(): return {'hide_ship':True}
 def OV(img,slot,mode='stick'): return {'overlay':img,'slot':slot,'mode':mode}  # a fragment image layered over the live scene (player.js); 'fly' fades away, 'stick' stays and can be tapped to look closer
 def HO(): return {'hide_overlays':True}
-def MEM(img,ms,shake=False):  # one memory of the life-flash montage (player.js): blurs in, is sharp for a moment, blurs out over the left and centre while the next arrives; ms is its beat, so shorter beats speed the montage up; shake for the chaotic, present-day ones
+def MEM(img,ms,shake=False,frame=False):  # one memory of the life-flash montage (player.js): blurs in, is sharp for a moment, blurs out over the left and centre while the next arrives; ms is its beat, so shorter beats speed the montage up; shake for the chaotic, present-day ones; frame draws a thin rough gold frame with a cool blue inner glow, slightly tilted
     d={'memory':img,'ms':ms}
     if shake: d['shake']=True
+    if frame: d['frame']=True
     return d
 def REVEAL(img,focus,ms): return {'anchor_reveal':{'img':img,'focus':focus,'ms':ms}}  # the anchor (player.js): this portrait in the right-side portrait box, opening from a soft oval at focus [x, y] (fractions of the box, as displayed, i.e. mirrored) to the full figure over ms; it does not wait
 def BEAT(ms): return {'anchor_beat':ms}  # everything but the anchor fades away for ms before the flip (player.js)
@@ -431,38 +432,38 @@ scene('ch4b_whisper','kestrel_engine_bay',cast(('engineer','left','panic'),),[
  FX('shake'),
  HOLD(),
 ], chapter=4, kind='intro')
-# The montage (build 114, Grok, replacing Muse's gallery montage at Ankur's
-# request): Moss's life flashes before her eyes. Six memories of her own life
-# blur in and out over the left and centre of the screen, from the present-day
-# chaos back to the calm of her childhood: the grafted seam waking (ch5), Finch
-# breaking up under the Weave beam (ch1), Rosalind the alien launcher, "only
-# slightly on fire" (ch2), her finger on the chart lane she named the Throat
-# (ch1), herself as a young apprentice welding hull plates, and herself as a
-# little girl on her mother's lap at a station window, watching a ship leave.
-# Each beat is shorter than the last, so the pace speeds up; the two
-# present-day memories tremble. It is wordless.
-# Nanda is the anchor. From the first frame she is in the exact right-side box
-# her live portrait will use, the same finch_student smile picture: she starts
-# as a soft oval around her face and opens out to her whole figure while the
-# memories run. Nothing ever crosses her box, and the stage and Moss sink into
-# blur, so she is the only steady, sharp thing. Then a one-second beat: the
-# last memory finishes blurring away, everything but Nanda fades to dark, and
-# she eases down to the idle portrait's light. The flip swaps her memory for
-# her live portrait in one tick (identical pixels) and the training bay fades
-# up behind her with the "6 months ago" cue. Calm after chaos.
-# The images are new (story/img/memories/), drawn for this scene: no real-world
-# logos, the Weave in crimson and violet, ours in teal and blue, every hull
-# built from hexagons.
+# The montage (build 115, Grok): Moss's life flashes before her eyes, from
+# present-day chaos back to the calm of her childhood. Ten memories, each
+# beat shorter than the last so the pace stays tight. The first four stay
+# loose and unframed (the seam waking, Finch breaking up, Rosalind "only
+# slightly on fire", and her finger on the Throat). Then the memories settle
+# into gold frames: Finch whole and flying (a new hexagonal painting — Muse's
+# wall had a winged hull, which is not allowed), three pictures cropped from
+# Muse's first montage wall (the workshop, a white-hot weld, a laughing
+# woman — Ankur: they are just her memories, who they are does not matter,
+# so the laugh was not redrawn), herself as a young apprentice, and herself
+# as a little girl on her mother's lap. The two present-day memories tremble.
+# It is wordless.
+# Nanda is the unframed anchor. From the first frame she is in the exact
+# right-side box her live portrait will use, the same finch_student smile
+# picture: she starts as a soft oval around her face and opens out to her
+# whole figure while the memories run. Nothing ever crosses her box, and the
+# stage and Moss sink into blur, so she is the only steady, sharp thing.
+# Then a one-second beat, the flip, and "6 months ago".
 scene('ch4b_montage','kestrel_engine_bay',cast(('engineer','left','panic'),),[
  FX('glitch'),
  BL(True),
- REVEAL('img/portraits/finch_student_smile.webp',[0.42,0.28],5800),
- MEM('img/memories/mem_seam.webp',1500,True),
- MEM('img/memories/mem_finch.webp',1250,True),
- MEM('img/memories/mem_rosalind.webp',1050),
- MEM('img/memories/mem_throat.webp',850),
- MEM('img/memories/mem_apprentice.webp',700),
- MEM('img/memories/mem_childhood.webp',650),
+ REVEAL('img/portraits/finch_student_smile.webp',[0.42,0.28],6800),
+ MEM('img/memories/mem_seam.webp',1100,True),
+ MEM('img/memories/mem_finch.webp',950,True),
+ MEM('img/memories/mem_rosalind.webp',800),
+ MEM('img/memories/mem_throat.webp',680),
+ MEM('img/memories/mem_finch_whole.webp',600,frame=True),
+ MEM('img/memories/mem_workshop.webp',540,frame=True),
+ MEM('img/memories/mem_weld.webp',480,frame=True),
+ MEM('img/memories/mem_laugh.webp',430,frame=True),
+ MEM('img/memories/mem_apprentice.webp',390,frame=True),
+ MEM('img/memories/mem_childhood.webp',360,frame=True),
  BEAT(1100),
  FLIP('finch_student','smile','training_bay','6 months ago'),
 ], chapter=4, kind='flashback')

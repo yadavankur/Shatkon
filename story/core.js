@@ -208,10 +208,19 @@ const CSS = `
  animation:sk-mem var(--sk-mem-d,1.6s) ease-in-out forwards}
 .sk-story .sk-mem img{width:100%;height:100%;object-fit:cover;display:block}
 .sk-story .sk-mem.sk-chaos img{animation:sk-panshake .35s linear infinite}
-@keyframes sk-mem{0%{opacity:0;filter:blur(18px) brightness(1.7);transform:translate(var(--sk-mx,0),var(--sk-my,0)) scale(1.12)}
- 32%{opacity:1;filter:blur(0) brightness(1.05);transform:translate(var(--sk-mx,0),var(--sk-my,0)) scale(1.03)}
- 60%{opacity:1;filter:blur(0) brightness(1);transform:translate(var(--sk-mx,0),var(--sk-my,0)) scale(1)}
- 100%{opacity:0;filter:blur(16px) brightness(.8);transform:translate(var(--sk-mx,0),var(--sk-my,0)) scale(.96)}}
+@keyframes sk-mem{0%{opacity:0;filter:blur(18px) brightness(1.7);transform:translate(var(--sk-mx,0),var(--sk-my,0)) rotate(var(--sk-tilt,0deg)) scale(1.12)}
+ 32%{opacity:1;filter:blur(0) brightness(1.05);transform:translate(var(--sk-mx,0),var(--sk-my,0)) rotate(var(--sk-tilt,0deg)) scale(1.03)}
+ 60%{opacity:1;filter:blur(0) brightness(1);transform:translate(var(--sk-mx,0),var(--sk-my,0)) rotate(var(--sk-tilt,0deg)) scale(1)}
+ 100%{opacity:0;filter:blur(16px) brightness(.8);transform:translate(var(--sk-mx,0),var(--sk-my,0)) rotate(var(--sk-tilt,0deg)) scale(.96)}}
+/* framed memories: a thin, slightly rough gold frame with a cool blue inner
+   glow, drawn (story/img/memories/frame_gold.webp) and applied as a CSS
+   border-image — not Muse's old composite. A few degrees of tilt come from
+   --sk-tilt, which is also in the keyframes above so the frame stays on the
+   picture as it blurs in and out. Only some memories are framed. */
+.sk-story .sk-mem.sk-framed{width:44cqw;aspect-ratio:4/3;left:6cqw;top:8cqh;
+ -webkit-mask-image:none;mask-image:none;
+ border:11px solid transparent;border-image-slice:28;border-image-width:11px;border-image-repeat:stretch;
+ box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .sk-story.sk-memory .sk-stage{filter:blur(8px) brightness(.5) saturate(.6);transition:filter .6s ease,opacity .9s ease}
 .sk-story.sk-memory .sk-cast{filter:blur(6px);opacity:.3;transition:filter .6s ease,opacity .6s ease}
 /* the anchor: Nanda's memory in the exact box her live portrait will use. It is
@@ -229,6 +238,7 @@ const CSS = `
 .sk-story.sk-calm .sk-vignette{transition:opacity 1.2s ease}
 @container skstory (max-aspect-ratio: 4/5){
  .sk-story .sk-mem{left:4cqw;top:6cqh;width:92cqw}
+ .sk-story .sk-mem.sk-framed{left:4cqw;top:5cqh;width:78cqw}
 }
 /* floating teacher: one portrait, centred over the scene or the sim map, gently bobbing.
    It is not a side portrait — it floats, and the dialogue box stays below it. */
@@ -358,7 +368,7 @@ const CSS = `
  .sk-story .sk-bg,.sk-story .sk-por,.sk-story .sk-ship,.sk-story .sk-comms,.sk-story .sk-bark{transition:none}
  .sk-story.sk-panic .sk-stage,.sk-story.sk-panic .sk-cast,.sk-story.sk-panic.sk-settle .sk-stage,.sk-story.sk-panic.sk-settle .sk-cast,.sk-story .sk-ov.sk-fly.sk-shown{animation:none}
  .sk-story.sk-panic .sk-stage{filter:blur(1px)}
- .sk-story .sk-mem,.sk-story .sk-mem.sk-chaos img{animation:none;opacity:1;transition:opacity .4s ease}
+ .sk-story .sk-mem,.sk-story .sk-mem.sk-chaos img{animation:none;opacity:1;transition:opacity .4s ease;transform:translate(var(--sk-mx,0),var(--sk-my,0)) rotate(var(--sk-tilt,0deg))}
  .sk-story .sk-mem.sk-mem-out{opacity:0}
  .sk-story .sk-ship img,.sk-story .sk-glyphs .sk-g,.sk-story .sk-glyphs .sk-weave,.sk-story .sk-comms .sk-screen::after,.sk-story .sk-box.sk-done .sk-next,.sk-story .sk-comms.sk-mimic .sk-screen img{animation:none}
  .sk-story.sk-fx-shake .sk-stage,.sk-story.sk-fx-shake .sk-cast,.sk-story.sk-fx-shake .sk-ship,.sk-story.sk-fx-glitch .sk-stage,.sk-story.sk-fx-glitch .sk-cast{animation:none}

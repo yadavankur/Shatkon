@@ -49,6 +49,7 @@ function collectUrls(scene) {
     if (ln.stage) addStage(ln.stage);
     if (ln.overlay) urls.add(resolveUrl(ln.overlay));
     if (ln.memory) urls.add(resolveUrl(ln.memory));
+    if (ln.frame) urls.add(resolveUrl('img/memories/frame_gold.webp'));
     if (ln.anchor_reveal) urls.add(resolveUrl(ln.anchor_reveal.img));
     if (ln.teacher) { const u = portraitUrl(ln.teacher, ln.expression || 'neutral'); if (u) urls.add(u); }
     if (ln.show_ship) urls.add(shipInfo(ln.show_ship).img);
@@ -221,6 +222,13 @@ export async function playScene(sceneId, mountEl, opts = {}) {
     const ms = ln.ms || 1000;
     const d = el('div', 'sk-mem', memoriesEl); const im = el('img', '', d, { alt: '' }); im.src = resolveUrl(ln.memory);
     if (ln.shake) d.classList.add('sk-chaos');
+    if (ln.frame) {
+      d.classList.add('sk-framed');
+      d.style.borderImageSource = `url("${resolveUrl('img/memories/frame_gold.webp')}")`;
+      // a few degrees of tilt, alternating, so the framed memories don't sit in a neat row
+      const tilts = [-3.8, 3.2, -2.5, 4.0, -3.3, 2.6];
+      d.style.setProperty('--sk-tilt', `${tilts[memCount % tilts.length]}deg`);
+    }
     const jit = [[0, 0], [2, -1.5], [-1.5, 1.5], [1.5, 1], [-1, -1], [0.5, 0.5]][memCount++ % 6];
     d.style.setProperty('--sk-mx', `${jit[0]}cqw`); d.style.setProperty('--sk-my', `${jit[1]}cqh`);
     const life = Math.round(ms * 1.7);
