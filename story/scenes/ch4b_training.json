@@ -8,7 +8,8 @@
   },
   {
    "id": "finch_student",
-   "side": "right"
+   "side": "right",
+   "expression": "smile"
   }
  ],
  "lines": [

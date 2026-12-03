@@ -48,6 +48,8 @@ function collectUrls(scene) {
   const addLine = (ln) => {
     if (ln.stage) addStage(ln.stage);
     if (ln.overlay) urls.add(resolveUrl(ln.overlay));
+    if (ln.memory) urls.add(resolveUrl(ln.memory));
+    if (ln.anchor_reveal) urls.add(resolveUrl(ln.anchor_reveal.img));
     if (ln.teacher) { const u = portraitUrl(ln.teacher, ln.expression || 'neutral'); if (u) urls.add(u); }
     if (ln.show_ship) urls.add(shipInfo(ln.show_ship).img);
     if (ln.speaker && ln.speaker !== 'narrator') {
@@ -93,6 +95,7 @@ export async function playScene(sceneId, mountEl, opts = {}) {
   const bgA = el('div', 'sk-bg', stage), bgB = el('div', 'sk-bg', stage);
   el('div', 'sk-vignette', stage);
   const mapgrid = el('div', 'sk-mapgrid', root);
+  const memoriesEl = el('div', 'sk-memories', root);
   const overlaysEl = el('div', 'sk-overlays', root);
   const teacherEl = el('div', 'sk-teacher', root); const teacherImg = el('img', '', teacherEl, { alt: '' });
   const timecueEl = el('div', 'sk-timecue', root);
@@ -177,7 +180,63 @@ export async function playScene(sceneId, mountEl, opts = {}) {
     }
     d.classList.add('sk-shown');
   }
-  function hideOverlays() { for (const t of overlayTimers) clearTimeout(t); overlayTimers.clear(); overlaysEl.querySelectorAll('.sk-ov').forEach((d) => d.classList.remove('sk-shown', 'sk-focus')); }
+  function hideOverlays() { for (const t of overlayTimers) clearTimeout(t); overlayTimers.clear(); overlaysEl.querySelectorAll('.sk-ov').forEach((d) => d.classList.remove('sk-shown', 'sk-focus')); memoriesEl.textContent = ''; }
+  // --- the life-flash montage (build 114) ---
+  // anchor_reveal: Nanda's memory appears in the exact box her live portrait
+  // will use (the 'live' overlay above), first as a soft oval around her face,
+  // then opening out to her whole figure over `ms`. It is the same picture in
+  // the same box the whole time, so when the mask is gone the frame is the live
+  // portrait, pixel for pixel. It does not wait: the memories run meanwhile.
+  let revealRaf = 0;
+  function anchorReveal(a) {
+    showOverlay(a.img, 1, 'live');
+    const d = overlaysEl.querySelector('.sk-ov-live');
+    d.classList.add('sk-anchor');
+    const [fx_, fy] = a.focus || [0.5, 0.3];
+    const at = `${(fx_ * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%`;
+    const setMask = (r) => {
+      const m = `radial-gradient(ellipse ${r.toFixed(1)}% ${(r * 0.78).toFixed(1)}% at ${at}, #000 55%, transparent 100%)`;
+      d.style.webkitMaskImage = m; d.style.maskImage = m;
+    };
+    const clear = () => { d.style.webkitMaskImage = ''; d.style.maskImage = ''; revealRaf = 0; };
+    const ms = a.ms || 5000, r0 = 13, r1 = 240;
+    if (reduced || fast || skipped) { clear(); return; }
+    const t0 = performance.now();
+    // Slow at first (just her face for a while), then opening faster to the whole figure.
+    const ease = (t) => Math.pow(t, 2.2);
+    setMask(r0);
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / ms);
+      if (t >= 1 || skipped || !root.isConnected) { clear(); return; }
+      setMask(r0 + (r1 - r0) * ease(t));
+      revealRaf = requestAnimationFrame(step);
+    };
+    revealRaf = requestAnimationFrame(step);
+  }
+  // memory: one frame of her life, blurring in and out over the left and centre.
+  // It lives 1.7 times its own beat, so it is still blurring away while the next
+  // one arrives; the scene shortens each beat, so the pace speeds up.
+  let memCount = 0;
+  function showMemory(ln) {
+    const ms = ln.ms || 1000;
+    const d = el('div', 'sk-mem', memoriesEl); const im = el('img', '', d, { alt: '' }); im.src = resolveUrl(ln.memory);
+    if (ln.shake) d.classList.add('sk-chaos');
+    const jit = [[0, 0], [2, -1.5], [-1.5, 1.5], [1.5, 1], [-1, -1], [0.5, 0.5]][memCount++ % 6];
+    d.style.setProperty('--sk-mx', `${jit[0]}cqw`); d.style.setProperty('--sk-my', `${jit[1]}cqh`);
+    const life = Math.round(ms * 1.7);
+    d.style.setProperty('--sk-mem-d', `${life}ms`);
+    if (reduced) setTimeout(() => d.classList.add('sk-mem-out'), ms);
+    const t = setTimeout(() => { d.remove(); overlayTimers.delete(t); }, reduced ? ms + 450 : life + 50);
+    overlayTimers.add(t);
+    return ms;
+  }
+  // anchor_beat: everything except Nanda fades away; the shake and blur stop, and
+  // she eases down to the idle portrait's light, so the flip that follows is
+  // invisible on her. Lasts `ms` (about a second).
+  async function anchorBeat(ms) {
+    root.classList.add('sk-anchoronly');
+    await pause(ms || 1000);
+  }
   function showTeacher(id, expression, anchor) {
     activeTeacher = id;
     const u = portraitUrl(id, expression || 'neutral');
@@ -205,19 +264,53 @@ export async function playScene(sceneId, mountEl, opts = {}) {
   // bringing her on live happen in the same tick below, with no paint between
   // them, so she never moves — only the stage changes behind her.
   async function doFlip(f) {
+    if (root.classList.contains('sk-anchoronly')) { await flipFromBeat(f); return; }
     root.classList.add('sk-settle');
     const settleTimer = setTimeout(() => root.classList.remove('sk-panic', 'sk-settle'), 1100);
     hideOverlays();
     if (f.stage) setStage(f.stage);
     if (f.character) putOnSide(f.side || 'right', charId(f.character, o.captain), f.expression || 'smile');
-    if (f.cue) {
-      timecueEl.textContent = f.cue;
-      timecueEl.classList.add('sk-shown');
-      await pause(2000);
-      timecueEl.classList.remove('sk-shown');
-    }
+    await showCue(f.cue);
     clearTimeout(settleTimer);
     root.classList.remove('sk-panic', 'sk-settle');
+    await pause(500);
+  }
+  async function showCue(cue) {
+    if (!cue) return;
+    timecueEl.textContent = cue;
+    timecueEl.classList.add('sk-shown');
+    await pause(2000);
+    timecueEl.classList.remove('sk-shown');
+  }
+  // The flip after an anchor beat (the life-flash montage). By now only Nanda's
+  // memory is on screen, in the live portrait's box and light. Her live portrait
+  // goes in underneath it with no fade and is decoded first; then, in one tick,
+  // the memory is removed and the cast layer is shown, so the swap is invisible.
+  // Only the world around her changes: the training bay fades up behind her and
+  // Moss fades back in on the left.
+  async function flipFromBeat(f) {
+    if (revealRaf) { cancelAnimationFrame(revealRaf); revealRaf = 0; }
+    root.classList.remove('sk-panic', 'sk-memory', 'sk-settle');
+    const side = f.side || 'right';
+    const s = slot(side);
+    s.el.style.transition = 'none';
+    // The others come back calm (neutral), as the next scene's cast will have them.
+    for (const [sd, other] of slots) if (sd !== side && other.id) { other.el.classList.remove('sk-shown'); const u = portraitUrl(other.id, 'neutral'); if (u) other.img.src = u; }
+    if (f.character) putOnSide(side, charId(f.character, o.captain), f.expression || 'smile');
+    try { await s.img.decode(); } catch { /* shown anyway */ }
+    if (f.stage) setStage(f.stage);
+    root.classList.add('sk-calm');
+    const live = overlaysEl.querySelector('.sk-ov-live');
+    if (live) live.style.transition = 'none';
+    hideOverlays();
+    root.classList.remove('sk-anchoronly');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      s.el.style.transition = '';
+      for (const [sd, other] of slots) if (sd !== side && other.id) other.el.classList.add('sk-shown');
+    }));
+    if (typeof o.onFlip === 'function') { try { o.onFlip(); } catch (e) { console.error(e); } }
+    await showCue(f.cue);
+    root.classList.remove('sk-calm');
     await pause(500);
   }
 
@@ -412,6 +505,9 @@ export async function playScene(sceneId, mountEl, opts = {}) {
       if (ln.stage) { setStage(ln.stage); hideShip(); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
       if (ln.overlay) { showOverlay(ln.overlay, ln.slot, ln.mode); if (typeof o.onLine === 'function') o.onLine(ln); await pause(420); continue; }
       if (ln.hide_overlays) { hideOverlays(); continue; }
+      if (ln.anchor_reveal) { root.classList.add('sk-memory'); anchorReveal(ln.anchor_reveal); if (typeof o.onLine === 'function') o.onLine(ln); continue; }
+      if (ln.memory) { root.classList.add('sk-memory'); const ms = showMemory(ln); if (typeof o.onLine === 'function') o.onLine(ln); await pause(ms); continue; }
+      if (ln.anchor_beat !== undefined) { if (typeof o.onLine === 'function') o.onLine(ln); await anchorBeat(ln.anchor_beat); continue; }
       if (ln.hold !== undefined) { if (typeof o.onLine === 'function') o.onLine(ln); await waitAdvance(); continue; }
       if (ln.hide_cast) { hideCast(); continue; }
       if (ln.blur !== undefined) { setBlur(ln.blur); continue; }
@@ -480,6 +576,8 @@ export async function playScene(sceneId, mountEl, opts = {}) {
     }
   } finally {
     if (boxWatch) boxWatch.disconnect();
+    if (revealRaf) cancelAnimationFrame(revealRaf);
+    for (const t of overlayTimers) clearTimeout(t);
     document.removeEventListener('keydown', onKey);
     root.removeEventListener('click', onPointer);
     root.remove();

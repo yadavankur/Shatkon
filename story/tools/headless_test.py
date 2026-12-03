@@ -39,6 +39,8 @@ def drive(page, sid, captain, picks=('ch4b','ch4a'), screenshot=None, shot_at=No
                 if ll.get('speaker')==sp and (via is None or ll.get('via')==via or (via=='glyphs' and ll.get('glyphs'))): page.wait_for_timeout(350); page.screenshot(path=shots.pop(k))
             if n in shots: page.wait_for_timeout(350); page.screenshot(path=shots.pop(n))
             page.keyboard.press('Enter' if n%2 else 'Space'); n+=1
+        elif page.query_selector('.sk-story-root .sk-box.sk-quiet'):
+            page.keyboard.press('Space')  # a silent hold beat (ch4b_whisper) waits for a tap; elsewhere a tap with nothing waiting does nothing
         page.wait_for_timeout(25)
 
 with sync_playwright() as p:

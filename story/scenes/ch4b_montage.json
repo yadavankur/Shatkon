@@ -4,7 +4,8 @@
  "cast": [
   {
    "id": "engineer",
-   "side": "left"
+   "side": "left",
+   "expression": "panic"
   }
  ],
  "lines": [
@@ -15,54 +16,43 @@
    "blur": true
   },
   {
-   "overlay": "img/portraits/finch_student_smile.webp",
-   "slot": 1,
-   "mode": "live"
+   "anchor_reveal": {
+    "img": "img/portraits/finch_student_smile.webp",
+    "focus": [
+     0.42,
+     0.28
+    ],
+    "ms": 5800
+   }
   },
   {
-   "overlay": "img/fragments/fragment_finch.webp",
-   "slot": 2,
-   "mode": "stick"
+   "memory": "img/memories/mem_seam.webp",
+   "ms": 1500,
+   "shake": true
   },
   {
-   "overlay": "img/fragments/gallery_black.webp",
-   "slot": 3,
-   "mode": "fly"
+   "memory": "img/memories/mem_finch.webp",
+   "ms": 1250,
+   "shake": true
   },
   {
-   "overlay": "img/fragments/gallery_90s.webp",
-   "slot": 4,
-   "mode": "fly"
+   "memory": "img/memories/mem_rosalind.webp",
+   "ms": 1050
   },
   {
-   "overlay": "img/fragments/gallery_mother.webp",
-   "slot": 5,
-   "mode": "fly"
+   "memory": "img/memories/mem_throat.webp",
+   "ms": 850
   },
   {
-   "overlay": "img/fragments/gallery_alien.webp",
-   "slot": 6,
-   "mode": "fly"
+   "memory": "img/memories/mem_apprentice.webp",
+   "ms": 700
   },
   {
-   "overlay": "img/fragments/gallery_60s.webp",
-   "slot": 3,
-   "mode": "fly"
+   "memory": "img/memories/mem_childhood.webp",
+   "ms": 650
   },
   {
-   "overlay": "img/fragments/gallery_80s.webp",
-   "slot": 4,
-   "mode": "fly"
-  },
-  {
-   "overlay": "img/fragments/gallery_00s.webp",
-   "slot": 5,
-   "mode": "fly"
-  },
-  {
-   "overlay": "img/fragments/gallery_2020s.webp",
-   "slot": 6,
-   "mode": "fly"
+   "anchor_beat": 1100
   },
   {
    "flip": {

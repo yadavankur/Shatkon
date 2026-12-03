@@ -8,6 +8,11 @@
 - **Move-marker polish** — the mint `#6dffc0` is off the palette, and the chips may need to be larger on a phone now the board is bigger.
 - **Handoff ownership table** — still no row for the controls work, and it still names old branches. Ankur to say how it should read (BACKLOG.md).
 
+## Latest (3 Dec, gamedev chat): Grok takes over the ch4b flashback (PR #114, build #114)
+
+- Ankur wasn't happy with the #113 montage and asked Grok to take over. New life-flash montage: six new memory images (`story/img/memories/`) blur in and out on the left and centre, speeding up, from the seam waking back to Moss's childhood. Nanda is the anchor in the live portrait box: she opens from a face oval to her full figure, then a one-second beat leaves only her, and the flip to the training bay swaps her for the live portrait with identical pixels (checked in headless Chrome).
+- New Moss panic portrait (scared but holding it together, no tears). Muse's gallery fragments are deleted (unused). The chapter's intro pointed at the deleted `ch4b_panic` scene; removed. New scene line types `memory`, `anchor_reveal`, `anchor_beat` (player.js, verify.mjs, MANIFEST). — Grok
+
 ## Latest (1 Dec, gamedev chat): brief for Muse on the Moss flashback opening
 
 - New handoff: [`handoff/to-muse-story.md`](to-muse-story.md). Ankur wants Muse to write 2–3 panels that open Moss's training-world flashback (Nanda as her student), in the existing story art style. Not the rest of the chapter. Muse: start there; leave notes in `to-gamedev.md`. — Grok
