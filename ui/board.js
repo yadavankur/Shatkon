@@ -111,7 +111,7 @@ function diamond(cx, cy, k) {
 
 const drawFail = new Set();   // ships whose hull art threw once: they are drawn as schematics, logged once
 export function drawBoard({ view: v, rules, looks, cam, sel, opts, plan, plans, ghost, seat, box, onTap, pending = null, hidden = false, guide = null, field = null, danger = null, incoming = null,
-  halo = null, idle = null, style = 'hull', modelBase = '', offsets = null, nameOf = null, onCam = null, onView = null, lines = null, formation = null, ground = null, earn = null, heat = null, heatLabels = true, tagsOn = 'all', look = null }) {
+  halo = null, idle = null, style = 'hull', modelBase = '', offsets = null, nameOf = null, onCam = null, onView = null, lines = null, formation = null, ground = null, earn = null, heat = null, heatLabels = true, tagsOn = 'all', look = null, kbAt = null }) {
   // nothing to draw while the board has no size (Lab tab open, mid-resize)
   if (!box.clientWidth || !box.clientHeight || !(cam.w > 0) || !isFinite(cam.w)) return s('svg', { role: 'img', 'aria-label': 'Game board' });
   const R = v.board.radius, aspect = box.clientHeight / Math.max(1, box.clientWidth), vw = cam.w, vh = cam.w * aspect;
@@ -723,6 +723,18 @@ export function drawBoard({ view: v, rules, looks, cam, sel, opts, plan, plans, 
       pg.appendChild(s('path', { d: `M${f1(cx - r * 1.45)},${f1(cy)}H${f1(cx - r * 0.45)}M${f1(cx + r * 0.45)},${f1(cy)}H${f1(cx + r * 1.45)}M${f1(cx)},${f1(cy - r * 1.45)}V${f1(cy - r * 0.45)}M${f1(cx)},${f1(cy + r * 0.45)}V${f1(cy + r * 1.45)}`, stroke: '#ffffff', 'stroke-width': 1.2, 'stroke-linecap': 'round' }));
       svg.appendChild(pg);
     }
+  }
+
+  // keyboard targeting (Q / W cycle, Space fires): the hex the keyboard has picked, ringed in the player's teal with
+  // corner brackets, so it cannot be missed even under the red aim reticle. It is drawn only on a hex the player can already see.
+  if (kbAt && !hidden) {
+    const cx = X(kbAt), cy = Y(kbAt), r = S * 1.02, teal = '#7fe9ff', k = r * 0.42, a = r * 1.12;
+    const kg = s('g', { 'pointer-events': 'none', class: 'kbtarget' });
+    kg.appendChild(s('path', { d: cellPath(kbAt, 1.02), fill: 'none', stroke: teal, 'stroke-opacity': 0.35, 'stroke-width': f1(5 / px), filter: 'url(#glow)' }));
+    kg.appendChild(s('path', { d: cellPath(kbAt, 1.02), fill: teal, 'fill-opacity': 0.1, stroke: teal, 'stroke-width': f1(2.2 / px), class: 'movepulse' }));
+    const br = (sx, sy) => `M${f1(cx + sx * a)},${f1(cy + sy * (a - k))}V${f1(cy + sy * a)}H${f1(cx + sx * (a - k))}`;
+    kg.appendChild(s('path', { d: br(-1, -1) + br(1, -1) + br(-1, 1) + br(1, 1), fill: 'none', stroke: '#ffffff', 'stroke-width': f1(2.4 / px), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    svg.appendChild(kg);
   }
 
   // economy mode: "+n" salvage floating up from where it was earned. earn: [{ at, n, born }] (born: ms

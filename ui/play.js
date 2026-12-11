@@ -7,6 +7,7 @@ import { drawBoard, partLooks, S, W, FL, setFlip, X, Y, f1, s as svgEl, setModel
 import { setLabDocs, labApplyPlayRules, labRoute, labAPI } from './lab.js';
 import { battleSettings, settingsForm, injectSettingsCss, rapidOptions, econOptions, threeOptions, expOptions, labWho, labLine, seedExpFromBoard } from './settings.js';
 import { BUILD, buildLabel } from './version.js';
+import { arrowOffset, pickMove, shipsLeftToRight, targetsLeftToRight, cycleIndex } from './keys.js';
 import { postGameCards } from './postgame.js';
 import { pretty, at, nice, plural, whyText, describeEvent, shipNamer, tally, logLines, hexTapLine, aimedLine } from './words.js';
 import { retargetHeld } from './wreck-look.js';
@@ -34,6 +35,7 @@ export let rules = null, problems = [], game = null, looks = {};
 // 'cpu' = against the computer, 'pass' = pass and play on one device,
 // 'all' = both players share this screen with nothing hidden, or 0 / 1 = two devices
 let seat = 'cpu';
+let kb = null;   // keyboard targeting: { at: the hex Q / W picked } while a laser or missile is being aimed (see "keyboard" below)
 let sel = null, look = null, mode = 'move', pending = null;
 let reportFocus = null, reportFull = false;   // slim report: which ship is open, and whether the full (old) cards are shown
 
@@ -1922,6 +1924,7 @@ export function render() {
   cam.max = fitWidth();
   const v = E.view(game, who()), turn = turnOf(), mine = myTurn(), R = game.rules, hid = curtainUp();
   if (sel && !canCommand(v.ships.find((x) => x.id === sel), v)) sel = null;
+  if (kb && !(mine && sel && !hid && kbTargets(v).some((q) => hex.same(q.at, kb.at)))) kb = null;   // keyboard target: only while it is still a real target
   if (pending || (look && !v.ships.some((x) => x.id === look))) look = null;
   if (pending && pending.seg != null) { pending = fixHeldSeg(pending); if (!pending) say('That turret is gone.'); }
   syncGuideUi();
@@ -1984,7 +1987,7 @@ export function render() {
   const danger = mine && sel && mode === 'move' && !hid ? (E.econOn(game) ? (heat ? new Map(heat.filter((t) => t.hits).map((t) => [hex.key(t.at), t.hits])) : null) : E.dangerMap(game, eyes)) : null;
   const incoming = game.phase === 'play' && !hid ? E.incoming(game, eyes) : null;
   wrap.appendChild(drawBoard({ guide, view: v, rules: R, looks, cam, sel, opts, plan, plans, ghost, seat, box: wrap, onTap: (c, viaChip, t) => tap(c, v, opts, viaChip, t), pending, hidden: hid, field, danger, incoming,
-    halo, idle, style: shipStyle, modelBase: 'story/', offsets: shipOffset, nameOf: R.campaign ? (x) => (x.name ? shipName(x) : null) : null, onCam: () => render(), onView: miniView, lines: rapidLines(), formation: rapidFormation(), ground: E.econOn(game) && game.phase === 'play' ? E.newGround(game, 0) : null, earn: RT.earn, heat, heatLabels: labelsOn, tagsOn: isRapidGame() ? 'tap' : 'all', look }));
+    halo, idle, style: shipStyle, modelBase: 'story/', offsets: shipOffset, nameOf: R.campaign ? (x) => (x.name ? shipName(x) : null) : null, onCam: () => render(), onView: miniView, lines: rapidLines(), formation: rapidFormation(), ground: E.econOn(game) && game.phase === 'play' ? E.newGround(game, 0) : null, earn: RT.earn, heat, heatLabels: labelsOn, tagsOn: isRapidGame() ? 'tap' : 'all', look, kbAt: kb && !hid ? kb.at : null }));
   if (guide && !hid) {
     const key = guide.id + ':' + guide.step;
     if (key !== skipKey) { skipKey = key; skipShownAt = performance.now(); }
@@ -2742,6 +2745,168 @@ body.rapid-auto #rail,body.rapid-auto #ctx,body.rapid-auto #dock,body.rapid-auto
 .endb.off{opacity:.45}
 `;
 
+// ---------- keyboard (desktop) ----------
+// Q / W: the previous / next of your ships, left to right as drawn. Arrows: move the selected ship (up, up-left, up-right,
+// down; Shift+Left / Right step sideways). E: missile (E again: the next kind). R: laser. Q / W then step through the
+// hexes you could hit, left to right. Space or Enter fires at the highlighted one; Esc backs out. Each key does what the
+// matching tap does, so the rules and the confirmations are the same; the helpers that pick things are in keys.js.
+let kbWarned = false;   // a friendly-fire warning has been shown for the aimed shot: the next Space fires anyway
+const targetingMode = () => mode === 'fire' || isLaunchKind(mode);
+// the hexes the selected ship could hit with what it has armed ({ at, label }), left to right as drawn
+function kbTargets(v) {
+  if (!game || !sel || !v) return [];
+  const me = v.ships.find((x) => x.id === sel);
+  if (!me || !me.mine) return [];
+  const out = new Map();
+  if (mode === 'fire') {
+    for (const t of E.beamTargets(game, sel)) {
+      const k = hex.key(t.at), was = out.get(k);
+      if (!was || was.hits < t.hits) out.set(k, { at: t.at, hits: t.hits, target: t.target });
+    }
+  } else if (isLaunchKind(mode)) {
+    const lo = E.launchOptions(game, sel);
+    if (!lo || !lo.kinds.includes(mode)) return [];
+    const locked = lo.locks.map((id) => v.ships.find((x) => x.id === id)).filter(Boolean);
+    const foes = locked.length ? locked : v.ships.filter((x) => !x.mine && x.seen);
+    for (const f of foes) f.cells.forEach((c) => out.set(hex.key(c), { at: c, target: f.id }));
+  }
+  const list = targetsLeftToRight([...out.values()], FL);
+  for (const q of list) {
+    const f = v.ships.find((x) => x.id === q.target);
+    q.line = f ? shipName(f) + ', segment ' + (f.cells.findIndex((c) => hex.same(c, q.at)) + 1) + ' of ' + f.cells.length : 'an enemy object';
+  }
+  return list;
+}
+const kbWarnText = (w) => 'Careful: your own ' + nice(w.kind) + ' at ' + at(w.at) + ' is in the line of fire, so this shot would hit it, not the target.';
+// is the keyboard free to act? (not typing, no pop-up or cutscene over the board, a human's turn)
+function kbReady(ev) {
+  if (!game || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return false;
+  const tg = ev.target || {};
+  if (/^(TEXTAREA|INPUT|SELECT)$/.test(tg.tagName || '') || tg.isContentEditable) return false;
+  if (isRapidGame() || game.phase !== 'play' || !myTurn() || curtainUp() || aiTurn()) return false;
+  if (storyBusy() || storyWait > 0) return false;
+  if (document.querySelector('.story-stage, .bsheet, #nlhist, .modal:not([hidden]), #curtain:not([hidden]), #story:not([hidden]), #lab:not([hidden]), .pg')) return false;
+  if (typeof drawerOpen !== 'undefined' && drawerOpen) return false;
+  return true;
+}
+function kbFrame(cells) { if (cam.w < fitWidth() * 0.98) frame(cells, selZoom(), render); }
+function kbSelect(v, id) {
+  selectShip(id, v);
+  const ship = v.ships.find((x) => x.id === id);
+  kb = null; launchAim = null; kbWarned = false;
+  render();
+  if (ship) kbFrame(ship.cells);
+}
+function kbCycleShips(dir) {
+  const v = E.view(game, who()), ships = shipsLeftToRight(v.ships.filter((x) => canCommand(x, v)), FL);
+  if (!ships.length) { say('None of your ships can take orders right now.'); return render(); }
+  const i = cycleIndex(ships.length, ships.findIndex((x) => x.id === sel), dir);
+  kbSelect(v, ships[i].id);
+  say(hint + ' (Ship ' + (i + 1) + ' of ' + ships.length + '. Q / W change ship, arrows move, E missile, R laser.)'); render();
+}
+// aim at a hex exactly as a first tap on it would, so Space (a second tap) fires
+function kbAim(c, label, n, of) {
+  const v = E.view(game, who());
+  pending = null; launchAim = null; kbWarned = false;
+  kb = { at: c };
+  tap(c, v, options(v), true);
+  const wasWarn = pending && pending.warn;
+  const me = v.ships.find((x) => x.id === sel);
+  say('Target ' + n + ' of ' + of + ': ' + label + '. ' + (!pending ? 'It cannot be aimed at right now. ' : wasWarn ? kbWarnText(pending.warn) + ' Press Space or Enter twice to fire anyway, ' : 'Press Space or Enter to fire, ') + 'Q / W for another target, Esc to cancel.');
+  render();
+  if (me) kbFrame(me.cells.concat([c]));
+}
+function kbCycleTargets(dir) {
+  const v = E.view(game, who()), list = kbTargets(v);
+  if (!list.length) { say(mode === 'fire' ? 'No enemy in laser reach. Esc goes back; arrows move the ship.' : 'No enemy ship in sight to lock onto. Esc goes back.'); return render(); }
+  const i = cycleIndex(list.length, kb ? list.findIndex((q) => hex.same(q.at, kb.at)) : -1, dir);
+  kbAim(list[i].at, list[i].line + (list[i].hits ? ' (' + plural(list[i].hits, 'hit') + ')' : ''), i + 1, list.length);
+}
+function kbArm(weapon) {
+  const v = E.view(game, who());
+  if (!sel) { say('Choose a ship first: Q / W go through your ships.'); return render(); }
+  const me = v.ships.find((x) => x.id === sel);
+  if (!me || !canCommand(me, v)) return;
+  const st = E.shipStatus(game, sel), R = game.rules, lim = v.story ? (v.story.limits || {})[me.name] : null;
+  const barred = (a) => !!lim && lim.actions.includes(a);
+  let m;
+  if (weapon === 'laser') {
+    if (barred('fire')) { say((lim.reason || 'The laser is not allowed right now') + '.'); return render(); }
+    const why = !st.beams ? 'This ship has no working laser.' : me.stunned ? 'This ship is stunned.' : !st.beamsReady ? 'The laser has already fired this turn.' : v.cp < R.cost.fire ? 'No command points left to fire.' : '';
+    if (why) { say(why); return render(); }
+    m = 'fire';
+  } else {
+    if (barred('launch')) { say((lim.reason || 'Missiles are not allowed right now') + '.'); return render(); }
+    const lo = E.launchOptions(game, sel);
+    const kinds = lo ? E.missileKinds(R, Object.fromEntries(Object.keys(st.ammo).map((k) => [k, 1])), true).filter((k) => lo.kinds.includes(k)) : [];
+    if (!kinds.length) { say(!st.launchers ? 'This ship has no missile launcher.' : !Object.keys(st.ammo).some((k) => st.ammo[k] > 0 && E.isMissile(R, k)) ? 'No missiles left on this ship.' : !st.launchersReady ? 'The launcher has already been used this turn.' : 'No command points left to launch.'); return render(); }
+    const at0 = kinds.indexOf(mode);
+    m = kinds[(at0 + 1) % kinds.length];   // E again goes to the next kind the ship carries
+  }
+  mode = m; pending = null; launchAim = null; kb = null; kbWarned = false;
+  const list = kbTargets(v);
+  if (!list.length) { say(weapon === 'laser' ? 'Laser ready, but no enemy segment is in reach or in the clear. Move closer, or press Esc.' : munName(m) + ' ready, but no enemy ship is in sight to lock onto. Tap any hex to fire blind, or press Esc.'); return render(); }
+  kbAim(list[0].at, list[0].line + (list[0].hits ? ' (' + plural(list[0].hits, 'hit') + ')' : ''), 1, list.length);
+}
+function kbFire() {
+  if (!kb || !targetingMode()) return false;
+  if (!pending || !(pending.type === 'fire' || pending.type === 'launch')) {    // the aim was cancelled with a button: aim again first, then a second press fires
+    const v = E.view(game, who()), list = kbTargets(v), i = list.findIndex((q) => hex.same(q.at, kb.at));
+    if (i >= 0) kbAim(kb.at, list[i].line + (list[i].hits ? ' (' + plural(list[i].hits, 'hit') + ')' : ''), i + 1, list.length);
+    return true;
+  }
+  if (pending.warn && !kbWarned) { kbWarned = true; say(kbWarnText(pending.warn) + ' Press Space or Enter again to fire anyway, or Esc to cancel.'); render(); return true; }
+  kb = null; kbWarned = false;
+  act(bare(pending));
+  return true;
+}
+function kbMove(key, shift) {
+  const v = E.view(game, who());
+  if (!sel) { say('Choose a ship first: Q / W go through your ships.'); return render(); }
+  const me = v.ships.find((x) => x.id === sel);
+  if (!me || !canCommand(me, v)) return;
+  const off = arrowOffset(key, shift, FL), name = { ArrowUp: 'straight up', ArrowDown: 'straight down', ArrowLeft: shift ? 'left' : 'up-left', ArrowRight: shift ? 'right' : 'up-right' }[key];
+  const go = pickMove(E.reach(game, sel), me.pos, off);
+  if (!go) {
+    const st = E.shipStatus(game, sel);
+    say(shipName(me) + ' cannot move ' + name + ' now: ' + (st.moveLeft <= 0 ? 'no moves left.' : (key === 'ArrowUp' || key === 'ArrowDown') && st.moveLeft < 2 ? 'that is a two-hex step and only one move is left.' : 'something is in the way there, it is off the board, or it is not allowed.'));
+    return render();
+  }
+  mode = 'move'; pending = null; launchAim = null; kb = null; kbWarned = false;
+  act({ type: 'move', ship: sel, path: go.path });
+}
+// Esc: one press leaves aiming (the ship stays selected); the next puts the ship away; and so on outwards
+function kbEscape() {
+  if (document.querySelector('.modal:not([hidden]):not(#help), .bsheet, #nlhist')) return false;
+  if (drawerOpen) { drawerOpen = false; render(); return true; }
+  if (kb || targetingMode()) { kb = null; pending = null; launchAim = null; kbWarned = false; mode = 'move'; say('Back to normal. ' + (sel ? 'The ship is still selected: arrows move it, E missile, R laser, Esc again to deselect.' : '')); render(); return true; }
+  if (pending) { pending = null; say('Cancelled.'); render(); return true; }
+  if (sel || look) { sel = look = null; mode = 'move'; say(''); render(); return true; }
+  return false;
+}
+function onKey(ev) {
+  const tg = ev.target || {};
+  if (!game || /^(TEXTAREA|INPUT|SELECT)$/.test(tg.tagName || '')) return;
+  if (ev.key === 'Escape') { if (!ev.defaultPrevented && kbEscape()) ev.preventDefault(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && undoStack.length) { ev.preventDefault(); undo(); return; }
+  if (!kbReady(ev)) return;
+  const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+  const arrow = k.startsWith('Arrow');
+  if (!(arrow || 'qwer'.includes(k) && k.length === 1 || k === ' ' || k === 'Enter')) return;
+  if (ev.repeat && k !== 'q' && k !== 'w') { ev.preventDefault(); return; }   // holding a key must not fire twice or spend points
+  if (k === ' ' || k === 'Enter') {
+    if (kb && targetingMode() && kbFire()) { ev.preventDefault(); if (document.activeElement && document.activeElement.blur && /^(BUTTON|A)$/.test(document.activeElement.tagName)) document.activeElement.blur(); }
+    return;   // otherwise Space / Enter keep their usual job (pressing a focused button)
+  }
+  ev.preventDefault();
+  if (k === 'q' || k === 'w') {
+    const dir = k === 'w' ? 1 : -1;
+    if (targetingMode()) kbCycleTargets(dir); else kbCycleShips(dir);
+  } else if (k === 'e') kbArm('missile');
+  else if (k === 'r') kbArm('laser');
+  else if (arrow) kbMove(k, ev.shiftKey);
+}
+
 function initExtras() {
   let hp = $('#help'),
     showHelp = (on) => {
@@ -2780,27 +2945,7 @@ function initExtras() {
   };
   document.addEventListener('pointerdown', unlock, { capture: true });
   document.addEventListener('keydown', unlock, { capture: true });
-  document.addEventListener('keydown', (ev) => {
-    if (!game || /^(TEXTAREA|INPUT|SELECT)$/.test((ev.target || {}).tagName || '')) return;
-    if (ev.key === 'Escape') {
-      if (drawerOpen) {
-        drawerOpen = false;
-        render();
-      } else if (pending) {
-        pending = null;
-        say('Cancelled.');
-        render();
-      } else if (sel || look) {
-        sel = look = null;
-        mode = 'move';
-        say('');
-        render();
-      }
-    } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && undoStack.length) {
-      ev.preventDefault();
-      undo();
-    }
-  });
+  document.addEventListener('keydown', onKey);
   // held upright on a phone: a card asks for the phone to be turned (or to go full screen, which turns it where the browser can)
   const rot = $('#rotate'), upright = () => { document.body.classList.add('upright'); try { sessionStorage.setItem('shatkon.upright', '1'); } catch (e) {} };
   try { if (sessionStorage.getItem('shatkon.upright') === '1' || new URLSearchParams(location.search).has('upright')) document.body.classList.add('upright'); } catch (e) {}
